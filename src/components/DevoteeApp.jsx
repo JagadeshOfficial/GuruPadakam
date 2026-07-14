@@ -158,9 +158,9 @@ export default function DevoteeApp() {
     return (
       <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', background: 'radial-gradient(circle at center, #231207 0%, #0d0703 100%)' }}>
         <span style={{ fontSize: '36px', marginBottom: '16px', filter: 'drop-shadow(0 0 10px rgba(255,179,0,0.3))' }}>🔱</span>
-        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '22px', fontWeight: '700', color: '#ffb300', marginBottom: '6px' }}>Begin your journey</h2>
+        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '22px', fontWeight: '700', color: '#ffb300', marginBottom: '6px' }}>Choose who you are</h2>
         <p style={{ fontSize: '13px', color: '#ebdcd0', opacity: 0.8, textAlign: 'center', padding: '0 16px', marginBottom: '32px', lineHeight: '1.4' }}>
-          Select the path that calls you. Together, we keep the sacred traditions alive.
+          Are you a Devotee looking for a Pooja, or are you a Guruji looking for bookings?
         </p>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', padding: '0 8px', marginBottom: '32px' }}>
@@ -184,9 +184,9 @@ export default function DevoteeApp() {
             className="invite-card-devotee"
           >
             <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🌸</span>
-            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I seek blessings</span>
-            <p style={{ margin: 0, fontSize: '12px', color: '#c9b9ad', lineHeight: '1.4' }}>
-              Book authentic Vedic Purohits, compare store quotations for samagri kits, and secure payments in escrow.
+            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>Book a Pooja</span>
+            <p style={{ margin: 0, fontSize: '13px', color: '#c9b9ad', lineHeight: '1.4' }}>
+              Find a Guruji, order Pooja items, and pay safely.
             </p>
           </div>
 
@@ -210,9 +210,9 @@ export default function DevoteeApp() {
             className="invite-card-purohit"
           >
             <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🧔</span>
-            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I am a Purohit</span>
-            <p style={{ margin: 0, fontSize: '12px', color: '#c9b9ad', lineHeight: '1.4' }}>
-              Manage your availability calendar, customize consultation Checklists, and receive direct secure settlements.
+            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I am a Guruji / Priest</span>
+            <p style={{ margin: 0, fontSize: '13px', color: '#c9b9ad', lineHeight: '1.4' }}>
+              Get Pooja bookings, manage your dates, and get paid.
             </p>
           </div>
         </div>
