@@ -6,9 +6,9 @@ export default function LauncherPage() {
   const { setActiveRole, setViewState, setOnboardingStep } = useApp();
 
   const handleBeginJourney = () => {
-    // Default flow takes you to devotee onboarding first, where they select blessings or priesthood
+    // Skip the redundant welcome screen and go straight to language selection
     setActiveRole('devotee');
-    setOnboardingStep('splash'); 
+    setOnboardingStep('language'); 
     setViewState('app');
   };
 
