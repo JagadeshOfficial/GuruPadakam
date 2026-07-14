@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@400;600;800&family=Inter:wght@400;500;600&display=swap');
+
 :root {
   --primary: #ff6f00; /* Spiritual Saffron */
   --primary-hover: #e65100;
@@ -20,6 +22,7 @@
   --radius-md: 16px;
   --radius-lg: 24px;
   
+  --font-display: 'Playfair Display', Georgia, serif;
   --font-headings: 'Outfit', sans-serif;
   --font-body: 'Inter', sans-serif;
 
