@@ -22,6 +22,36 @@ export default function PurohitApp() {
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [editChecklist, setEditChecklist] = useState([]);
   
+  // Registration Wizard States
+  const [regStep, setRegStep] = useState(1);
+  const [regForm, setRegForm] = useState({
+    fullName: 'Pt. Anantha Sharma',
+    dob: '1984-08-15',
+    gender: 'Male',
+    mobile: '+91 98450 12345',
+    email: 'anantha.sharma@gurupadukam.com',
+    address: 'No. 42, 3rd Cross, Jayanagar',
+    nativePlace: 'Gokarna, Karnataka',
+    currentCity: 'Bengaluru',
+    languages: ['Sanskrit', 'Kannada', 'Hindi', 'English'],
+    experience: 22,
+    guruParampara: 'Sringeri Peetham Shishya',
+    templeAssociation: 'Gavi Gangadhareshwara Temple',
+    education: 'Rig Veda, Veda Pathashala, Varanasi',
+    expertise: ['Gruhapravesham', 'Ganapathi Homam', 'Satyanarayana Vratham', 'Navaratri Pujas'],
+    aadhaar: '3210-4560-8912',
+    pan: 'BGPKA1234F',
+    selfieVerified: true,
+    addressProof: 'Uploaded',
+    certificates: 'Uploaded',
+    profilePhoto: 'Uploaded',
+    coverPhoto: 'Uploaded',
+    acNum: '102030405060',
+    ifsc: 'SBIN0004821',
+    upi: 'anantha@okaxis',
+    emergencyContact: '+91 99000 98765'
+  });
+  
   // KYC simulation states
   const [kycForm, setKycForm] = useState({ aadhaar: '3210-4560-8912', pan: 'BGPKA1234F', acNum: '102030405060', ifsc: 'SBIN0004821', upi: 'anantha@okaxis' });
   const [isPennyDropping, setIsPennyDropping] = useState(false);
@@ -90,83 +120,378 @@ export default function PurohitApp() {
             <span style={{ color: '#70665c' }}>Rig Veda</span>
           </div>
         </div>
-      </div>
-
-      {/* MAIN SCREEN DISPLAY */}
+      </div>      {/* MAIN SCREEN DISPLAY */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px', paddingBottom: '76px' }}>
         
-        {/* KYC SUBMISSION / PENDING VIEW */}
-        {myProfile.kycStatus !== 'Verified' && (
+        {/* 7-STEP REGISTRATION WIZARD */}
+        {myProfile.kycStatus === 'Unsubmitted' && (
+          <div className="animate-slide-up" style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '20px', borderRadius: '24px', boxShadow: 'var(--shadow-sm)' }}>
+            
+            {/* Wizard Header / Progress Indicator */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#ff6f00', textTransform: 'uppercase', letterSpacing: '0.8px' }}>Pandit Registration</span>
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#70665c' }}>Step {regStep} of 7</span>
+            </div>
+            
+            {/* Visual Progress Bar */}
+            <div style={{ width: '100%', height: '4px', backgroundColor: '#f2e8df', borderRadius: '2px', marginBottom: '24px', overflow: 'hidden' }}>
+              <div style={{ width: `${(regStep / 7) * 100}%`, height: '100%', backgroundColor: '#ff6f00', transition: 'width 0.3s ease' }}></div>
+            </div>
+
+            {/* STEP 1: Personal Details */}
+            {regStep === 1 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0', textAlign: 'left' }}>1. Personal Details</h3>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>FULL NAME</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.fullName} onChange={e => setRegForm({...regForm, fullName: e.target.value})} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', textAlign: 'left' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>DATE OF BIRTH</label>
+                    <input type="date" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.dob} onChange={e => setRegForm({...regForm, dob: e.target.value})} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>GENDER</label>
+                    <select className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px', height: '42px', backgroundColor: 'white' }} value={regForm.gender} onChange={e => setRegForm({...regForm, gender: e.target.value})}>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>MOBILE NUMBER</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.mobile} onChange={e => setRegForm({...regForm, mobile: e.target.value})} />
+                </div>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>EMAIL ADDRESS</label>
+                  <input type="email" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.email} onChange={e => setRegForm({...regForm, email: e.target.value})} />
+                </div>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>RESIDENTIAL ADDRESS</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.address} onChange={e => setRegForm({...regForm, address: e.target.value})} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', textAlign: 'left' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>NATIVE PLACE</label>
+                    <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.nativePlace} onChange={e => setRegForm({...regForm, nativePlace: e.target.value})} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>CURRENT CITY</label>
+                    <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.currentCity} onChange={e => setRegForm({...regForm, currentCity: e.target.value})} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: Professional Background */}
+            {regStep === 2 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0', textAlign: 'left' }}>2. Professional Background</h3>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>VEDIC EDUCATION / GURUKULAM</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.education} onChange={e => setRegForm({...regForm, education: e.target.value})} placeholder="e.g. Sama Veda Gurukulam, Gokarna" />
+                </div>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>GURU PARAMPARA / TRADITION</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.guruParampara} onChange={e => setRegForm({...regForm, guruParampara: e.target.value})} placeholder="e.g. Sringeri Peetham Shishya" />
+                </div>
+                <div style={{ textAlign: 'left' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>TEMPLE ASSOCIATION (OPTIONAL)</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.templeAssociation} onChange={e => setRegForm({...regForm, templeAssociation: e.target.value})} placeholder="e.g. Gavi Gangadhareshwara Temple" />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '10px', textAlign: 'left' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>LANGUAGES KNOWN (COMMA SEP)</label>
+                    <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.languages.join(', ')} onChange={e => setRegForm({...regForm, languages: e.target.value.split(',').map(s => s.trim())})} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>EXPERIENCE (YEARS)</label>
+                    <input type="number" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.experience} onChange={e => setRegForm({...regForm, experience: parseInt(e.target.value) || 0})} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: Ritual Expertise */}
+            {regStep === 3 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0' }}>3. Ritual Expertise</h3>
+                <span style={{ fontSize: '11px', color: '#70665c' }}>Select the services you are certified and experienced to perform (from the master list):</span>
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '250px', overflowY: 'auto', padding: '2px' }}>
+                  {['Gruhapravesham', 'Ganapathi Homam', 'Satyanarayana Vratham', 'Daily Pooja', 'Office / Shop Pooja', 'Navaratri Pujas', 'Sudarshana Homam', 'Vastu Shanti', 'Funeral & Aparam'].map(item => {
+                    const isChecked = regForm.expertise.includes(item);
+                    return (
+                      <label key={item} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', border: '1px solid #ebdcd0', borderRadius: '10px', backgroundColor: isChecked ? '#fff3e0' : 'white', cursor: 'pointer', fontSize: '13px' }}>
+                        <input 
+                          type="checkbox" 
+                          checked={isChecked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setRegForm({ ...regForm, expertise: [...regForm.expertise, item] });
+                            } else {
+                              setRegForm({ ...regForm, expertise: regForm.expertise.filter(x => x !== item) });
+                            }
+                          }}
+                        />
+                        <strong>{item}</strong>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: Identity Documents */}
+            {regStep === 4 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0' }}>4. Identity Documents</h3>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>AADHAAR NUMBER</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.aadhaar} onChange={e => setRegForm({...regForm, aadhaar: e.target.value})} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>PAN CARD NUMBER</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.pan} onChange={e => setRegForm({...regForm, pan: e.target.value})} />
+                </div>
+                
+                <div style={{ borderTop: '1px solid #ebdcd0', paddingTop: '12px', marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', color: '#2b2620' }}>📸 Address Proof Document</span>
+                    <span style={{ fontSize: '11px', color: '#2e7d32', fontWeight: 'bold' }}>✓ Uploaded</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', color: '#2b2620' }}>🤳 Live Selfie Verification</span>
+                    <span style={{ fontSize: '11px', color: '#2e7d32', fontWeight: 'bold' }}>✓ Completed</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 5: Profile Media */}
+            {regStep === 5 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0' }}>5. Profile Media</h3>
+                <span style={{ fontSize: '11px', color: '#70665c' }}>Add visual assets to display on your public profile page for devotees.</span>
+                
+                <div style={{ border: '2px dashed #ebdcd0', padding: '20px', borderRadius: '14px', textAlign: 'center', backgroundColor: '#faf6f0' }}>
+                  <div style={{ fontSize: '24px', marginBottom: '6px' }}>🧔</div>
+                  <strong style={{ fontSize: '12px', display: 'block' }}>Profile Photo</strong>
+                  <span style={{ fontSize: '10px', color: '#2e7d32', fontWeight: 'bold' }}>✓ Selected & Optimized</span>
+                </div>
+
+                <div style={{ border: '2px dashed #ebdcd0', padding: '20px', borderRadius: '14px', textAlign: 'center', backgroundColor: '#faf6f0' }}>
+                  <div style={{ fontSize: '24px', marginBottom: '6px' }}>🖼️</div>
+                  <strong style={{ fontSize: '12px', display: 'block' }}>Cover Background Banner</strong>
+                  <span style={{ fontSize: '10px', color: '#2e7d32', fontWeight: 'bold' }}>✓ Selected & Optimized</span>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 6: Payout Details */}
+            {regStep === 6 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0' }}>6. Payout & Emergency</h3>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>BANK ACCOUNT NUMBER</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.acNum} onChange={e => setRegForm({...regForm, acNum: e.target.value})} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>IFSC CODE</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.ifsc} onChange={e => setRegForm({...regForm, ifsc: e.target.value})} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>UPI ID FOR INSTANT TRANSFERS</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.upi} onChange={e => setRegForm({...regForm, upi: e.target.value})} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#70665c', marginBottom: '4px' }}>EMERGENCY CONTACT NUMBER</label>
+                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '10px', borderRadius: '10px' }} value={regForm.emergencyContact} onChange={e => setRegForm({...regForm, emergencyContact: e.target.value})} placeholder="In case of emergency handoffs" />
+                </div>
+              </div>
+            )}
+
+            {/* STEP 7: Review & Submit */}
+            {regStep === 7 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold', margin: '0 0 4px 0' }}>7. Review & Submit</h3>
+                <span style={{ fontSize: '11px', color: '#70665c' }}>Please verify the registered details. Clicking submit initiates verification.</span>
+                
+                <div style={{ fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto', border: '1px solid #ebdcd0', padding: '12px', borderRadius: '12px', backgroundColor: '#faf6f0' }}>
+                  <div><strong>Name:</strong> {regForm.fullName} <span style={{ color: '#ff6f00', cursor: 'pointer', marginLeft: '6px' }} onClick={() => setRegStep(1)}>[Edit]</span></div>
+                  <div><strong>DOB / Gender:</strong> {regForm.dob} ({regForm.gender})</div>
+                  <div><strong>Mobile:</strong> {regForm.mobile}</div>
+                  <div><strong>Email:</strong> {regForm.email}</div>
+                  <div><strong>Vedic Education:</strong> {regForm.education} <span style={{ color: '#ff6f00', cursor: 'pointer', marginLeft: '6px' }} onClick={() => setRegStep(2)}>[Edit]</span></div>
+                  <div><strong>Experience:</strong> {regForm.experience} years</div>
+                  <div><strong>Expertise:</strong> {regForm.expertise.join(', ')} <span style={{ color: '#ff6f00', cursor: 'pointer', marginLeft: '6px' }} onClick={() => setRegStep(3)}>[Edit]</span></div>
+                  <div><strong>Aadhaar / PAN:</strong> {regForm.aadhaar} / {regForm.pan} <span style={{ color: '#ff6f00', cursor: 'pointer', marginLeft: '6px' }} onClick={() => setRegStep(4)}>[Edit]</span></div>
+                  <div><strong>UPI Account:</strong> {regForm.upi} <span style={{ color: '#ff6f00', cursor: 'pointer', marginLeft: '6px' }} onClick={() => setRegStep(6)}>[Edit]</span></div>
+                </div>
+              </div>
+            )}
+
+            {/* Wizard Navigation Footer */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '24px', gap: '10px' }}>
+              {regStep > 1 ? (
+                <button 
+                  type="button" 
+                  onClick={() => setRegStep(s => s - 1)} 
+                  className="btn-secondary" 
+                  style={{ flex: 1, padding: '10px' }}
+                >
+                  Back
+                </button>
+              ) : (
+                <div style={{ flex: 1 }} />
+              )}
+
+              {regStep < 7 ? (
+                <button 
+                  type="button" 
+                  onClick={() => setRegStep(s => s + 1)} 
+                  className="btn-primary" 
+                  style={{ flex: 1, padding: '10px' }}
+                >
+                  Next
+                </button>
+              ) : (
+                <button 
+                  type="button" 
+                  onClick={() => {
+                    // Update Pt. Anantha to Pending and set details
+                    setPurohits(prev => prev.map(p => p.id === myProfile.id ? { 
+                      ...p, 
+                      kycStatus: 'Pending',
+                      name: regForm.fullName,
+                      education: regForm.education,
+                      languages: regForm.languages,
+                      expertise: regForm.expertise,
+                      experience: regForm.experience,
+                      guruParampara: regForm.guruParampara,
+                      templeAssociation: regForm.templeAssociation
+                    } : p));
+                    alert('Registration submitted! Redirecting to Verification Tracker.');
+                  }} 
+                  className="btn-primary" 
+                  style={{ flex: 1, padding: '10px', background: 'linear-gradient(135deg, #ffe082 0%, #ffc107 100%)', color: '#3e0c05' }}
+                >
+                  Submit
+                </button>
+              )}
+            </div>
+
+          </div>
+        )}
+
+        {/* VERIFICATION STATUS DASHBOARD */}
+        {myProfile.kycStatus === 'Pending' && (
           <div className="animate-slide-up" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ backgroundColor: '#ffe0b2', border: '1px solid #ffe082', padding: '14px', borderRadius: '16px', display: 'flex', gap: '10px', color: '#e65100' }}>
-              <AlertTriangle size={20} style={{ flexShrink: 0 }} />
+            
+            {/* Status Banner */}
+            <div style={{ backgroundColor: '#ffe0b2', border: '1px solid #ffe082', padding: '14px', borderRadius: '16px', display: 'flex', gap: '10px', color: '#e65100', textAlign: 'left' }}>
+              <Clock size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>
-                <div style={{ fontSize: '13px', fontWeight: 'bold' }}>Action Required: Complete Registration</div>
+                <div style={{ fontSize: '13px', fontWeight: 'bold' }}>Profile Under Review</div>
                 <div style={{ fontSize: '11px', marginTop: '2px' }}>Your profile will remain hidden from devotees until KYC documentation is verified.</div>
               </div>
             </div>
 
-            <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '16px', borderRadius: '16px' }}>
-              <h3 style={{ fontSize: '14px', marginBottom: '12px', color: '#ff6f00', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Landmark size={18} /> KYC Onboarding Verification
+            {/* Progress Tracker Card */}
+            <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '16px', borderRadius: '16px', textAlign: 'left' }}>
+              <h3 style={{ fontSize: '14px', marginBottom: '16px', color: '#ff6f00', fontWeight: 'bold' }}>
+                Onboarding Verification Tracker
               </h3>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px', color: '#70665c' }}>AADHAAR CARD</label>
-                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '8px', borderRadius: '8px' }} value={kycForm.aadhaar} onChange={e => setKycForm({...kycForm, aadhaar: e.target.value})} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px', color: '#70665c' }}>PAN CARD</label>
-                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '8px', borderRadius: '8px' }} value={kycForm.pan} onChange={e => setKycForm({...kycForm, pan: e.target.value})} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px', color: '#70665c' }}>BANK ACCOUNT NUMBER</label>
-                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '8px', borderRadius: '8px' }} value={kycForm.acNum} onChange={e => setKycForm({...kycForm, acNum: e.target.value})} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px', color: '#70665c' }}>IFSC CODE</label>
-                  <input type="text" className="search-input" style={{ width: '100%', border: '1px solid #ebdcd0', padding: '8px', borderRadius: '8px' }} value={kycForm.ifsc} onChange={e => setKycForm({...kycForm, ifsc: e.target.value})} />
-                </div>
-
-                {/* PENNY DROP BUTTON */}
-                <div style={{ borderTop: '1px solid #ebdcd0', paddingTop: '12px', marginTop: '8px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                    <div>
-                      <span style={{ fontWeight: 'bold', display: 'block' }}>₹1 Verification Penny Drop</span>
-                      <span style={{ fontSize: '10px', color: '#70665c' }}>Validate bank details instantly.</span>
-                    </div>
-                    {myProfile.bankVerified || pennyDropSuccess ? (
-                      <span style={{ fontSize: '11px', color: '#2e7d32', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '2px' }}>
-                        <CheckCircle size={14} /> Verified
-                      </span>
-                    ) : (
-                      <button 
-                        type="button"
-                        onClick={handlePennyDrop}
-                        disabled={isPennyDropping}
-                        className="btn-secondary"
-                        style={{ padding: '6px 12px', fontSize: '11px' }}
-                      >
-                        {isPennyDropping ? 'Processing...' : 'Run Test'}
-                      </button>
-                    )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontSize: '12px' }}>
+                
+                {/* Step 1: Documents Uploaded */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#e8f5e9', color: '#2e7d32', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold', flexShrink: 0 }}>✓</div>
+                  <div>
+                    <div style={{ fontWeight: 'bold' }}>Documents Uploaded</div>
+                    <div style={{ fontSize: '10px', color: '#70665c' }}>Aadhaar Card, PAN Card, Selfie verification, and Vedic certificates.</div>
                   </div>
                 </div>
 
-                <button 
-                  type="button" 
-                  onClick={() => {
-                    setPurohits(prev => prev.map(p => p.id === myProfile.id ? { ...p, kycStatus: 'Verified' } : p));
-                    alert('Documents uploaded. In a real environment, this goes to Admin Review queue. (Simulated Approval)');
-                  }} 
-                  className="btn-primary" 
-                  style={{ width: '100%', marginTop: '12px' }}
-                >
-                  Submit for Admin Approval
-                </button>
+                {/* Step 2: Bank Details Added */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#e8f5e9', color: '#2e7d32', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold', flexShrink: 0 }}>✓</div>
+                  <div>
+                    <div style={{ fontWeight: 'bold' }}>Bank Details Added</div>
+                    <div style={{ fontSize: '10px', color: '#70665c' }}>IFSC & Account number mapped for secure payouts.</div>
+                  </div>
+                </div>
+
+                {/* Step 3: ₹1 Penny Drop Verification */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  {myProfile.bankVerified || pennyDropSuccess ? (
+                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#e8f5e9', color: '#2e7d32', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold', flexShrink: 0 }}>✓</div>
+                  ) : (
+                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#ffe0b2', color: '#e65100', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold', flexShrink: 0 }}>!</div>
+                  )}
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ fontWeight: 'bold' }}>₹1 Verification Penny Drop</div>
+                      {myProfile.bankVerified || pennyDropSuccess ? (
+                        <span style={{ fontSize: '10px', color: '#2e7d32', fontWeight: 'bold' }}>Success</span>
+                      ) : (
+                        <button 
+                          onClick={handlePennyDrop}
+                          disabled={isPennyDropping}
+                          style={{ padding: '3px 8px', fontSize: '9px', backgroundColor: '#ff6f00', border: 'none', color: 'white', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
+                        >
+                          {isPennyDropping ? 'Testing...' : 'Run Test'}
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '10px', color: '#70665c' }}>Penny drop transaction to validate name matching.</div>
+                  </div>
+                </div>
+
+                {/* Step 4: Admin Review */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#f2e8df', color: '#70665c', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold', flexShrink: 0 }}>4</div>
+                  <div>
+                    <div style={{ fontWeight: 'bold' }}>Super Admin Final Review</div>
+                    <div style={{ fontSize: '10px', color: '#70665c' }}>Verification queue audit by GuruPadukam support.</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Review Time Expectations */}
+              <div style={{ marginTop: '20px', padding: '10px', backgroundColor: '#fdfbf9', borderRadius: '8px', border: '1px solid #ebdcd0', fontSize: '11px', color: '#70665c', textAlign: 'center' }}>
+                ⌛ Usually reviewed and approved within <strong>2 business days</strong>.
               </div>
             </div>
+
+            {/* Test Simulation Controls */}
+            <div style={{ borderTop: '1px solid #ebdcd0', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <button 
+                onClick={() => {
+                  setPurohits(prev => prev.map(p => p.id === myProfile.id ? { ...p, kycStatus: 'Verified' } : p));
+                  alert('Verification Approved! Welcome to the live Pandit Dashboard.');
+                }}
+                className="btn-primary"
+                style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                <CheckCircle size={16} /> Simulate Admin Approval
+              </button>
+
+              <button 
+                onClick={() => {
+                  setPurohits(prev => prev.map(p => p.id === myProfile.id ? { ...p, kycStatus: 'Unsubmitted' } : p));
+                  setRegStep(1);
+                }}
+                className="btn-secondary"
+                style={{ width: '100%' }}
+              >
+                Reset KYC & View 7-Step Wizard
+              </button>
+            </div>
+
           </div>
         )}
 
