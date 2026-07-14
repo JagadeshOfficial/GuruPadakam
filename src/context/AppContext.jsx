@@ -17,7 +17,7 @@ const initialPurohits = [
     expertise: ['Gruhapravesham', 'Ganapathi Homam', 'Satyanarayana Vratham', 'Navaratri Pujas'],
     basePrice: 3500,
     availability: 'Available', // Available, Busy, On Ritual, Emergency Mode, Offline
-    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+    avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=Pt%20Anantha&backgroundColor=ffb300&textColor=3e0c05&bold=true&fontSize=42',
     kycStatus: 'Verified', // Pending, Unsubmitted, Verified
     bankVerified: true,
     guruParampara: 'Sringeri Peetham Shishya',
@@ -34,7 +34,7 @@ const initialPurohits = [
     expertise: ['Vastu Shanti', 'Sudarshana Homam', 'Daily Pooja', 'Aparam/Funeral Services'],
     basePrice: 5500,
     availability: 'Available',
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150',
+    avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=Pt%20Vaidya&backgroundColor=ff9100&textColor=3e0c05&bold=true&fontSize=42',
     kycStatus: 'Verified',
     bankVerified: true,
     guruParampara: 'Kanchi Kamakoti Peetham',
@@ -51,7 +51,7 @@ const initialPurohits = [
     expertise: ['Ganapathi Homam', 'Lakshmi Pooja', 'Office Pooja', 'Navaratri Pujas'],
     basePrice: 2800,
     availability: 'Available',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+    avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=Pt%20Krishna&backgroundColor=d4af37&textColor=3e0c05&bold=true&fontSize=42',
     kycStatus: 'Pending',
     bankVerified: false,
     guruParampara: 'Gokarna Gurukula tradition',
@@ -69,7 +69,7 @@ const initialStores = [
     isBoosted: true, // Marketplace subscription boost
     subscriptionExpires: '2026-08-14',
     categories: ['Pooja Samagri', 'Flowers', 'Brass Items'],
-    image: 'https://images.unsplash.com/photo-1609137144814-63309a633190?w=150'
+    image: 'https://api.dicebear.com/7.x/initials/svg?seed=Shri%20Krishna&backgroundColor=0288d1&textColor=ffffff&bold=true&fontSize=42'
   },
   {
     id: 'store-2',
@@ -80,7 +80,7 @@ const initialStores = [
     isBoosted: false,
     subscriptionExpires: null,
     categories: ['Flowers', 'Coconut & Fruits', 'Silver & Gold Items'],
-    image: 'https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?w=150'
+    image: 'https://api.dicebear.com/7.x/initials/svg?seed=Om%20Shanti&backgroundColor=7b1fa2&textColor=ffffff&bold=true&fontSize=42'
   },
   {
     id: 'store-3',
@@ -91,7 +91,7 @@ const initialStores = [
     isBoosted: false,
     subscriptionExpires: null,
     categories: ['Flowers', 'Decoration', 'Coconut & Fruits'],
-    image: 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?w=150'
+    image: 'https://api.dicebear.com/7.x/initials/svg?seed=Ganga%20Flowers&backgroundColor=2e7d32&textColor=ffffff&bold=true&fontSize=42'
   }
 ];
 
