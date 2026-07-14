@@ -15,16 +15,7 @@ function MainAppContent() {
 
   return (
     <div className="app-container">
-      {/* Floating navigation to return to launcher */}
-      <div className="back-to-launcher-bar animate-slide-up">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ffb300', fontSize: '13px', fontWeight: 'bold' }}>
-          <span>🔱</span>
-          <span>GuruPadukam Sandbox</span>
-        </div>
-        <button className="back-to-launcher-btn" onClick={() => setViewState('launcher')}>
-          ← Back to Control Panel
-        </button>
-      </div>
+
 
       {/* Conditional rendering based on role */}
       {activeRole === 'devotee' && (
