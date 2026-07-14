@@ -14,7 +14,7 @@ export default function DevoteeApp() {
     onboardingStep, setOnboardingStep,
     purohits, stores, categories, highlights, bookings,
     bookConsultation, selectStoreAndPay, updateBookingStatus,
-    setActiveRole
+    setActiveRole, notifications
   } = useApp();
 
   const [activeTab, setActiveTab] = useState('home'); // home, purohits, stores, bookings
@@ -31,6 +31,11 @@ export default function DevoteeApp() {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [ratingInput, setRatingInput] = useState({ score: 5, review: '' });
+  const [hasLoggedIn, setHasLoggedIn] = useState(false);
+  const [notificationsModalOpen, setNotificationsModalOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+
+  const devoteeNotifications = notifications.filter(n => n.targetRole === 'devotee');
 
   // Mouse Drag-to-Scroll support for category cards
   const categoriesRef = useRef(null);
@@ -185,7 +190,13 @@ export default function DevoteeApp() {
         <button 
           className="btn-primary" 
           style={{ width: '100%' }} 
-          onClick={() => setOnboardingStep('auth')}
+          onClick={() => {
+            if (hasLoggedIn) {
+              setOnboardingStep('app');
+            } else {
+              setOnboardingStep('auth');
+            }
+          }}
           disabled={gpsLoading}
         >
           Confirm Location
@@ -299,7 +310,14 @@ export default function DevoteeApp() {
           </div>
           <span style={{ fontSize: '11px', color: '#c9b9ad', display: 'block', textAlign: 'right', marginBottom: '32px' }}>Resend in 0:23</span>
 
-          <button className="btn-primary" style={{ width: '100%' }} onClick={() => setOnboardingStep('role')}>
+          <button 
+            className="btn-primary" 
+            style={{ width: '100%' }} 
+            onClick={() => {
+              setHasLoggedIn(true);
+              setOnboardingStep('role');
+            }}
+          >
             Verify & continue
           </button>
 
@@ -356,8 +374,20 @@ export default function DevoteeApp() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '16px' }}>🔔</span>
-          <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#ffe0b2', display: 'flex', alignItems: 'center', justifyModel: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#e65100', fontSize: '12px' }}>
+          <span 
+            onClick={() => setNotificationsModalOpen(true)} 
+            style={{ fontSize: '16px', cursor: 'pointer', position: 'relative', userSelect: 'none' }}
+            title="Notifications"
+          >
+            🔔
+            {devoteeNotifications.length > 0 && (
+              <span style={{ position: 'absolute', top: '-4px', right: '-4px', width: '6px', height: '6px', backgroundColor: '#ff6f00', borderRadius: '50%' }}></span>
+            )}
+          </span>
+          <div 
+            onClick={() => setProfileModalOpen(true)}
+            style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#ffe0b2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#e65100', fontSize: '12px', cursor: 'pointer', userSelect: 'none' }}
+          >
             RK
           </div>
         </div>
@@ -1015,6 +1045,84 @@ export default function DevoteeApp() {
               Confirm Consultation
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Notifications Modal */}
+      {notificationsModalOpen && (
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'flex-end' }}>
+          <div className="animate-slide-up" style={{ width: '100%', backgroundColor: 'white', borderTopLeftRadius: '24px', borderTopRightRadius: '24px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '80%', overflowY: 'auto', border: '1px solid #ebdcd0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px', color: '#ff6f00', fontWeight: 'bold' }}>
+                🔔 Notifications
+              </h3>
+              <button type="button" onClick={() => setNotificationsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer' }}>×</button>
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
+              {devoteeNotifications.length === 0 ? (
+                <div style={{ textAlign: 'center', color: '#70665c', padding: '24px 0', fontSize: '12px' }}>
+                  No new notifications.
+                </div>
+              ) : (
+                devoteeNotifications.map(n => (
+                  <div key={n.id} style={{ display: 'flex', gap: '8px', padding: '12px', backgroundColor: '#fcfbf9', border: '1px solid #ebdcd0', borderRadius: '12px', fontSize: '12px', alignItems: 'flex-start' }}>
+                    <div style={{ fontSize: '12px' }}>✨</div>
+                    <div style={{ flex: 1, color: '#2b2620', lineHeight: '1.4', textAlign: 'left' }}>{n.message}</div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Modal */}
+      {profileModalOpen && (
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'flex-end' }}>
+          <div className="animate-slide-up" style={{ width: '100%', backgroundColor: 'white', borderTopLeftRadius: '24px', borderTopRightRadius: '24px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', border: '1px solid #ebdcd0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ fontSize: '15px', color: '#2b2620', fontWeight: 'bold' }}>User Profile</h3>
+              <button type="button" onClick={() => setProfileModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer' }}>×</button>
+            </div>
+            
+            {/* Avatar & User Details */}
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', backgroundColor: '#fdfbf9', padding: '14px', borderRadius: '16px', border: '1px solid #ebdcd0' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: '#ffe0b2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#e65100', fontSize: '16px' }}>
+                RK
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <strong style={{ fontSize: '14px', color: '#2b2620', display: 'block' }}>Ramesh Kumar</strong>
+                <span style={{ fontSize: '11px', color: '#70665c' }}>+91 98450 12345</span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <button 
+                type="button"
+                onClick={() => {
+                  setProfileModalOpen(false);
+                  setActiveRole('purohit');
+                }}
+                style={{ width: '100%', padding: '12px', backgroundColor: '#fcfcfc', border: '1px solid #ebdcd0', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold', color: '#2b2620', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', outline: 'none' }}
+              >
+                <span>🧔 Switch to Pandit Mode</span>
+                <span style={{ color: '#ff6f00', fontWeight: 'bold' }}>→</span>
+              </button>
+
+              <button 
+                type="button"
+                onClick={() => {
+                  setProfileModalOpen(false);
+                  setOnboardingStep('splash');
+                  setHasLoggedIn(false);
+                }}
+                style={{ width: '100%', padding: '12px', backgroundColor: '#fff5f5', border: '1px solid #ffebee', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold', color: '#c62828', cursor: 'pointer', outline: 'none', textAlign: 'left' }}
+              >
+                🚪 Log Out
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
