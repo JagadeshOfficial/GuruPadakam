@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
   Search, Calendar, Clock, MapPin, Star, User, BookOpen, 
@@ -31,6 +31,46 @@ export default function DevoteeApp() {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [ratingInput, setRatingInput] = useState({ score: 5, review: '' });
+
+  // Mouse Drag-to-Scroll support for category cards
+  const categoriesRef = useRef(null);
+  const isDragging = useRef(false);
+  const dragStartX = useRef(0);
+  const dragScrollLeft = useRef(0);
+  const dragHasMoved = useRef(false);
+  const [isGrabbing, setIsGrabbing] = useState(false);
+
+  const handleMouseDown = (e) => {
+    const el = categoriesRef.current;
+    if (!el) return;
+    isDragging.current = true;
+    dragHasMoved.current = false;
+    dragStartX.current = e.pageX - el.offsetLeft;
+    dragScrollLeft.current = el.scrollLeft;
+    setIsGrabbing(true);
+  };
+
+  const handleMouseLeave = () => {
+    isDragging.current = false;
+    setIsGrabbing(false);
+  };
+
+  const handleMouseUp = () => {
+    isDragging.current = false;
+    setIsGrabbing(false);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging.current) return;
+    const el = categoriesRef.current;
+    if (!el) return;
+    const x = e.pageX - el.offsetLeft;
+    const walk = (x - dragStartX.current) * 1.5; // Drag speed modifier
+    if (Math.abs(walk) > 5) {
+      dragHasMoved.current = true;
+    }
+    el.scrollLeft = dragScrollLeft.current - walk;
+  };
 
   // Onboarding screens
   if (onboardingStep === 'splash') {
@@ -411,12 +451,24 @@ export default function DevoteeApp() {
                 View All
               </span>
             </div>
-            <div className="categories-grid">
+            <div 
+              ref={categoriesRef}
+              className="categories-grid"
+              onMouseDown={handleMouseDown}
+              onMouseLeave={handleMouseLeave}
+              onMouseUp={handleMouseUp}
+              onMouseMove={handleMouseMove}
+              style={{ 
+                cursor: isGrabbing ? 'grabbing' : 'grab',
+                userSelect: 'none'
+              }}
+            >
               {categories.map(cat => (
                 <div 
                   key={cat.id} 
                   className="category-card"
                   onClick={() => {
+                    if (dragHasMoved.current) return; // Prevent clicking during drag scroll!
                     setActiveTab('purohits');
                     setSelectedPurohit(null);
                     setBookingForm(prev => ({
