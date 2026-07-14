@@ -302,7 +302,11 @@ export default function DevoteeApp() {
 
       {/* Screen Header */}
       <div style={{ backgroundColor: 'white', padding: '12px 16px 8px 16px', borderBottom: '1px solid #ebdcd0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div 
+          onClick={() => setOnboardingStep('language')} 
+          style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', opacity: 0.9, transition: 'opacity 0.2s' }}
+          title="Change region"
+        >
           <MapPin size={16} color="#ff6f00" />
           <div>
             <div style={{ fontSize: '10px', color: '#70665c', fontWeight: 'bold', textTransform: 'uppercase' }}>Current Location</div>
@@ -327,7 +331,7 @@ export default function DevoteeApp() {
             <div className="search-container">
               <div className="search-box">
                 <Search size={16} color="#70665c" />
-                <input className="search-input" placeholder="Search Purohit, Pooja, Samagri..." readOnly onClick={() => setActiveTab('purohits')} />
+                <input className="search-input" placeholder="Search Pandit, Pooja, Samagri..." readOnly onClick={() => { setActiveTab('purohits'); setSelectedPurohit(null); }} />
               </div>
             </div>
 
@@ -357,10 +361,18 @@ export default function DevoteeApp() {
                   overflow: 'hidden', 
                   position: 'relative',
                   border: '1px solid #ebdcd0',
-                  boxShadow: 'var(--shadow-sm)'
+                  boxShadow: 'var(--shadow-sm)',
+                  backgroundColor: '#2b1404',
+                  background: 'linear-gradient(135deg, #4e2206 0%, #230f03 100%)',
+                  height: '140px'
                 }}
               >
-                <img src={h.bannerUrl} alt="Campaign banner" style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
+                <img 
+                  src={h.bannerUrl} 
+                  alt="" 
+                  onError={(e) => { e.target.style.display = 'none'; }} 
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} 
+                />
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '14px', color: 'white' }}>
                   <span style={{ fontSize: '9px', backgroundColor: '#d4af37', color: '#2b2620', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', alignSelf: 'flex-start', marginBottom: '4px' }}>FESTIVAL SPECIAL</span>
                   <h3 style={{ fontSize: '15px', color: '#fff', marginBottom: '2px' }}>{h.title}</h3>
@@ -392,7 +404,12 @@ export default function DevoteeApp() {
             {/* Categories */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px 8px 16px' }}>
               <h2 style={{ fontSize: '15px', color: '#2b2620' }}>Primary Service Categories</h2>
-              <span style={{ fontSize: '11px', color: '#ff6f00', fontWeight: '600' }}>View All</span>
+              <span 
+                style={{ fontSize: '11px', color: '#ff6f00', fontWeight: '600', cursor: 'pointer' }} 
+                onClick={() => { setActiveTab('purohits'); setSelectedPurohit(null); }}
+              >
+                View All
+              </span>
             </div>
             <div className="categories-grid">
               {categories.map(cat => (
@@ -401,6 +418,11 @@ export default function DevoteeApp() {
                   className="category-card"
                   onClick={() => {
                     setActiveTab('purohits');
+                    setSelectedPurohit(null);
+                    setBookingForm(prev => ({
+                      ...prev,
+                      category: cat.name
+                    }));
                   }}
                 >
                   <div className="category-icon">{cat.icon}</div>
@@ -412,7 +434,12 @@ export default function DevoteeApp() {
             {/* Nearby verified Pandits */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 16px 8px 16px' }}>
               <h2 style={{ fontSize: '15px', color: '#2b2620' }}>Nearby Verified Pandits</h2>
-              <span style={{ fontSize: '11px', color: '#ff6f00', fontWeight: '600', cursor: 'pointer' }} onClick={() => setActiveTab('purohits')}>See all</span>
+              <span 
+                style={{ fontSize: '11px', color: '#ff6f00', fontWeight: '600', cursor: 'pointer' }} 
+                onClick={() => { setActiveTab('purohits'); setSelectedPurohit(null); }}
+              >
+                See all
+              </span>
             </div>
             
             <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>

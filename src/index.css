@@ -329,23 +329,31 @@ h1, h2, h3, h4, h5, h6 {
   100% { transform: translateY(0px); }
 }
 
-/* Category cards grid */
+/* Category cards grid - Horizontal scrolling row */
 .categories-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
   gap: 12px;
   padding: 8px 16px;
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
+}
+
+.categories-grid::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for Chrome/Safari */
 }
 
 @media (max-width: 375px) {
   .categories-grid {
-    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    padding: 8px 8px;
+    padding: 8px 12px;
   }
 }
 
 .category-card {
+  flex: 0 0 100px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
