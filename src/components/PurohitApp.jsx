@@ -74,18 +74,14 @@ export default function PurohitApp() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Phone App Status Bar Mockup */}
-      <div className="phone-status-bar">
-        <span>12:30 PM</span>
-        <span style={{ color: '#ff6f00', fontWeight: 'bold' }}>PANDIT MODE</span>
-        <div>📶 🔋 98%</div>
-      </div>
-
       {/* Profile Header */}
       <div style={{ backgroundColor: 'white', padding: '16px', borderBottom: '1px solid #ebdcd0', display: 'flex', gap: '12px', alignItems: 'center' }}>
         <img src={myProfile.avatar} alt={myProfile.name} style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }} />
         <div style={{ flex: 1 }}>
-          <h2 style={{ fontSize: '16px' }}>{myProfile.name}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 style={{ fontSize: '16px', margin: 0 }}>{myProfile.name}</h2>
+            <span style={{ fontSize: '9px', backgroundColor: '#fff3e0', color: '#ff6f00', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>PANDIT MODE</span>
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', marginTop: '2px' }}>
             <span style={{ padding: '2px 6px', backgroundColor: '#e8f5e9', color: '#2e7d32', borderRadius: '4px', fontWeight: 'bold' }}>
               {myProfile.kycStatus === 'Verified' ? 'Verified KYC' : 'Pending Verification'}

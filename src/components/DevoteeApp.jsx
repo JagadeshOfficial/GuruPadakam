@@ -298,14 +298,7 @@ export default function DevoteeApp() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Phone App Status Bar Mockup */}
-      <div className="phone-status-bar">
-        <span>12:30 PM</span>
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-          <span>📶</span>
-          <span>🔋 98%</span>
-        </div>
-      </div>
+
 
       {/* Screen Header */}
       <div style={{ backgroundColor: 'white', padding: '12px 16px 8px 16px', borderBottom: '1px solid #ebdcd0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

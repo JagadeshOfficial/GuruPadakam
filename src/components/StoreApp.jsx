@@ -45,18 +45,14 @@ export default function StoreApp() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Phone App Status Bar Mockup */}
-      <div className="phone-status-bar">
-        <span>12:30 PM</span>
-        <span style={{ color: '#d4af37', fontWeight: 'bold' }}>STORE PARTNER</span>
-        <div>📶 🔋 98%</div>
-      </div>
-
       {/* Profile Header */}
       <div style={{ backgroundColor: 'white', padding: '16px', borderBottom: '1px solid #ebdcd0', display: 'flex', gap: '12px', alignItems: 'center' }}>
         <img src={myStore.image} alt={myStore.name} style={{ width: '48px', height: '48px', borderRadius: '12px', objectFit: 'cover' }} />
         <div style={{ flex: 1 }}>
-          <h2 style={{ fontSize: '15px' }}>{myStore.name}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 style={{ fontSize: '15px', margin: 0 }}>{myStore.name}</h2>
+            <span style={{ fontSize: '9px', backgroundColor: '#fff8e1', color: '#b78103', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>STORE PARTNER</span>
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', marginTop: '2px' }}>
             <span style={{ padding: '2px 6px', backgroundColor: '#fff8e1', color: '#b78103', borderRadius: '4px', fontWeight: 'bold' }}>
               {myStore.isBoosted ? 'Premium Vendor' : 'Standard Vendor'}
