@@ -10,6 +10,7 @@ import {
 export default function DevoteeApp() {
   const {
     currentLanguage, setCurrentLanguage,
+    selectedLocation, setSelectedLocation,
     onboardingStep, setOnboardingStep,
     purohits, stores, categories, highlights, bookings,
     bookConsultation, selectStoreAndPay, updateBookingStatus,
@@ -17,6 +18,7 @@ export default function DevoteeApp() {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState('home'); // home, purohits, stores, bookings
+  const [gpsLoading, setGpsLoading] = useState(false);
   const [selectedPurohit, setSelectedPurohit] = useState(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingForm, setBookingForm] = useState({
@@ -50,45 +52,103 @@ export default function DevoteeApp() {
   }
 
   if (onboardingStep === 'language') {
-    const languages = [
-      { id: 'en', label: 'English' },
-      { id: 'hi', label: 'हिन्दी' },
-      { id: 'te', label: 'తెలుగు' },
-      { id: 'ta', label: 'தமிழ்' },
-      { id: 'kn', label: 'ಕನ್ನಡ' },
-      { id: 'ml', label: 'മലയാളം' },
-      { id: 'mr', label: 'मराठी' },
-      { id: 'pa', label: 'ਪੰਜਾਬੀ' },
-      { id: 'bn', label: 'বাংলা' },
-      { id: 'or', label: 'ଓଡ଼ିଆ' }
+    const holyCities = [
+      { id: 'blr', label: 'Jayanagar, Bengaluru', details: 'Karnataka' },
+      { id: 'vns', label: 'Varanasi (Kashi), UP', details: 'Uttar Pradesh' },
+      { id: 'tpt', label: 'Tirupati, AP', details: 'Andhra Pradesh' },
+      { id: 'del', label: 'Delhi (NCR)', details: 'National Capital Region' },
+      { id: 'msr', label: 'Mysuru, KA', details: 'Karnataka' },
+      { id: 'rwm', label: 'Rameshwaram, TN', details: 'Tamil Nadu' }
     ];
+
+    const handleAutoDetect = () => {
+      setGpsLoading(true);
+      setTimeout(() => {
+        setGpsLoading(false);
+        setSelectedLocation('Jayanagar, Bengaluru');
+      }, 1200);
+    };
+
     return (
-      <div className="splash-bg animate-slide-up">
-        <span style={{ fontSize: '32px', marginBottom: '16px' }}>🕉️</span>
-        <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '24px' }}>Choose your language</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%', padding: '0 20px', marginBottom: '32px' }}>
-          {languages.map(lang => (
-            <button
-              key={lang.id}
-              onClick={() => setCurrentLanguage(lang.label)}
-              style={{
-                padding: '12px 10px',
-                borderRadius: '12px',
-                border: currentLanguage === lang.label ? '2px solid #ff9100' : '1px solid #4a3c30',
-                backgroundColor: currentLanguage === lang.label ? 'rgba(255, 145, 0, 0.15)' : 'rgba(255,255,255,0.05)',
-                color: 'white',
-                fontWeight: '600',
-                fontSize: '14px',
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
-            >
-              {lang.label}
-            </button>
-          ))}
+      <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', justifyContent: 'flex-start', paddingTop: '40px' }}>
+        <span style={{ fontSize: '32px', marginBottom: '12px', filter: 'drop-shadow(0 0 8px rgba(255,111,0,0.3))' }}>📍</span>
+        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '20px', fontWeight: '700', marginBottom: '8px', color: '#ffb300' }}>Select your region</h2>
+        <p style={{ fontSize: '12px', color: '#c9b9ad', textAlign: 'center', padding: '0 12px', marginBottom: '24px', lineHeight: '1.4' }}>
+          Panchang calendars, Muhurtham timelines, and local Purohit availability are customized to your coordinates.
+        </p>
+
+        {/* GPS Auto-detect Button */}
+        <button
+          onClick={handleAutoDetect}
+          disabled={gpsLoading}
+          style={{
+            width: '100%',
+            padding: '16px',
+            borderRadius: '16px',
+            border: '2px dashed #ff9100',
+            backgroundColor: 'rgba(255, 145, 0, 0.08)',
+            color: 'white',
+            fontWeight: '700',
+            fontSize: '14px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            marginBottom: '24px',
+            transition: 'all 0.2s'
+          }}
+        >
+          {gpsLoading ? (
+            <>
+              <span className="spinner-border" style={{ width: '16px', height: '16px', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }}></span>
+              Detecting sacred coordinates...
+            </>
+          ) : (
+            <>
+              <MapPin size={18} color="#ffb300" />
+              Auto-Detect Location (GPS)
+            </>
+          )}
+        </button>
+
+        {/* Manual Select Grid */}
+        <div style={{ width: '100%', textAlign: 'left', marginBottom: '12px' }}>
+          <span style={{ fontSize: '11px', fontWeight: '600', color: '#a89c90', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Or select manually</span>
         </div>
-        <button className="btn-primary" style={{ width: '80%' }} onClick={() => setOnboardingStep('auth')}>
-          Continue
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%', marginBottom: '32px' }}>
+          {holyCities.map(city => {
+            const isSelected = selectedLocation === city.label;
+            return (
+              <button
+                key={city.id}
+                onClick={() => setSelectedLocation(city.label)}
+                style={{
+                  padding: '14px 10px',
+                  borderRadius: '14px',
+                  border: isSelected ? '2px solid #ff9100' : '1px solid #4a3c30',
+                  backgroundColor: isSelected ? 'rgba(255, 145, 0, 0.15)' : 'rgba(255,255,255,0.03)',
+                  color: 'white',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  textAlign: 'center'
+                }}
+              >
+                <div style={{ fontWeight: '700', fontSize: '13px', color: isSelected ? '#ffb300' : '#ebdcd0' }}>{city.label.split(',')[0]}</div>
+                <div style={{ fontSize: '10px', color: '#a89c90', marginTop: '2px', opacity: 0.8 }}>{city.details}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        <button 
+          className="btn-primary" 
+          style={{ width: '100%' }} 
+          onClick={() => setOnboardingStep('auth')}
+          disabled={gpsLoading}
+        >
+          Confirm Location
         </button>
       </div>
     );
@@ -257,7 +317,7 @@ export default function DevoteeApp() {
           <div>
             <div style={{ fontSize: '10px', color: '#70665c', fontWeight: 'bold', textTransform: 'uppercase' }}>Current Location</div>
             <div style={{ fontSize: '13px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              Jayanagar, Bengaluru <span style={{ fontSize: '8px' }}>▼</span>
+              {selectedLocation} <span style={{ fontSize: '8px' }}>▼</span>
             </div>
           </div>
         </div>

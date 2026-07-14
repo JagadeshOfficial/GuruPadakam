@@ -1103,4 +1103,8 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 15px 30px rgba(212, 175, 55, 0.18) !important;
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 
