@@ -1003,3 +1003,81 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--shadow-saffron);
 }
 
+/* Immersive Sacred Animations */
+
+/* Breathing pulse for spiritual emblems */
+.animate-pulse-slow {
+  animation: pulse-slow 5s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+  0% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255, 179, 0, 0.2)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 25px rgba(255, 179, 0, 0.4)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255, 179, 0, 0.2)); }
+}
+
+/* Falling flower petals animation */
+@keyframes petal-fall-animation {
+  0% {
+    transform: translateY(-5vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) translateX(var(--sway-dx)) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Staggered fade in line-by-line tagline */
+.tagline-line-1 {
+  animation: fade-stagger 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.tagline-line-2 {
+  animation: fade-stagger 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.7s;
+  opacity: 0;
+}
+
+.tagline-line-3 {
+  animation: fade-stagger 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 1.4s;
+  opacity: 0;
+}
+
+@keyframes fade-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Invitation cards hover dynamics */
+.invite-card-devotee, .invite-card-purohit {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.invite-card-devotee:hover {
+  border-color: #ff6f00 !important;
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(255, 111, 0, 0.18) !important;
+}
+
+.invite-card-purohit:hover {
+  border-color: #d4af37 !important;
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(212, 175, 55, 0.18) !important;
+}
+
+

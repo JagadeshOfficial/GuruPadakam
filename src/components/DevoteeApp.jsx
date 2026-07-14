@@ -12,7 +12,8 @@ export default function DevoteeApp() {
     currentLanguage, setCurrentLanguage,
     onboardingStep, setOnboardingStep,
     purohits, stores, categories, highlights, bookings,
-    bookConsultation, selectStoreAndPay, updateBookingStatus
+    bookConsultation, selectStoreAndPay, updateBookingStatus,
+    setActiveRole
   } = useApp();
 
   const [activeTab, setActiveTab] = useState('home'); // home, purohits, stores, bookings
@@ -86,7 +87,7 @@ export default function DevoteeApp() {
             </button>
           ))}
         </div>
-        <button className="btn-primary" style={{ width: '80%' }} onClick={() => setOnboardingStep('role')}>
+        <button className="btn-primary" style={{ width: '80%' }} onClick={() => setOnboardingStep('auth')}>
           Continue
         </button>
       </div>
@@ -95,54 +96,63 @@ export default function DevoteeApp() {
 
   if (onboardingStep === 'role') {
     return (
-      <div className="splash-bg animate-slide-up">
-        <span style={{ fontSize: '32px', marginBottom: '16px' }}>🔱</span>
-        <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '12px' }}>Continue as</h2>
-        <p style={{ fontSize: '13px', color: '#c9b9ad', padding: '0 24px', marginBottom: '32px' }}>
-          You can switch roles anytime from the profile settings.
+      <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', background: 'radial-gradient(circle at center, #231207 0%, #0d0703 100%)' }}>
+        <span style={{ fontSize: '36px', marginBottom: '16px', filter: 'drop-shadow(0 0 10px rgba(255,179,0,0.3))' }}>🔱</span>
+        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '22px', fontWeight: '700', color: '#ffb300', marginBottom: '6px' }}>Begin your journey</h2>
+        <p style={{ fontSize: '13px', color: '#ebdcd0', opacity: 0.8, textAlign: 'center', padding: '0 16px', marginBottom: '32px', lineHeight: '1.4' }}>
+          Select the path that calls you. Together, we keep the sacred traditions alive.
         </p>
         
-        <div style={{ display: 'flex', flexModel: 'column', flexDirection: 'column', gap: '16px', width: '100%', padding: '0 24px', marginBottom: '40px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', padding: '0 8px', marginBottom: '32px' }}>
+          {/* I Seek Blessings */}
           <div 
-            onClick={() => setOnboardingStep('auth')}
-            style={{
-              padding: '20px',
-              borderRadius: '16px',
-              backgroundColor: 'white',
-              border: '2px solid #ff9100',
-              color: '#2b2620',
-              textAlign: 'left',
-              cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(255,111,0,0.1)'
+            onClick={() => {
+              // Devotee path
+              setOnboardingStep('app');
             }}
+            style={{
+              padding: '24px 20px',
+              borderRadius: '20px',
+              backgroundColor: '#1e1915',
+              border: '2px solid #3d3027',
+              color: '#ebdcd0',
+              textAlign: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+            }}
+            className="invite-card-devotee"
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: '700', fontSize: '16px', color: '#ff6f00' }}>Devotee</span>
-              <span style={{ fontSize: '11px', backgroundColor: '#ffe0b2', color: '#e65100', padding: '2px 8px', borderRadius: '8px', fontWeight: 'bold' }}>Most Used</span>
-            </div>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: '#70665c' }}>
-              Book Purohits, order samagri, pay into escrow, track deliveries and rituals.
+            <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🌸</span>
+            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I seek blessings</span>
+            <p style={{ margin: 0, fontSize: '12px', color: '#c9b9ad', lineHeight: '1.4' }}>
+              Book authentic Vedic Purohits, compare store quotations for samagri kits, and secure payments in escrow.
             </p>
           </div>
 
+          {/* I Am a Purohit */}
           <div 
-            onClick={() => setOnboardingStep('auth')}
-            style={{
-              padding: '20px',
-              borderRadius: '16px',
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              border: '1px solid #4a3c30',
-              color: '#ebdcd0',
-              textAlign: 'left',
-              cursor: 'pointer'
+            onClick={() => {
+              setActiveRole('purohit');
+              setOnboardingStep('app');
             }}
+            style={{
+              padding: '24px 20px',
+              borderRadius: '20px',
+              backgroundColor: '#1e1915',
+              border: '2px solid #3d3027',
+              color: '#ebdcd0',
+              textAlign: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+            }}
+            className="invite-card-purohit"
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: '700', fontSize: '16px' }}>Purohit (Priest)</span>
-              <span style={{ fontSize: '11px', backgroundColor: 'rgba(255,255,255,0.1)', color: '#ebdcd0', padding: '2px 8px', borderRadius: '8px', fontWeight: 'bold' }}>Verified KYC</span>
-            </div>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: '#a89c90' }}>
-              Manage calendar, conduct consultations, generate checklists, receive direct payout.
+            <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🧔</span>
+            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I am a Purohit</span>
+            <p style={{ margin: 0, fontSize: '12px', color: '#c9b9ad', lineHeight: '1.4' }}>
+              Manage your availability calendar, customize consultation Checklists, and receive direct secure settlements.
             </p>
           </div>
         </div>
@@ -192,9 +202,10 @@ export default function DevoteeApp() {
           </div>
           <span style={{ fontSize: '11px', color: '#c9b9ad', display: 'block', textAlign: 'right', marginBottom: '32px' }}>Resend in 0:23</span>
 
-          <button className="btn-primary" style={{ width: '100%' }} onClick={() => setOnboardingStep('app')}>
+          <button className="btn-primary" style={{ width: '100%' }} onClick={() => setOnboardingStep('role')}>
             Verify & continue
           </button>
+
         </div>
       </div>
     );

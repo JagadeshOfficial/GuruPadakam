@@ -106,10 +106,23 @@ const initialCategories = [
 ];
 
 export const AppProvider = ({ children }) => {
-  const [activeRole, setActiveRole] = useState('devotee'); // devotee, purohit, store, admin
+  // Parse URL parameters to support separate portal entry points (?portal=admin, ?portal=store)
+  const getInitialRoute = () => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const portal = params.get('portal');
+      if (portal === 'admin') return { role: 'admin', view: 'app' };
+      if (portal === 'store') return { role: 'store', view: 'app' };
+    }
+    return { role: 'devotee', view: 'launcher' };
+  };
+
+  const route = getInitialRoute();
+  
+  const [activeRole, setActiveRole] = useState(route.role); // devotee, purohit, store, admin
   const [currentLanguage, setCurrentLanguage] = useState('English');
   const [onboardingStep, setOnboardingStep] = useState('splash'); // splash, language, role, auth, app
-  const [viewState, setViewState] = useState('launcher'); // launcher, app
+  const [viewState, setViewState] = useState(route.view); // launcher, app
   
   // App state
   const [purohits, setPurohits] = useState(initialPurohits);
