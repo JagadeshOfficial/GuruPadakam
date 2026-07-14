@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
   Search, Calendar, Clock, MapPin, Star, User, BookOpen, 
@@ -34,6 +34,15 @@ export default function DevoteeApp() {
   const [hasLoggedIn, setHasLoggedIn] = useState(false);
   const [notificationsModalOpen, setNotificationsModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(23);
+
+  useEffect(() => {
+    if (otpCooldown === 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldown(c => c - 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpCooldown]);
 
   const devoteeNotifications = notifications.filter(n => n.targetRole === 'devotee');
 
@@ -115,92 +124,138 @@ export default function DevoteeApp() {
     };
 
     return (
-      <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', justifyContent: 'flex-start', paddingTop: '40px' }}>
-        <span style={{ fontSize: '32px', marginBottom: '12px', filter: 'drop-shadow(0 0 8px rgba(255,111,0,0.3))' }}>📍</span>
-        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '20px', fontWeight: '700', marginBottom: '8px', color: '#ffb300' }}>Select your region</h2>
-        <p style={{ fontSize: '12px', color: '#c9b9ad', textAlign: 'center', padding: '0 12px', marginBottom: '24px', lineHeight: '1.4' }}>
-          Panchang calendars, Muhurtham timelines, and local Pandit availability are customized to your coordinates.
-        </p>
-
-        {/* GPS Auto-detect Button */}
-        <button
-          onClick={handleAutoDetect}
-          disabled={gpsLoading}
-          style={{
-            width: '100%',
-            padding: '16px',
-            borderRadius: '16px',
-            border: '2px dashed #ff9100',
-            backgroundColor: 'rgba(255, 145, 0, 0.08)',
-            color: 'white',
-            fontWeight: '700',
-            fontSize: '14px',
-            cursor: 'pointer',
+      <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', justifyContent: 'center' }}>
+        {/* Frosted Glass Onboarding Container */}
+        <div style={{
+          width: '100%',
+          backgroundColor: 'rgba(30, 20, 15, 0.7)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderRadius: '24px',
+          border: '1px solid rgba(255, 193, 7, 0.15)',
+          padding: '24px 20px',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5)',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center'
+        }}>
+          <div style={{
+            width: '60px',
+            height: '60px',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+            border: '1px solid rgba(255, 193, 7, 0.25)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '10px',
-            marginBottom: '24px',
-            transition: 'all 0.2s'
-          }}
-        >
-          {gpsLoading ? (
-            <>
-              <span className="spinner-border" style={{ width: '16px', height: '16px', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }}></span>
-              Detecting sacred coordinates...
-            </>
-          ) : (
-            <>
-              <MapPin size={18} color="#ffb300" />
-              Auto-Detect Location (GPS)
-            </>
-          )}
-        </button>
+            marginBottom: '16px',
+            boxShadow: '0 0 15px rgba(255, 193, 7, 0.08)'
+          }}>
+            <MapPin size={24} color="#ffc107" />
+          </div>
 
-        {/* Manual Select Grid */}
-        <div style={{ width: '100%', textAlign: 'left', marginBottom: '12px' }}>
-          <span style={{ fontSize: '11px', fontWeight: '600', color: '#a89c90', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Or select manually</span>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: '700', marginBottom: '8px', color: '#ffc107' }}>
+            Select your region
+          </h2>
+          <p style={{ fontSize: '12px', color: '#ebdcd0', opacity: 0.85, textAlign: 'center', marginBottom: '24px', lineHeight: '1.45' }}>
+            Panchang timelines and local Pandit availability are calculated matching your coordinates.
+          </p>
+
+          {/* GPS Auto-detect Button */}
+          <button
+            onClick={handleAutoDetect}
+            disabled={gpsLoading}
+            style={{
+              width: '100%',
+              padding: '14px 18px',
+              borderRadius: '12px',
+              border: '1px solid rgba(255, 193, 7, 0.3)',
+              background: 'linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 111, 0, 0.08) 100%)',
+              color: '#ffc107',
+              fontWeight: '700',
+              fontSize: '13px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              marginBottom: '20px',
+              transition: 'all 0.2s',
+              outline: 'none'
+            }}
+          >
+            {gpsLoading ? (
+              <>
+                <span className="spinner-border" style={{ width: '14px', height: '14px', border: '2px solid #ffc107', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }}></span>
+                Detecting coordinates...
+              </>
+            ) : (
+              <>
+                <Sparkles size={16} />
+                Auto-Detect Location (GPS)
+              </>
+            )}
+          </button>
+
+          {/* Manual Select Grid */}
+          <div style={{ width: '100%', textAlign: 'left', marginBottom: '10px' }}>
+            <span style={{ fontSize: '10px', fontWeight: '700', color: '#ffcc80', textTransform: 'uppercase', letterSpacing: '0.8px', opacity: 0.8 }}>Or select manually</span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', width: '100%', marginBottom: '24px' }}>
+            {holyCities.map(city => {
+              const isSelected = selectedLocation === city.label;
+              return (
+                <button
+                  key={city.id}
+                  onClick={() => setSelectedLocation(city.label)}
+                  style={{
+                    padding: '12px 8px',
+                    borderRadius: '12px',
+                    border: isSelected ? '1px solid #ffc107' : '1px solid rgba(255, 255, 255, 0.08)',
+                    backgroundColor: isSelected ? 'rgba(255, 193, 7, 0.08)' : 'rgba(255,255,255,0.02)',
+                    color: 'white',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                    textAlign: 'center',
+                    outline: 'none'
+                  }}
+                >
+                  <div style={{ fontWeight: '700', fontSize: '12px', color: isSelected ? '#ffc107' : '#ebdcd0' }}>{city.label.split(',')[0]}</div>
+                  <div style={{ fontSize: '9px', color: '#ffcc80', opacity: isSelected ? 0.9 : 0.6, marginTop: '2px' }}>{city.details}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Confirm Button */}
+          <button 
+            onClick={() => {
+              if (hasLoggedIn) {
+                setOnboardingStep('app');
+              } else {
+                setOnboardingStep('auth');
+              }
+            }}
+            disabled={gpsLoading}
+            style={{ 
+              width: '100%',
+              padding: '14px', 
+              fontSize: '14px', 
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, #ffe082 0%, #ffc107 100%)',
+              color: '#3e0c05',
+              border: 'none',
+              fontWeight: '700',
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(255, 193, 7, 0.22)',
+              outline: 'none'
+            }}
+          >
+            Confirm Location
+          </button>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%', marginBottom: '32px' }}>
-          {holyCities.map(city => {
-            const isSelected = selectedLocation === city.label;
-            return (
-              <button
-                key={city.id}
-                onClick={() => setSelectedLocation(city.label)}
-                style={{
-                  padding: '14px 10px',
-                  borderRadius: '14px',
-                  border: isSelected ? '2px solid #ff9100' : '1px solid #4a3c30',
-                  backgroundColor: isSelected ? 'rgba(255, 145, 0, 0.15)' : 'rgba(255,255,255,0.03)',
-                  color: 'white',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  textAlign: 'center'
-                }}
-              >
-                <div style={{ fontWeight: '700', fontSize: '13px', color: isSelected ? '#ffb300' : '#ebdcd0' }}>{city.label.split(',')[0]}</div>
-                <div style={{ fontSize: '10px', color: '#a89c90', marginTop: '2px', opacity: 0.8 }}>{city.details}</div>
-              </button>
-            );
-          })}
-        </div>
-
-        <button 
-          className="btn-primary" 
-          style={{ width: '100%' }} 
-          onClick={() => {
-            if (hasLoggedIn) {
-              setOnboardingStep('app');
-            } else {
-              setOnboardingStep('auth');
-            }
-          }}
-          disabled={gpsLoading}
-        >
-          Confirm Location
-        </button>
       </div>
     );
   }
@@ -270,57 +325,117 @@ export default function DevoteeApp() {
 
   if (onboardingStep === 'auth') {
     return (
-      <div className="splash-bg animate-slide-up" style={{ justifyContent: 'flex-start', paddingTop: '64px' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: '800', marginBottom: '8px' }}>Sign in / Sign up</h2>
-        <p style={{ fontSize: '13px', color: '#c9b9ad', marginBottom: '32px' }}>One account for all your rituals</p>
-        
-        <div style={{ width: '100%', padding: '0 24px', textAlign: 'left' }}>
-          <label style={{ fontSize: '12px', fontWeight: '600', color: '#c9b9ad', display: 'block', marginBottom: '6px' }}>MOBILE NUMBER</label>
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
-            <span style={{ padding: '12px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '12px', border: '1px solid #4a3c30', fontSize: '14px', fontWeight: '600' }}>+91</span>
-            <input 
-              type="text" 
-              defaultValue="98450 12345" 
-              disabled
-              style={{ flex: 1, padding: '12px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '12px', border: '1px solid #4a3c30', color: 'white', fontSize: '14px', fontWeight: '600' }}
-            />
+      <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', justifyContent: 'center' }}>
+        {/* Frosted Glass Onboarding Container */}
+        <div style={{
+          width: '100%',
+          backgroundColor: 'rgba(30, 20, 15, 0.7)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderRadius: '24px',
+          border: '1px solid rgba(255, 193, 7, 0.15)',
+          padding: '24px 20px',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5)',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center'
+        }}>
+          <div style={{
+            width: '60px',
+            height: '60px',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+            border: '1px solid rgba(255, 193, 7, 0.25)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '16px',
+            boxShadow: '0 0 15px rgba(255, 193, 7, 0.08)'
+          }}>
+            <ShieldCheck size={24} color="#ffc107" />
           </div>
 
-          <label style={{ fontSize: '12px', fontWeight: '600', color: '#c9b9ad', display: 'block', marginBottom: '6px' }}>6-DIGIT OTP</label>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between', marginBottom: '12px' }}>
-            {['4', '8', '2', '1', '•', '•'].map((char, idx) => (
-              <span 
-                key={idx} 
-                style={{ 
-                  width: '45px', 
-                  height: '45px', 
-                  backgroundColor: 'rgba(255,255,255,0.1)', 
-                  border: idx < 4 ? '1px solid #ff9100' : '1px solid #4a3c30', 
-                  borderRadius: '10px', 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  justifyContent: 'center',
-                  fontSize: '18px',
-                  fontWeight: '700'
-                }}
-              >
-                {char}
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: '700', marginBottom: '8px', color: '#ffc107' }}>
+            Verify Mobile
+          </h2>
+          <p style={{ fontSize: '12px', color: '#ebdcd0', opacity: 0.85, textAlign: 'center', marginBottom: '24px', lineHeight: '1.45' }}>
+            A secure 6-digit passcode has been sent to your mobile number.
+          </p>
+          
+          <div style={{ width: '100%', textAlign: 'left' }}>
+            <label style={{ fontSize: '10px', fontWeight: '700', color: '#ffcc80', display: 'block', marginBottom: '6px', letterSpacing: '0.8px', textTransform: 'uppercase' }}>Mobile Number</label>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+              <span style={{ padding: '12px 14px', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255, 193, 7, 0.15)', fontSize: '13px', fontWeight: '700', color: '#ffcc80' }}>+91</span>
+              <input 
+                type="text" 
+                defaultValue="98450 12345" 
+                disabled
+                style={{ flex: 1, padding: '12px', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255, 193, 7, 0.15)', color: '#ebdcd0', fontSize: '13px', fontWeight: '700', outline: 'none' }}
+              />
+            </div>
+
+            <label style={{ fontSize: '10px', fontWeight: '700', color: '#ffcc80', display: 'block', marginBottom: '6px', letterSpacing: '0.8px', textTransform: 'uppercase' }}>6-Digit OTP</label>
+            <div style={{ display: 'flex', gap: '6px', justifyContent: 'space-between', marginBottom: '10px' }}>
+              {['4', '8', '2', '1', '•', '•'].map((char, idx) => (
+                <span 
+                  key={idx} 
+                  style={{ 
+                    width: '42px', 
+                    height: '42px', 
+                    backgroundColor: 'rgba(255,255,255,0.02)', 
+                    border: idx < 4 ? '1px solid #ffc107' : '1px solid rgba(255, 255, 255, 0.08)', 
+                    borderRadius: '10px', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    fontSize: '16px',
+                    fontWeight: '700',
+                    color: idx < 4 ? '#ffc107' : '#ebdcd0'
+                  }}
+                >
+                  {char}
+                </span>
+              ))}
+            </div>
+            {otpCooldown > 0 ? (
+              <span style={{ fontSize: '10px', color: '#ffcc80', display: 'block', textAlign: 'right', marginBottom: '28px', opacity: 0.7, userSelect: 'none' }}>
+                Resend in 0:{otpCooldown < 10 ? '0' + otpCooldown : otpCooldown}
               </span>
-            ))}
+            ) : (
+              <span 
+                onClick={() => {
+                  setOtpCooldown(30);
+                  alert('A fresh 6-digit passcode has been sent to +91 98450 12345.');
+                }}
+                style={{ fontSize: '10px', color: '#ffc107', display: 'block', textAlign: 'right', marginBottom: '28px', cursor: 'pointer', fontWeight: 'bold', textDecoration: 'underline', userSelect: 'none' }}
+              >
+                Resend OTP
+              </span>
+            )}
+
+            <button 
+              onClick={() => {
+                setHasLoggedIn(true);
+                setOnboardingStep('role');
+              }}
+              style={{ 
+                width: '100%',
+                padding: '14px', 
+                fontSize: '14px', 
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #ffe082 0%, #ffc107 100%)',
+                color: '#3e0c05',
+                border: 'none',
+                fontWeight: '700',
+                cursor: 'pointer',
+                boxShadow: '0 4px 15px rgba(255, 193, 7, 0.22)',
+                outline: 'none'
+              }}
+            >
+              Verify & continue
+            </button>
           </div>
-          <span style={{ fontSize: '11px', color: '#c9b9ad', display: 'block', textAlign: 'right', marginBottom: '32px' }}>Resend in 0:23</span>
-
-          <button 
-            className="btn-primary" 
-            style={{ width: '100%' }} 
-            onClick={() => {
-              setHasLoggedIn(true);
-              setOnboardingStep('role');
-            }}
-          >
-            Verify & continue
-          </button>
-
         </div>
       </div>
     );
