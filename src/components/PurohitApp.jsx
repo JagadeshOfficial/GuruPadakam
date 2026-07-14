@@ -179,24 +179,24 @@ export default function PurohitApp() {
           <div className="animate-slide-up">
             
             {/* Tab navigation */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.9fr 0.9fr', gap: '6px', marginBottom: '16px' }}>
               <button 
                 onClick={() => setActiveTab('bookings')} 
-                style={{ padding: '8px', borderRadius: '8px', border: activeTab === 'bookings' ? '2px solid #ff6f00' : '1px solid #ebdcd0', backgroundColor: activeTab === 'bookings' ? '#fff3e0' : 'white', color: activeTab === 'bookings' ? '#ff6f00' : '#70665c', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                style={{ padding: '8px 4px', borderRadius: '8px', border: activeTab === 'bookings' ? '2px solid #ff6f00' : '1px solid #ebdcd0', backgroundColor: activeTab === 'bookings' ? '#fff3e0' : 'white', color: activeTab === 'bookings' ? '#ff6f00' : '#70665c', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
               >
                 Rituals ({pendingConsultations.length + activeRituals.length})
               </button>
               <button 
                 onClick={() => setActiveTab('profile')} 
-                style={{ padding: '8px', borderRadius: '8px', border: activeTab === 'profile' ? '2px solid #ff6f00' : '1px solid #ebdcd0', backgroundColor: activeTab === 'profile' ? '#fff3e0' : 'white', color: activeTab === 'profile' ? '#ff6f00' : '#70665c', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                style={{ padding: '8px 4px', borderRadius: '8px', border: activeTab === 'profile' ? '2px solid #ff6f00' : '1px solid #ebdcd0', backgroundColor: activeTab === 'profile' ? '#fff3e0' : 'white', color: activeTab === 'profile' ? '#ff6f00' : '#70665c', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
               >
-                My Status
+                Status
               </button>
               <button 
                 onClick={() => setActiveTab('swap')} 
-                style={{ padding: '8px', borderRadius: '8px', border: activeTab === 'swap' ? '2px solid #ff6f00' : '1px solid #ebdcd0', backgroundColor: activeTab === 'swap' ? '#fff3e0' : 'white', color: activeTab === 'swap' ? '#ff6f00' : '#70665c', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                style={{ padding: '8px 4px', borderRadius: '8px', border: activeTab === 'swap' ? '2px solid #ff6f00' : '1px solid #ebdcd0', backgroundColor: activeTab === 'swap' ? '#fff3e0' : 'white', color: activeTab === 'swap' ? '#ff6f00' : '#70665c', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
               >
-                Emergency Board
+                Swap Board
               </button>
             </div>
 

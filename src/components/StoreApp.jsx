@@ -68,22 +68,22 @@ export default function StoreApp() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', padding: '16px 16px 8px 16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.9fr 0.9fr', gap: '6px', padding: '16px 16px 8px 16px' }}>
         <button 
           onClick={() => setActiveTab('quotations')} 
-          style={{ padding: '8px', borderRadius: '8px', border: activeTab === 'quotations' ? '2px solid #d4af37' : '1px solid #ebdcd0', backgroundColor: activeTab === 'quotations' ? '#fffdf4' : 'white', color: activeTab === 'quotations' ? '#b78103' : '#70665c', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+          style={{ padding: '8px 4px', borderRadius: '8px', border: activeTab === 'quotations' ? '2px solid #d4af37' : '1px solid #ebdcd0', backgroundColor: activeTab === 'quotations' ? '#fffdf4' : 'white', color: activeTab === 'quotations' ? '#b78103' : '#70665c', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
         >
           Quotes ({pendingQuotations.length + activeOrders.length})
         </button>
         <button 
           onClick={() => setActiveTab('inventory')} 
-          style={{ padding: '8px', borderRadius: '8px', border: activeTab === 'inventory' ? '2px solid #d4af37' : '1px solid #ebdcd0', backgroundColor: activeTab === 'inventory' ? '#fffdf4' : 'white', color: activeTab === 'inventory' ? '#b78103' : '#70665c', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+          style={{ padding: '8px 4px', borderRadius: '8px', border: activeTab === 'inventory' ? '2px solid #d4af37' : '1px solid #ebdcd0', backgroundColor: activeTab === 'inventory' ? '#fffdf4' : 'white', color: activeTab === 'inventory' ? '#b78103' : '#70665c', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
         >
           Inventory
         </button>
         <button 
           onClick={() => setActiveTab('subscription')} 
-          style={{ padding: '8px', borderRadius: '8px', border: activeTab === 'subscription' ? '2px solid #d4af37' : '1px solid #ebdcd0', backgroundColor: activeTab === 'subscription' ? '#fffdf4' : 'white', color: activeTab === 'subscription' ? '#b78103' : '#70665c', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+          style={{ padding: '8px 4px', borderRadius: '8px', border: activeTab === 'subscription' ? '2px solid #d4af37' : '1px solid #ebdcd0', backgroundColor: activeTab === 'subscription' ? '#fffdf4' : 'white', color: activeTab === 'subscription' ? '#b78103' : '#70665c', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
         >
           Promotion
         </button>
