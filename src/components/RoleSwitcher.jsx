@@ -37,7 +37,7 @@ export default function RoleSwitcher() {
           onClick={() => setActiveRole('purohit')}
         >
           <Users size={15} />
-          Purohit Dashboard
+          Pandit Dashboard
           {pendingConsultationsCount > 0 && <span className="badge-dot"></span>}
         </button>
 

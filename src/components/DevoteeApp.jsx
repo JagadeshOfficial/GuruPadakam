@@ -12,7 +12,7 @@ export default function DevoteeApp() {
     currentLanguage, setCurrentLanguage,
     selectedLocation, setSelectedLocation,
     onboardingStep, setOnboardingStep,
-    purohits, stores, categories, highlights, bookings,
+    purohits, setPurohits, stores, categories, highlights, bookings,
     bookConsultation, selectStoreAndPay, updateBookingStatus,
     setActiveRole, notifications
   } = useApp();
@@ -296,6 +296,7 @@ export default function DevoteeApp() {
           {/* I Am a Purohit */}
           <div 
             onClick={() => {
+              setPurohits(prev => prev.map(p => p.id === 'pur-1' ? { ...p, kycStatus: 'Unsubmitted' } : p));
               setActiveRole('purohit');
               setOnboardingStep('app');
             }}
