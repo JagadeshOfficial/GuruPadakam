@@ -109,6 +109,7 @@ export const AppProvider = ({ children }) => {
   const [activeRole, setActiveRole] = useState('devotee'); // devotee, purohit, store, admin
   const [currentLanguage, setCurrentLanguage] = useState('English');
   const [onboardingStep, setOnboardingStep] = useState('splash'); // splash, language, role, auth, app
+  const [viewState, setViewState] = useState('launcher'); // launcher, app
   
   // App state
   const [purohits, setPurohits] = useState(initialPurohits);
@@ -461,6 +462,8 @@ export const AppProvider = ({ children }) => {
       setCurrentLanguage,
       onboardingStep,
       setOnboardingStep,
+      viewState,
+      setViewState,
       purohits,
       setPurohits,
       stores,

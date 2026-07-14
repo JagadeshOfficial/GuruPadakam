@@ -714,3 +714,292 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-muted);
   font-weight: 500;
 }
+
+/* Launcher page styles */
+.launcher-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  width: 100%;
+  background: radial-gradient(circle at center, #231207 0%, #0d0703 100%);
+  color: white;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 20px;
+}
+
+.launcher-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 111, 0, 0.15) 0%, rgba(212, 175, 55, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
+  filter: blur(80px);
+  z-index: 1;
+  animation: pulse-glow 6s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-glow {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.1); opacity: 1; }
+}
+
+.launcher-stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+    radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px);
+  background-size: 550px 550px;
+  background-position: 0 0, 40px 60px;
+  opacity: 0.15;
+  z-index: 0;
+}
+
+.launcher-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.launcher-logo-glow {
+  width: 96px;
+  height: 96px;
+  background-color: rgba(255, 111, 0, 0.1);
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 40px rgba(255, 111, 0, 0.3);
+  animation: float-trishul 4s ease-in-out infinite;
+}
+
+@keyframes float-trishul {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(5deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* Sandbox Switcher Panel high-fidelity card */
+.sandbox-panel-card {
+  width: 100%;
+  background-color: #1e1915;
+  border: 2px solid #3d3027;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(255, 111, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+}
+
+.sandbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(74, 60, 48, 0.5);
+  padding-bottom: 16px;
+}
+
+.sandbox-trishul {
+  font-size: 20px;
+  color: #ffb300;
+  text-shadow: 0 0 10px rgba(255, 179, 0, 0.5);
+  animation: float-trishul 2s ease-in-out infinite;
+}
+
+.sandbox-header h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffb300;
+  letter-spacing: 0.5px;
+}
+
+.sandbox-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 440px) {
+  .sandbox-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.sandbox-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid #4a3c30;
+  background-color: rgba(255, 255, 255, 0.02);
+  color: #ebdcd0;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.sandbox-option:hover {
+  background-color: rgba(255, 111, 0, 0.05);
+  border-color: #ff6f00;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 111, 0, 0.1);
+}
+
+.sandbox-option.selected {
+  background-color: #ff6f00; /* Vibrant saffron/orange active background */
+  border-color: #ff6f00;
+  color: white !important;
+  font-weight: 700;
+  box-shadow: 0 0 24px rgba(255, 111, 0, 0.3);
+  transform: scale(1.02);
+}
+
+.sandbox-option svg {
+  color: #c9b9ad;
+  transition: color 0.2s;
+}
+
+.sandbox-option.selected svg {
+  color: white !important;
+}
+
+.sandbox-bell-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+  border-top: 1px solid rgba(74, 60, 48, 0.5);
+}
+
+.sandbox-bell-wrapper {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: #c9b9ad;
+}
+
+.sandbox-bell-wrapper:hover {
+  color: #ffb300;
+}
+
+.bell-pulse {
+  animation: bell-ring 3s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes bell-ring {
+  0% { transform: rotate(0); }
+  5% { transform: rotate(15deg); }
+  10% { transform: rotate(-15deg); }
+  15% { transform: rotate(10deg); }
+  20% { transform: rotate(-10deg); }
+  25% { transform: rotate(5deg); }
+  30% { transform: rotate(-5deg); }
+  35% { transform: rotate(0); }
+  100% { transform: rotate(0); }
+}
+
+.sandbox-bell-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background-color: #d32f2f;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #1e1915;
+}
+
+/* Large start button */
+.btn-launcher-start {
+  background: linear-gradient(135deg, #ff8f00 0%, #ff6f00 100%);
+  color: white;
+  border: none;
+  padding: 16px 36px;
+  border-radius: 16px;
+  font-family: var(--font-headings);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 24px rgba(255, 111, 0, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-launcher-start:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(255, 111, 0, 0.4);
+}
+
+.btn-launcher-start:hover .arrow-hover {
+  transform: translateX(4px);
+}
+
+.btn-launcher-start:active {
+  transform: translateY(-1px);
+}
+
+/* Back to Launcher top floating button */
+.back-to-launcher-bar {
+  width: 100%;
+  max-width: 900px;
+  background-color: #1e1915;
+  border: 1px solid #3d3027;
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+}
+
+.back-to-launcher-btn {
+  background: none;
+  border: 1px solid #4a3c30;
+  color: #ffb300;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.back-to-launcher-btn:hover {
+  background-color: #ff6f00;
+  border-color: #ff6f00;
+  color: white;
+  box-shadow: var(--shadow-saffron);
+}
+

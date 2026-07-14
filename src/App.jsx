@@ -1,18 +1,30 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
-import RoleSwitcher from './components/RoleSwitcher';
+import LauncherPage from './components/LauncherPage';
 import DevoteeApp from './components/DevoteeApp';
 import PurohitApp from './components/PurohitApp';
 import StoreApp from './components/StoreApp';
 import AdminPortal from './components/AdminPortal';
 
 function MainAppContent() {
-  const { activeRole } = useApp();
+  const { activeRole, viewState, setViewState } = useApp();
+
+  if (viewState === 'launcher') {
+    return <LauncherPage />;
+  }
 
   return (
     <div className="app-container">
-      {/* Sandbox top control panel */}
-      <RoleSwitcher />
+      {/* Floating navigation to return to launcher */}
+      <div className="back-to-launcher-bar animate-slide-up">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ffb300', fontSize: '13px', fontWeight: 'bold' }}>
+          <span>🔱</span>
+          <span>GuruPadukam Sandbox</span>
+        </div>
+        <button className="back-to-launcher-btn" onClick={() => setViewState('launcher')}>
+          ← Back to Control Panel
+        </button>
+      </div>
 
       {/* Conditional rendering based on role */}
       {activeRole === 'devotee' && (
