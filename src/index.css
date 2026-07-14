@@ -1016,20 +1016,43 @@ h1, h2, h3, h4, h5, h6 {
   100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255, 179, 0, 0.2)); }
 }
 
-/* Falling flower petals animation */
-@keyframes petal-fall-animation {
+/* Concentric expanding ripples representing spiritual vibrations */
+.ripple-container {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ripple-ring {
+  position: absolute;
+  border: 1.5px solid rgba(212, 175, 55, 0.25);
+  border-radius: 50%;
+  animation: ripple-expand 6s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+  box-shadow: inset 0 0 12px rgba(255, 111, 0, 0.05), 0 0 12px rgba(255, 111, 0, 0.05);
+}
+
+.ripple-ring:nth-child(2) {
+  animation-delay: 2s;
+}
+
+.ripple-ring:nth-child(3) {
+  animation-delay: 4s;
+}
+
+@keyframes ripple-expand {
   0% {
-    transform: translateY(-5vh) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
+    width: 90px;
+    height: 90px;
+    opacity: 0.9;
   }
   100% {
-    transform: translateY(105vh) translateX(var(--sway-dx)) rotate(720deg);
+    width: 380px;
+    height: 380px;
     opacity: 0;
   }
 }
