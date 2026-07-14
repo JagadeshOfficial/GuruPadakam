@@ -42,6 +42,11 @@ body {
   overflow-x: hidden;
 }
 
+body:has(.device-wrapper), body:has(.launcher-container) {
+  overflow: hidden;
+  height: 100vh;
+}
+
 /* Outer layout */
 .app-container {
   display: flex;
@@ -53,11 +58,20 @@ body {
   padding-bottom: 40px;
 }
 
+body:has(.device-wrapper) .app-container, body:has(.launcher-container) .app-container {
+  height: 100vh;
+  min-height: 100vh;
+  justify-content: center;
+  padding: 10px 0;
+  overflow: hidden;
+}
+
 /* Mobile Frame Wrapper on Desktop */
 .device-wrapper {
   width: 100%;
-  max-width: 440px;
-  height: 900px;
+  max-width: 410px;
+  height: 90%;
+  max-height: 820px;
   background-color: var(--bg-main);
   position: relative;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
@@ -66,17 +80,19 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  margin-top: 20px;
-  margin-bottom: 20px;
 }
 
 @media (max-width: 480px) {
   .device-wrapper {
     max-width: 100%;
     height: 100vh;
+    max-height: 100vh;
     border-radius: 0;
     border: none;
     margin: 0;
+  }
+  .app-container {
+    padding: 0;
   }
 }
 
