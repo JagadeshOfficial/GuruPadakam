@@ -118,7 +118,7 @@ export default function AdminPortal() {
           {/* KYC QUEUE TAB */}
           {activeTab === 'kyc' && (
             <div>
-              <h3 style={{ fontSize: '16px', marginBottom: '12px' }}>Purohit & Vendor KYC Verification Queue</h3>
+              <h3 style={{ fontSize: '16px', marginBottom: '12px' }}>Pandit & Vendor KYC Verification Queue</h3>
               {pendingKYC.length === 0 ? (
                 <div style={{ padding: '24px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid #ebdcd0', textAlign: 'center', color: '#70665c' }}>
                   ✓ Verification queue is empty. All active providers have been verified.
@@ -131,7 +131,7 @@ export default function AdminPortal() {
                         <img src={p.avatar} alt={p.name} style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover' }} />
                         <div>
                           <strong style={{ fontSize: '14px' }}>{p.name}</strong>
-                          <div style={{ fontSize: '11px', color: '#70665c' }}>Role: Purohit • Experience: {p.experience} yrs</div>
+                          <div style={{ fontSize: '11px', color: '#70665c' }}>Role: Pandit • Experience: {p.experience} yrs</div>
                         </div>
                       </div>
 
@@ -145,7 +145,7 @@ export default function AdminPortal() {
                       <div style={{ display: 'flex', gap: '8px' }}>
                         <button 
                           onClick={() => {
-                            alert('KYC documents rejected. Purohit has been notified.');
+                            alert('KYC documents rejected. Pandit has been notified.');
                           }} 
                           style={{ padding: '6px 12px', backgroundColor: '#ffebee', color: '#c62828', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                         >
@@ -154,7 +154,7 @@ export default function AdminPortal() {
                         <button 
                           onClick={() => {
                             approveKYCOverride(p.id, 'purohit');
-                            alert('Purohit approved! They are now live on the devotee search directory.');
+                            alert('Pandit approved! They are now live on the devotee search directory.');
                           }} 
                           style={{ padding: '6px 12px', backgroundColor: '#e8f5e9', color: '#2e7d32', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', marginLeft: 'auto' }}
                         >
@@ -186,7 +186,7 @@ export default function AdminPortal() {
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '11px', backgroundColor: '#fcfcfc', padding: '8px', borderRadius: '8px', marginBottom: '12px' }}>
-                      <div>Purohit Fee: ₹{b.paymentSplit.purohitDakshina}</div>
+                      <div>Pandit Fee: ₹{b.paymentSplit.purohitDakshina}</div>
                       <div>Materials Cost: ₹{b.paymentSplit.storeMaterials}</div>
                       <div>Platform Commission: ₹{b.paymentSplit.platformFee}</div>
                       <div style={{ fontWeight: 'bold' }}>Grand Total Held: ₹{b.paymentSplit.total}</div>
@@ -206,7 +206,7 @@ export default function AdminPortal() {
 
                     {b.status === 'Settlement Released' && (
                       <div style={{ color: '#2e7d32', fontSize: '11px', fontWeight: 'bold', textAlign: 'center' }}>
-                        ✓ Funds successfully released to Purohit & Vendor bank accounts.
+                        ✓ Funds successfully released to Pandit & Vendor bank accounts.
                       </div>
                     )}
                   </div>

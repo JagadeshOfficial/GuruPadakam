@@ -77,7 +77,7 @@ export default function PurohitApp() {
       {/* Phone App Status Bar Mockup */}
       <div className="phone-status-bar">
         <span>12:30 PM</span>
-        <span style={{ color: '#ff6f00', fontWeight: 'bold' }}>PRIEST MODE</span>
+        <span style={{ color: '#ff6f00', fontWeight: 'bold' }}>PANDIT MODE</span>
         <div>📶 🔋 98%</div>
       </div>
 
@@ -360,7 +360,7 @@ export default function PurohitApp() {
                               <div style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 <AlertTriangle size={14} /> Facing an Emergency?
                               </div>
-                              <p style={{ margin: '4px 0 8px 0' }}>You can request a verified replacement priest to swap this booking instantly.</p>
+                              <p style={{ margin: '4px 0 8px 0' }}>You can request a verified replacement pandit to swap this booking instantly.</p>
                               
                               <input 
                                 type="text" 
@@ -393,7 +393,7 @@ export default function PurohitApp() {
 
                           {b.swapRequest && b.swapRequest.status === 'accepted' && (
                             <div style={{ backgroundColor: '#e8f5e9', border: '1px solid #c8e6c9', padding: '8px', borderRadius: '8px', fontSize: '10px', color: '#2e7d32', marginBottom: '10px' }}>
-                              ✓ Replacement priest has taken over! This booking is reassigned.
+                              ✓ Replacement pandit has taken over! This booking is reassigned.
                             </div>
                           )}
 

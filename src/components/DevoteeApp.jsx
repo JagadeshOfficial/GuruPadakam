@@ -42,7 +42,7 @@ export default function DevoteeApp() {
         <h1 style={{ fontSize: '28px', color: '#ffb300', marginBottom: '10px' }}>॥ स्वागतम् ॥</h1>
         <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '8px' }}>Welcome to gurupadukam.com</h2>
         <p style={{ color: '#ebdcd0', fontSize: '13px', maxWidth: '300px', margin: '0 auto 40px auto', opacity: 0.8 }}>
-          Authentic Purohits • Pooja Stores • Live Darshan • Escrow Trust
+          Authentic Pandits • Pooja Stores • Live Darshan • Escrow Trust
         </p>
         <button className="btn-primary" style={{ width: '80%' }} onClick={() => setOnboardingStep('language')}>
           Get Started <ArrowRight size={16} />
@@ -74,7 +74,7 @@ export default function DevoteeApp() {
         <span style={{ fontSize: '32px', marginBottom: '12px', filter: 'drop-shadow(0 0 8px rgba(255,111,0,0.3))' }}>📍</span>
         <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '20px', fontWeight: '700', marginBottom: '8px', color: '#ffb300' }}>Select your region</h2>
         <p style={{ fontSize: '12px', color: '#c9b9ad', textAlign: 'center', padding: '0 12px', marginBottom: '24px', lineHeight: '1.4' }}>
-          Panchang calendars, Muhurtham timelines, and local Purohit availability are customized to your coordinates.
+          Panchang calendars, Muhurtham timelines, and local Pandit availability are customized to your coordinates.
         </p>
 
         {/* GPS Auto-detect Button */}
@@ -158,10 +158,7 @@ export default function DevoteeApp() {
     return (
       <div className="splash-bg animate-slide-up" style={{ padding: '24px 20px', background: 'radial-gradient(circle at center, #231207 0%, #0d0703 100%)' }}>
         <span style={{ fontSize: '36px', marginBottom: '16px', filter: 'drop-shadow(0 0 10px rgba(255,179,0,0.3))' }}>🔱</span>
-        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '22px', fontWeight: '700', color: '#ffb300', marginBottom: '6px' }}>Choose Who You Are</h2>
-        <p style={{ fontSize: '13px', color: '#ebdcd0', opacity: 0.8, textAlign: 'center', padding: '0 16px', marginBottom: '32px', lineHeight: '1.4' }}>
-          Select your path to continue:
-        </p>
+        <h2 style={{ fontFamily: 'var(--font-headings)', fontSize: '22px', fontWeight: '700', color: '#ffb300', marginBottom: '24px', textAlign: 'center' }}>What do you want to do?</h2>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', padding: '0 8px', marginBottom: '32px' }}>
           {/* I Seek Blessings */}
@@ -183,10 +180,10 @@ export default function DevoteeApp() {
             }}
             className="invite-card-devotee"
           >
-            <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🌸</span>
-            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>Book a Priest</span>
+            <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🙏</span>
+            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>Book a Pandit</span>
             <p style={{ margin: 0, fontSize: '13px', color: '#c9b9ad', lineHeight: '1.4' }}>
-              Find a Pandit for Pooja, buy Pooja items, and pay safely.
+              Find a pandit, order pooja items, pay safely.
             </p>
           </div>
 
@@ -210,7 +207,7 @@ export default function DevoteeApp() {
             className="invite-card-purohit"
           >
             <span style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }}>🧔</span>
-            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I am a Priest</span>
+            <span style={{ fontFamily: 'var(--font-headings)', fontWeight: '800', fontSize: '18px', color: '#ffb300', display: 'block', marginBottom: '6px' }}>I am a Pandit</span>
             <p style={{ margin: 0, fontSize: '13px', color: '#c9b9ad', lineHeight: '1.4' }}>
               Get Pooja bookings, manage your dates, and earn money.
             </p>
@@ -419,9 +416,9 @@ export default function DevoteeApp() {
               ))}
             </div>
 
-            {/* Nearby verified Purohits */}
+            {/* Nearby verified Pandits */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 16px 8px 16px' }}>
-              <h2 style={{ fontSize: '15px', color: '#2b2620' }}>Nearby Verified Purohits</h2>
+              <h2 style={{ fontSize: '15px', color: '#2b2620' }}>Nearby Verified Pandits</h2>
               <span style={{ fontSize: '11px', color: '#ff6f00', fontWeight: '600', cursor: 'pointer' }} onClick={() => setActiveTab('purohits')}>See all</span>
             </div>
             
@@ -461,7 +458,7 @@ export default function DevoteeApp() {
 
         {activeTab === 'purohits' && !selectedPurohit && (
           <div className="animate-slide-up" style={{ padding: '16px' }}>
-            <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Select a Purohit</h2>
+            <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Select a Pandit</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {purohits.map(p => (
                 <div 
@@ -568,7 +565,7 @@ export default function DevoteeApp() {
                   <AlertTriangle size={20} style={{ flexShrink: 0 }} />
                   <div>
                     <div style={{ fontSize: '12px', fontWeight: 'bold' }}>Awaiting KYC Verification</div>
-                    <div style={{ fontSize: '11px' }}>This Purohit is pending admin profile verification. You can book them once approved.</div>
+                    <div style={{ fontSize: '11px' }}>This Pandit is pending admin profile verification. You can book them once approved.</div>
                   </div>
                 </div>
               )}
@@ -675,10 +672,10 @@ export default function DevoteeApp() {
                   <div style={{ color: '#70665c', fontSize: '11px', marginTop: '2px' }}>{activeBooking.timeSlot}</div>
                 </div>
                 <div>
-                  <span style={{ color: '#70665c', fontSize: '10px', fontWeight: 'bold', display: 'block' }}>PUROHIT</span>
+                  <span style={{ color: '#70665c', fontSize: '10px', fontWeight: 'bold', display: 'block' }}>PANDIT</span>
                   <strong>{getPurohitName(activeBooking.purohitId)}</strong>
                   <div style={{ color: '#2e7d32', fontSize: '11px', fontWeight: 'bold', marginTop: '2px' }}>
-                    {activeBooking.swapRequest?.status === 'accepted' ? '🔄 Replacement Priest' : '✓ Primary Priest'}
+                    {activeBooking.swapRequest?.status === 'accepted' ? '🔄 Replacement Pandit' : '✓ Primary Pandit'}
                   </div>
                 </div>
               </div>
@@ -735,7 +732,7 @@ export default function DevoteeApp() {
                   <div className="timeline-content">
                     <div className="timeline-title">Dakshina Escrow Secured</div>
                     {activeBooking.status === 'Advance Paid' && (
-                      <div className="timeline-time" style={{ color: '#ff6f00', fontWeight: 'bold' }}>Funds held in secure escrow. Priest packing and traveling.</div>
+                      <div className="timeline-time" style={{ color: '#ff6f00', fontWeight: 'bold' }}>Funds held in secure escrow. Pandit packing and traveling.</div>
                     )}
                   </div>
                 </div>
@@ -759,7 +756,7 @@ export default function DevoteeApp() {
                   </h3>
                   
                   <div style={{ fontSize: '12px', color: '#70665c', marginBottom: '12px' }}>
-                    Your priest Pt. Anantha Sharma generated a checklist of {activeBooking.checklist.length} items. Compare vendor prices below:
+                    Your Pandit Pt. Anantha Sharma generated a checklist of {activeBooking.checklist.length} items. Compare vendor prices below:
                   </div>
 
                   <div className="comparison-grid" style={{ marginBottom: '16px' }}>
@@ -799,7 +796,7 @@ export default function DevoteeApp() {
                     <ShieldCheck size={16} /> Escrow Funds Secured
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px', color: '#555' }}>
-                    <div>Purohit Dakshina:</div>
+                    <div>Pandit Dakshina:</div>
                     <div style={{ textAlign: 'right', fontWeight: '600' }}>₹{activeBooking.paymentSplit.purohitDakshina}</div>
                     {activeBooking.selectedStoreId && (
                       <>
@@ -813,7 +810,7 @@ export default function DevoteeApp() {
                     <div style={{ borderTop: '1px solid #c8e6c9', paddingTop: '4px', textAlign: 'right', fontWeight: '800', color: '#ff6f00', fontSize: '13px' }}>₹{activeBooking.paymentSplit.total}</div>
                   </div>
                   <div style={{ fontSize: '9px', color: '#558b2f', marginTop: '8px', textAlign: 'center' }}>
-                    Held in platform account. Released automatically on your ritual confirmation or priest completion.
+                    Held in platform account. Released automatically on your ritual confirmation or pandit completion.
                   </div>
                 </div>
               )}
@@ -861,7 +858,7 @@ export default function DevoteeApp() {
                 <div style={{ borderTop: '1px solid #ebdcd0', paddingTop: '16px', marginTop: '16px', textAlign: 'center', color: '#2e7d32' }}>
                   <CheckCircle size={32} style={{ margin: '0 auto 8px auto' }} />
                   <div style={{ fontSize: '13px', fontWeight: 'bold' }}>Booking Closed & Settled</div>
-                  <div style={{ fontSize: '11px', color: '#70665c' }}>Thank you for using GuruPadukam! Funds have been released to the priest and store.</div>
+                  <div style={{ fontSize: '11px', color: '#70665c' }}>Thank you for using GuruPadukam! Funds have been released to the pandit and store.</div>
                 </div>
               )}
             </div>
@@ -958,7 +955,7 @@ export default function DevoteeApp() {
           </div>
           <div className={`bottom-tab ${activeTab === 'purohits' ? 'active' : ''}`} onClick={() => { setActiveTab('purohits'); setSelectedPurohit(null); }}>
             <span className="bottom-tab-icon" style={{ fontSize: '20px' }}>🧔</span>
-            <span>Purohits</span>
+            <span>Pandits</span>
           </div>
           <div className={`bottom-tab ${activeTab === 'stores' ? 'active' : ''}`} onClick={() => { setActiveTab('stores'); setSelectedPurohit(null); }}>
             <span className="bottom-tab-icon" style={{ fontSize: '20px' }}>🛒</span>

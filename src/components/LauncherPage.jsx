@@ -42,7 +42,7 @@ export default function LauncherPage() {
           
           <div className="tagline-container">
             <p className="tagline-line-2" style={{ color: '#ebdcd0', fontSize: '15px', letterSpacing: '1px', fontWeight: '500', margin: '4px 0' }}>
-              Authentic Pujas. Verified Priests. Secure Escrow.
+              Authentic Pujas. Verified Pandits. Secure Escrow.
             </p>
             <p className="tagline-line-3" style={{ color: '#ffcc80', fontSize: '12px', opacity: 0.8, letterSpacing: '0.5px', margin: '6px 0 0 0' }}>
               Digitizing the complete lifecycle of Sanatana Dharma rituals
