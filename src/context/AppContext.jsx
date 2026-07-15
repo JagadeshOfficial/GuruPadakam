@@ -386,8 +386,8 @@ export const AppProvider = ({ children }) => {
       return p;
     }));
 
-    addNotification('admin', `Emergency swap requested by Pt. Anantha Sharma for booking ${bookingId}`);
-    addNotification('purohit', `Pt. Anantha Sharma needs an emergency replacement! Check the swap board.`);
+    addNotification('admin', `Emergency handoff requested by Pt. Anantha Sharma for booking ${bookingId}`);
+    addNotification('purohit', `Pt. Anantha Sharma needs an emergency replacement! Check the Emergency Handoff.`);
   };
 
   const acceptEmergencySwap = (bookingId, acceptingPurohitId) => {
@@ -436,8 +436,14 @@ export const AppProvider = ({ children }) => {
         return p;
       }));
       addNotification('purohit', `Your KYC registration has been approved by Admin! Your profile is now live.`);
-    } else {
-      addNotification('store', `Your vendor store KYC has been approved by Admin!`);
+    } else if (role === 'store') {
+      setStores(prev => prev.map(s => {
+        if (s.id === userId) {
+          return { ...s, kycStatus: 'Verified' };
+        }
+        return s;
+      }));
+      addNotification('store', `Your Store Partner KYC has been approved by Admin! Your store is now live.`);
     }
   };
 

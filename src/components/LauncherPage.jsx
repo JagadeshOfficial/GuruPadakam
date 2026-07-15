@@ -117,9 +117,21 @@ export default function LauncherPage() {
         <path d="M 0 20 L 0 15 Q 10 17 20 15 L 20 12 L 23 12 L 23 10 L 25 10 L 25 6 L 27 6 L 27 10 L 29 10 L 29 12 L 32 12 L 32 15 Q 40 16 50 14 Q 60 16 68 15 L 68 12 L 71 12 L 71 10 L 73 10 L 73 6 L 75 6 L 75 10 L 77 10 L 77 12 L 80 12 L 80 15 Q 90 17 100 15 L 100 20 Z" />
       </svg>
 
-      {/* Trust line anchored at the bottom */}
-      <div style={{ position: 'absolute', bottom: '20px', left: 0, right: 0, textAlign: 'center', fontSize: '10px', color: '#ffcc80', opacity: 0.5, letterSpacing: '0.8px', userSelect: 'none', textTransform: 'uppercase' }}>
-        Vedic Authenticity • Secure Escrow Trust
+      {/* Trust line and Store Partner link anchored at the bottom */}
+      <div style={{ position: 'absolute', bottom: '15px', left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', zIndex: 20 }}>
+        <div style={{ fontSize: '9px', color: '#ffcc80', opacity: 0.4, letterSpacing: '0.8px', userSelect: 'none', textTransform: 'uppercase', textAlign: 'center' }}>
+          Vedic Authenticity • Secure Escrow Trust
+        </div>
+        <div 
+          onClick={() => {
+            setActiveRole('store');
+            setOnboardingStep('splash');
+            setViewState('app');
+          }}
+          style={{ fontSize: '11px', color: '#ffc107', cursor: 'pointer', textDecoration: 'underline', fontWeight: 'bold' }}
+        >
+          Partner with us (Store Partner Portal)
+        </div>
       </div>
     </div>
   );

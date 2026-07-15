@@ -235,7 +235,7 @@ export default function DevoteeApp() {
               if (hasLoggedIn) {
                 setOnboardingStep('app');
               } else {
-                setOnboardingStep('auth');
+                setOnboardingStep('role');
               }
             }}
             disabled={gpsLoading}
@@ -271,7 +271,7 @@ export default function DevoteeApp() {
           <div 
             onClick={() => {
               // Devotee path
-              setOnboardingStep('app');
+              setOnboardingStep('auth');
             }}
             style={{
               padding: '24px 20px',
@@ -418,7 +418,7 @@ export default function DevoteeApp() {
             <button 
               onClick={() => {
                 setHasLoggedIn(true);
-                setOnboardingStep('role');
+                setOnboardingStep('app');
               }}
               style={{ 
                 width: '100%',
