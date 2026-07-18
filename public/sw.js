@@ -6,7 +6,6 @@ const ASSETS_TO_CACHE = [
   '/src/App.jsx',
   '/src/index.css',
   '/src/context/AppContext.jsx',
-  '/src/components/RoleSwitcher.jsx',
   '/src/components/DevoteeApp.jsx',
   '/src/components/PurohitApp.jsx',
   '/src/components/StoreApp.jsx',

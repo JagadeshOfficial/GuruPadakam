@@ -79,7 +79,10 @@ const S = {
 };
 
 export default function AdminPortal() {
-  const { purohits, stores, setStores, bookings, highlights, updateBookingStatus, approveKYCOverride, addCampaignHighlight } = useApp();
+  const { 
+    purohits, stores, setStores, bookings, highlights, updateBookingStatus, approveKYCOverride, addCampaignHighlight,
+    tickets, respondToTicket, closeTicket, isDesktop, isTablet, isMobile
+  } = useApp();
 
   const [adminLoggedIn, setAdminLoggedIn] = useState(false);
   const [loginStep, setLoginStep] = useState('creds');
@@ -181,6 +184,8 @@ export default function AdminPortal() {
     );
   }
 
+  const openTickets = tickets ? tickets.filter(t => t.status === 'Open' || t.status === 'In progress') : [];
+
   const navItems = [
     { key: 'home',        icon: <LayoutDashboard size={14} />, label: 'Home' },
     { key: 'kyc',         icon: <ShieldCheck size={14} />,     label: 'KYC Approvals',    badge: totalPendingCount },
@@ -188,6 +193,7 @@ export default function AdminPortal() {
     { key: 'content',     icon: <FileEdit size={14} />,        label: 'Content' },
     { key: 'marketplace', icon: <Store size={14} />,           label: 'Marketplace' },
     { key: 'bookings',    icon: <CalendarCheck size={14} />,   label: 'Bookings',         badge: completedRituals.length },
+    { key: 'tickets',     icon: <MessageSquare size={14} />,   label: 'Support Tickets',  badge: openTickets.length },
     { key: 'finance',     icon: <DollarSign size={14} />,      label: 'Finance' },
     { key: 'reports',     icon: <BarChart2 size={14} />,       label: 'Reports' },
     { key: 'areaadmins',  icon: <MapPin size={14} />,          label: 'Area Admins' },
@@ -864,13 +870,90 @@ export default function AdminPortal() {
           </div>
         </div>
       )}
+
+      {activeTab === 'tickets' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={S.sectionTitle}><MessageSquare size={15} color="#ff6f00" /> Active Support Tickets</div>
+          <div style={S.card}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr style={{ borderBottom: '2px solid #ebdcd0', textAlign: 'left', fontWeight: 'bold' }}>
+                  <th style={{ padding: '10px' }}>Ticket ID</th>
+                  <th style={{ padding: '10px' }}>Raised By</th>
+                  <th style={{ padding: '10px' }}>Category</th>
+                  <th style={{ padding: '10px' }}>Priority</th>
+                  <th style={{ padding: '10px' }}>SLA Due</th>
+                  <th style={{ padding: '10px' }}>Assigned Admin</th>
+                  <th style={{ padding: '10px' }}>Status</th>
+                  <th style={{ padding: '10px' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tickets?.map(t => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={{ padding: '10px', fontWeight: 'bold' }}>{t.id}</td>
+                    <td style={{ padding: '10px' }}>{t.messages[0]?.sender || 'User'}</td>
+                    <td style={{ padding: '10px' }}>{t.category}</td>
+                    <td style={{ padding: '10px' }}>
+                      <span style={{ 
+                        color: t.priority === 'High' ? '#c62828' : '#2b2620', 
+                        fontWeight: 'bold',
+                        backgroundColor: t.priority === 'High' ? '#ffebee' : 'transparent',
+                        padding: '2px 6px',
+                        borderRadius: '4px'
+                      }}>
+                        {t.priority}
+                      </span>
+                    </td>
+                    <td style={{ padding: '10px' }}>{t.sla_due_at}</td>
+                    <td style={{ padding: '10px' }}>{t.assigned_admin || 'Unassigned'}</td>
+                    <td style={{ padding: '10px' }}>
+                      <span className={`pill ${t.status === 'Open' ? 'pill-warning' : t.status === 'In progress' ? 'pill-primary' : 'pill-success'}`} style={{ fontSize: '9px' }}>
+                        {t.status}
+                      </span>
+                    </td>
+                    <td style={{ padding: '10px', display: 'flex', gap: '6px' }}>
+                      {t.status !== 'Closed' ? (
+                        <>
+                          <button 
+                            onClick={() => {
+                              const reply = prompt(`Reply to ${t.id} (Yajamana / Pandit / Store):`);
+                              if (reply) {
+                                respondToTicket(t.id, 'Admin Preethi', reply);
+                                alert('Reply sent!');
+                              }
+                            }}
+                            style={{ padding: '6px 10px', backgroundColor: '#b5651d', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                          >
+                            Respond
+                          </button>
+                          <button 
+                            onClick={() => {
+                              closeTicket(t.id, 'Admin Preethi');
+                              alert('Ticket closed!');
+                            }}
+                            style={{ padding: '6px 10px', backgroundColor: '#c62828', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                          >
+                            Close
+                          </button>
+                        </>
+                      ) : (
+                        <span style={{ color: '#9e9e9e' }}>Resolved</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </>
   );
 
-  return (
-    <div className="admin-view animate-slide-up" style={{ padding: 0 }}>
-      {/* ── DESKTOP/TABLET LAYOUT ── */}
-      <div className="admin-desktop-layout" style={{ padding: '24px' }}>
+  const renderDesktop = () => {
+    return (
+      <div className="admin-desktop-layout" style={{ padding: '24px', display: 'block' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', borderBottom: '1px solid #ebdcd0', paddingBottom: '12px', marginBottom: '16px' }}>
           <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: 'linear-gradient(135deg,#b5651d,#8b4513)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <Shield size={16} color="white" />
@@ -901,8 +984,11 @@ export default function AdminPortal() {
           </div>
         </div>
       </div>
+    );
+  };
 
-      {/* ── MOBILE PWA LAYOUT ── */}
+  const renderMobile = () => {
+    return (
       <div className="admin-mobile-layout" style={{
         fontFamily: "'Inter', sans-serif",
         display: 'flex',
@@ -1025,7 +1111,7 @@ export default function AdminPortal() {
               padding: '20px 16px',
               boxSizing: 'border-box'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', borderBottom: '1px solid #ebdcd0', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifycontent: 'space-between', marginBottom: '20px', borderBottom: '1px solid #ebdcd0', paddingBottom: '12px' }}>
                 <span style={{ fontWeight: 800, color: '#2c1a0e', fontSize: '15px' }}>Navigation Menu</span>
                 <button 
                   onClick={() => setMobileDrawerOpen(false)}
@@ -1101,6 +1187,12 @@ export default function AdminPortal() {
           </>
         )}
       </div>
+    );
+  };
+
+  return (
+    <div className="admin-view animate-slide-up" style={{ padding: 0 }}>
+      {isMobile ? renderMobile() : renderDesktop()}
     </div>
   );
 }

@@ -7,45 +7,56 @@ import StoreApp from './components/StoreApp';
 import AdminPortal from './components/AdminPortal';
 
 function MainAppContent() {
-  const { activeRole, viewState, setViewState } = useApp();
+  const { activeRole, viewState } = useApp();
 
   if (viewState === 'launcher') {
-    return <LauncherPage />;
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e140f', padding: '16px', boxSizing: 'border-box' }}>
+        <LauncherPage />
+      </div>
+    );
   }
 
-  return (
-    <div className="app-container">
-
-
-      {/* Conditional rendering based on role */}
-      {activeRole === 'devotee' && (
-        <div className="device-wrapper animate-slide-up">
-          <div className="device-screen">
-            <DevoteeApp />
-          </div>
+  // If app mode, wrap Devotee, Purohit, and Store portals in the mobile mockup frame on larger viewports.
+  const renderAppWithFrame = (children) => {
+    if (activeRole === 'admin') {
+      // Super Admin is a web console, so let it occupy full width
+      return (
+        <div style={{ minHeight: '100vh', width: '100%', boxSizing: 'border-box' }}>
+          {children}
         </div>
-      )}
+      );
+    }
 
-      {activeRole === 'purohit' && (
-        <div className="device-wrapper animate-slide-up">
-          <div className="device-screen">
-            <PurohitApp />
-          </div>
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e140f', padding: '16px', boxSizing: 'border-box' }}>
+        <div 
+          style={{ 
+            width: '100%', 
+            maxWidth: '430px', 
+            height: '100vh', 
+            maxHeight: '900px', 
+            border: '10px solid #2e1c0c', 
+            borderRadius: '36px', 
+            overflow: 'hidden', 
+            boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+            backgroundColor: '#faf6f0',
+            position: 'relative'
+          }}
+        >
+          {children}
         </div>
-      )}
+      </div>
+    );
+  };
 
-      {activeRole === 'store' && (
-        <div className="device-wrapper animate-slide-up">
-          <div className="device-screen">
-            <StoreApp />
-          </div>
-        </div>
-      )}
-
-      {activeRole === 'admin' && (
-        <AdminPortal />
-      )}
-    </div>
+  return renderAppWithFrame(
+    <>
+      {activeRole === 'devotee' && <DevoteeApp />}
+      {activeRole === 'purohit' && <PurohitApp />}
+      {activeRole === 'store' && <StoreApp />}
+      {activeRole === 'admin' && <AdminPortal />}
+    </>
   );
 }
 

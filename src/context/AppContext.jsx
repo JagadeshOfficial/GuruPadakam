@@ -134,7 +134,7 @@ export const AppProvider = ({ children }) => {
   const [highlights, setHighlights] = useState([
     {
       id: 'high-1',
-      title: 'Ganesh Navaratri Vinayaka Pooja Combo',
+      title: 'Ganesh Navaratri Vinayaka Combo',
       description: 'Get Pt. Anantha Sharma + Complete Samagri kit + Flower altar decoration for the full 9-day festival.',
       price: 11500,
       bannerUrl: 'https://images.unsplash.com/photo-1567591974574-e852636b04a3?w=600',
@@ -142,11 +142,46 @@ export const AppProvider = ({ children }) => {
     }
   ]);
 
+  // Viewport Sizing Tracker
+  const [viewportMode, setViewportMode] = useState('auto'); // auto, desktop, tablet, mobile
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const deviceType = viewportMode !== 'auto' ? viewportMode : (
+    windowWidth >= 1024 ? 'desktop' : (windowWidth >= 600 ? 'tablet' : 'mobile')
+  );
+
+  const isDesktop = deviceType === 'desktop';
+  const isTablet = deviceType === 'tablet';
+  const isMobile = deviceType === 'mobile';
+
+  // Support Tickets collection
+  const [tickets, setTickets] = useState([
+    {
+      id: 'GTK-9021',
+      raised_by: { id: 'dev-1', role: 'devotee', name: 'Ramesh Kumar' },
+      category: 'Booking & coordination',
+      priority: 'Normal',
+      status: 'Open',
+      sla_due_at: '2 hours remaining',
+      assigned_admin: 'Admin Preethi',
+      messages: [
+        { sender: 'Devotee Ramesh', text: 'My Pandit is not answering my call for the Satyanarayana Pooja tomorrow.', timestamp: '1 hour ago' }
+      ]
+    }
+  ]);
+
   // Bookings collection
   const [bookings, setBookings] = useState([
     {
       id: 'GPK-2026-04821',
-      status: 'Booking Created', // Booking Created, Consultation Pending, Consultation Completed, Checklist Generated, Store Selected, Quotation Approved, Advance Paid, Preparing, Out for Delivery, Delivered, Purohit Travelling, Ritual Started, Ritual Completed, Settlement Released, Rating Submitted, Closed
+      status: 'Requested', // Requested, Under review, Confirmed, In progress, Completed, Swapped, Cancelled
       ritualCategory: 'Satyanarayana Swamy Vratham',
       devoteeName: 'Ramesh Kumar',
       devoteePhone: '+91 98450 12345',
@@ -186,7 +221,10 @@ export const AppProvider = ({ children }) => {
         gst: 180,
         total: 3880
       },
-      swapRequest: null, // { requestedAt: string, reason: string, targetPurohitId: string, status: 'pending'|'accepted' }
+      swapRequest: null,
+      audit_log: [
+        { timestamp: '2026-07-14 10:15 AM', actor: 'Devotee Ramesh', action: 'Requested', note: 'Booking requested for Satyanarayana Vratham' }
+      ],
       history: [
         { status: 'Booking Created', timestamp: '2026-07-14 10:15 AM' }
       ]
@@ -211,43 +249,101 @@ export const AppProvider = ({ children }) => {
     setBookings(prevBookings =>
       prevBookings.map(b => {
         if (b.id === bookingId) {
-          const updatedHistory = [...b.history, { status: newStatus, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }];
+          const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const actor = activeRole === 'devotee' ? 'Devotee Ramesh' : (activeRole === 'purohit' ? 'Pt. Anantha Sharma' : 'System');
+          const updatedHistory = [...b.history, { status: newStatus, timestamp }];
+          const updatedAuditLog = [...b.audit_log, { timestamp, actor, action: newStatus, note: `Status updated to ${newStatus}` }];
           
-          // Role notification triggers
-          if (newStatus === 'Consultation Pending') {
-            addNotification('purohit', `Consultation requested by ${b.devoteeName}`);
-          } else if (newStatus === 'Checklist Generated') {
-            addNotification('devotee', `${purohits.find(p => p.id === b.purohitId)?.name} uploaded the pooja material checklist.`);
-          } else if (newStatus === 'Quotation Approved') {
-            addNotification('purohit', `Devotee approved the material quotation. Awaiting escrow payment.`);
-          } else if (newStatus === 'Advance Paid') {
-            addNotification('purohit', `Dakshina and material funds secured in escrow! You can now proceed.`);
-            addNotification('store', `New order placed for booking ${b.id}. Prepare the samagri.`);
-          } else if (newStatus === 'Out for Delivery') {
-            addNotification('devotee', `Samagri shipment is out for delivery with partner Ravi.`);
-          } else if (newStatus === 'Ritual Completed') {
-            addNotification('admin', `Ritual completed for booking ${b.id}. Escrow release pending review.`);
-            addNotification('devotee', `Ritual marked complete by Purohit. Please review and submit your rating.`);
-          } else if (newStatus === 'Settlement Released') {
-            addNotification('purohit', `Dakshina of ₹${b.paymentSplit.purohitDakshina} settled to your bank.`);
-            if (b.selectedStoreId) {
-              const storeAmt = b.quotations[b.selectedStoreId]?.price || 0;
-              addNotification('store', `Material payment of ₹${storeAmt} settled to your bank.`);
-            }
-          }
-          
-          return { ...b, status: newStatus, history: updatedHistory };
+          return { ...b, status: newStatus, history: updatedHistory, audit_log: updatedAuditLog };
         }
         return b;
       })
     );
   };
 
+  const markBookingUnderReview = (bookingId) => {
+    setBookings(prev => prev.map(b => {
+      if (b.id === bookingId && b.status === 'Requested') {
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return {
+          ...b,
+          status: 'Under review',
+          audit_log: [...b.audit_log, { timestamp, actor: 'Pt. Anantha Sharma', action: 'Under review', note: 'Inbox opened, review started' }],
+          history: [...b.history, { status: 'Under review', timestamp }]
+        };
+      }
+      return b;
+    }));
+    addNotification('devotee', 'Pt. Anantha Sharma is currently reviewing your puja request.');
+  };
+
+  const confirmBookingPrice = (bookingId, finalPrice) => {
+    setBookings(prev => prev.map(b => {
+      if (b.id === bookingId) {
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const priceNum = parseInt(finalPrice) || 3500;
+        const total = priceNum + b.paymentSplit.storeMaterials + b.paymentSplit.platformFee + b.paymentSplit.gst;
+        return {
+          ...b,
+          status: 'Confirmed',
+          paymentSplit: {
+            ...b.paymentSplit,
+            purohitDakshina: priceNum,
+            total
+          },
+          audit_log: [...b.audit_log, { timestamp, actor: 'Pt. Anantha Sharma', action: 'Confirmed', note: `Final Dakshina price agreed at ₹${priceNum}` }],
+          history: [...b.history, { status: 'Confirmed', timestamp }]
+        };
+      }
+      return b;
+    }));
+    addNotification('devotee', `Price finalized! Please pay the advance Dakshina to proceed.`);
+  };
+
+  const updateStoreOrderStatus = (bookingId, storeId, status) => {
+    setBookings(prev => prev.map(b => {
+      if (b.id === bookingId) {
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return {
+          ...b,
+          status: status,
+          audit_log: [...b.audit_log, { timestamp, actor: 'Store Partner', action: status, note: `Store order marked as ${status}` }],
+          history: [...b.history, { status, timestamp }]
+        };
+      }
+      return b;
+    }));
+  };
+
+  const toggleChecklistItem = (bookingId, itemIndex) => {
+    setBookings(prev => prev.map(b => {
+      if (b.id === bookingId) {
+        const updatedChecklist = b.checklist.map((item, idx) => {
+          if (idx === itemIndex) {
+            return { ...item, checked: !item.checked };
+          }
+          return item;
+        });
+        const targetItem = b.checklist[itemIndex];
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const actor = activeRole === 'devotee' ? 'Devotee Ramesh' : 'Pt. Anantha Sharma';
+        const action = targetItem.checked ? 'Unchecked Item' : 'Checked Item';
+        const note = `${actor} marked ${targetItem.item} as ${targetItem.checked ? 'missing' : 'ready'}`;
+        return {
+          ...b,
+          checklist: updatedChecklist,
+          audit_log: [...b.audit_log, { timestamp, actor, action, note }]
+        };
+      }
+      return b;
+    }));
+  };
+
   const bookConsultation = (purohitId, categoryName, date, timeSlot, durationDays = 1, noteText = '') => {
     const newId = `GPK-2026-${Math.floor(10000 + Math.random() * 90000)}`;
     const newBooking = {
       id: newId,
-      status: 'Consultation Pending',
+      status: 'Requested',
       ritualCategory: categoryName,
       devoteeName: 'Ramesh Kumar',
       devoteePhone: '+91 98450 12345',
@@ -283,9 +379,11 @@ export const AppProvider = ({ children }) => {
         total: (purohits.find(p => p.id === purohitId)?.basePrice * durationDays || 3000) + 380
       },
       swapRequest: null,
+      audit_log: [
+        { timestamp: 'Just now', actor: 'Devotee Ramesh', action: 'Requested', note: `Booking requested for ${categoryName}` }
+      ],
       history: [
-        { status: 'Booking Created', timestamp: 'Just now' },
-        { status: 'Consultation Pending', timestamp: 'Just now' }
+        { status: 'Booking Created', timestamp: 'Just now' }
       ]
     };
     
@@ -302,13 +400,13 @@ export const AppProvider = ({ children }) => {
           notes: updatedNotes || b.notes,
           panchangDetails: updatedPanchang || b.panchangDetails,
           checklist: updatedChecklist || b.checklist,
-          status: 'Checklist Generated',
-          history: [...b.history, { status: 'Checklist Generated', timestamp: 'Just now' }]
+          status: 'Under review',
+          history: [...b.history, { status: 'Under review', timestamp: 'Just now' }]
         };
       }
       return b;
     }));
-    addNotification('devotee', `Pt. Anantha Sharma confirmed your consultation details.`);
+    addNotification('devotee', `Pt. Anantha Sharma updated details and materials checklist.`);
   };
 
   const submitQuotation = (bookingId, storeId, itemPrices, deliveryFee) => {
@@ -344,7 +442,7 @@ export const AppProvider = ({ children }) => {
           ...b,
           selectedStoreId: storeId,
           escrowPaid: true,
-          status: 'Advance Paid',
+          status: 'Confirmed', // moves to Confirmed state once escrow funds are clear
           paymentSplit: {
             purohitDakshina: dakshina,
             storeMaterials: storeCost,
@@ -352,7 +450,8 @@ export const AppProvider = ({ children }) => {
             gst: gst,
             total: dakshina + storeCost + platform + gst
           },
-          history: [...b.history, { status: 'Advance Paid', timestamp: 'Just now' }]
+          audit_log: [...b.audit_log, { timestamp: 'Just now', actor: 'Devotee Ramesh', action: 'Escrow Paid', note: `Funded ₹${dakshina + storeCost + platform + gst} in platform escrow` }],
+          history: [...b.history, { status: 'Confirmed', timestamp: 'Just now' }]
         };
       }
       return b;
@@ -365,14 +464,16 @@ export const AppProvider = ({ children }) => {
     const target = currentPurohitId === 'pur-1' ? 'pur-2' : 'pur-1'; // suggest alternative
     setBookings(prev => prev.map(b => {
       if (b.id === bookingId) {
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         return {
           ...b,
           swapRequest: {
-            requestedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            requestedAt: timestamp,
             reason: reason,
             targetPurohitId: target,
             status: 'pending'
-          }
+          },
+          audit_log: [...b.audit_log, { timestamp, actor: 'Pt. Anantha Sharma', action: 'Swap Broadcasted', note: `Swap broadcast requested due to: ${reason}` }]
         };
       }
       return b;
@@ -394,15 +495,19 @@ export const AppProvider = ({ children }) => {
     setBookings(prev => prev.map(b => {
       if (b.id === bookingId) {
         const oldPurohitId = b.purohitId;
-        addNotification('devotee', `Emergency Update: ${purohits.find(p => p.id === acceptingPurohitId)?.name} has taken over your ritual booking.`);
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const name = purohits.find(p => p.id === acceptingPurohitId)?.name || 'Pt. Vaidyanatha Iyer';
+        addNotification('devotee', `Emergency Update: ${name} has taken over your ritual booking.`);
         return {
           ...b,
           purohitId: acceptingPurohitId,
+          status: 'Swapped',
           swapRequest: {
             ...b.swapRequest,
             status: 'accepted'
           },
-          history: [...b.history, { status: `Swap Accepted by ${purohits.find(p => p.id === acceptingPurohitId)?.name}`, timestamp: 'Just now' }]
+          audit_log: [...b.audit_log, { timestamp, actor: name, action: 'Swapped', note: `Emergency swap accepted. ${name} took over from Pt. Anantha Sharma` }],
+          history: [...b.history, { status: `Swapped to ${name}`, timestamp }]
         };
       }
       return b;
@@ -474,6 +579,52 @@ export const AppProvider = ({ children }) => {
     addNotification('devotee', `New Campaign Launched: ${title}! Book now.`);
   };
 
+  // Support Ticketing logic
+  const createSupportTicket = (category, priority, initialMsg) => {
+    const tId = `GTK-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newTicket = {
+      id: tId,
+      raised_by: { id: 'dev-1', role: activeRole, name: activeRole === 'devotee' ? 'Ramesh Kumar' : (activeRole === 'purohit' ? 'Pt. Anantha Sharma' : 'Store Partner') },
+      category,
+      priority,
+      status: 'Open',
+      sla_due_at: '4 hours remaining',
+      assigned_admin: 'Unassigned',
+      messages: [
+        { sender: activeRole === 'devotee' ? 'Devotee Ramesh' : (activeRole === 'purohit' ? 'Pt. Anantha Sharma' : 'Store Partner'), text: initialMsg, timestamp: 'Just now' }
+      ]
+    };
+    setTickets(prev => [newTicket, ...prev]);
+    addNotification('admin', `New high-priority ticket ${tId} raised in ${category}`);
+    return tId;
+  };
+
+  const respondToTicket = (ticketId, senderName, replyText) => {
+    setTickets(prev => prev.map(t => {
+      if (t.id === ticketId) {
+        return {
+          ...t,
+          status: 'In progress',
+          messages: [...t.messages, { sender: senderName, text: replyText, timestamp: 'Just now' }]
+        };
+      }
+      return t;
+    }));
+  };
+
+  const closeTicket = (ticketId, actor) => {
+    setTickets(prev => prev.map(t => {
+      if (t.id === ticketId) {
+        return {
+          ...t,
+          status: 'Closed',
+          messages: [...t.messages, { sender: actor, text: 'Ticket resolved & closed.', timestamp: 'Just now' }]
+        };
+      }
+      return t;
+    }));
+  };
+
   return (
     <AppContext.Provider value={{
       activeRole,
@@ -507,7 +658,27 @@ export const AppProvider = ({ children }) => {
       verifyBankPennyDrop,
       approveKYCOverride,
       toggleStoreBoost,
-      addCampaignHighlight
+      addCampaignHighlight,
+
+      // Viewport tracking context
+      viewportMode,
+      setViewportMode,
+      deviceType,
+      isDesktop,
+      isTablet,
+      isMobile,
+
+      // Ticketing system context
+      tickets,
+      createSupportTicket,
+      respondToTicket,
+      closeTicket,
+
+      // Booking custom actions
+      markBookingUnderReview,
+      confirmBookingPrice,
+      updateStoreOrderStatus,
+      toggleChecklistItem
     }}>
       {children}
     </AppContext.Provider>
