@@ -121,8 +121,9 @@ export const AppProvider = ({ children }) => {
   
   const [activeRole, setActiveRole] = useState(route.role); // devotee, purohit, store, admin
   const [currentLanguage, setCurrentLanguage] = useState('English');
+  const [userAgeGroup, setUserAgeGroup] = useState('26-40 Yrs');
   const [selectedLocation, setSelectedLocation] = useState('Bengaluru, Karnataka');
-  const [onboardingStep, setOnboardingStep] = useState('splash'); // splash, language, role, auth, app
+  const [onboardingStep, setOnboardingStep] = useState('splash'); // splash, language, age, role, auth, app
   const [viewState, setViewState] = useState(route.view); // launcher, app
   
   // App state
@@ -631,6 +632,8 @@ export const AppProvider = ({ children }) => {
       setActiveRole,
       currentLanguage,
       setCurrentLanguage,
+      userAgeGroup,
+      setUserAgeGroup,
       selectedLocation,
       setSelectedLocation,
       onboardingStep,

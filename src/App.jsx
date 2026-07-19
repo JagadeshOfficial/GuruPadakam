@@ -11,7 +11,7 @@ function MainAppContent() {
 
   if (viewState === 'launcher') {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e140f', padding: '16px', boxSizing: 'border-box' }}>
+      <div style={{ height: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e140f', padding: '12px', boxSizing: 'border-box', overflow: 'hidden' }}>
         <LauncherPage />
       </div>
     );
@@ -52,7 +52,7 @@ function MainAppContent() {
 
   return renderAppWithFrame(
     <>
-      {activeRole === 'devotee' && <DevoteeApp />}
+      {(activeRole === 'devotee' || !['purohit', 'store', 'admin'].includes(activeRole)) && <DevoteeApp />}
       {activeRole === 'purohit' && <PurohitApp />}
       {activeRole === 'store' && <StoreApp />}
       {activeRole === 'admin' && <AdminPortal />}

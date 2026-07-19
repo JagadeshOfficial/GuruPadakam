@@ -44,6 +44,8 @@ export default function PurohitApp() {
   const [selectedSwapBookingId, setSelectedSwapBookingId] = useState(null);
   const [swapTargetPurohitId, setSwapTargetPurohitId] = useState('pur-2');
   const [swapType, setSwapType] = useState('planned'); // planned, emergency
+  const [purohitSubScreen, setPurohitSubScreen] = useState('dashboard'); // dashboard, bookings, request-swap, devotee-swap-notice
+  const [bookingFilter, setBookingFilter] = useState('all'); // all, pending, confirmed, completed
 
   // Modal open states
   const [notificationsModalOpen, setNotificationsModalOpen] = useState(false);
@@ -589,203 +591,658 @@ export default function PurohitApp() {
     );
   };
 
-  // MOBILE LAYOUT
+  // MOBILE LAYOUT (MATCHING EXACT DESIGN MOCKUPS 11, 12, 13)
   const renderMobile = () => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
-        {/* Header */}
-        <div style={{ backgroundColor: 'white', padding: '12px 16px 8px 16px', borderBottom: '1px solid #ebdcd0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '20px' }}>🔱</span>
-            <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#ff6f00' }}>Pandit App</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '10px', color: purohitActive ? '#2e7d32' : '#70665c', fontWeight: 'bold' }}>{purohitActive ? 'ACTIVE' : 'INACTIVE'}</span>
-            <button 
-              onClick={() => setPurohitActive(!purohitActive)}
-              style={{
-                width: '34px',
-                height: '20px',
-                borderRadius: '10px',
-                border: 'none',
-                backgroundColor: purohitActive ? '#4caf50' : '#bdbdbd',
-                position: 'relative',
-                cursor: 'pointer',
-                padding: 0
-              }}
-            >
-              <div style={{
-                width: '14px',
-                height: '14px',
-                borderRadius: '50%',
-                backgroundColor: 'white',
-                position: 'absolute',
-                top: '3px',
-                left: purohitActive ? '17px' : '3px',
-                transition: 'left 0.2s'
-              }}></div>
-            </button>
-          </div>
-        </div>
-
-        {/* Content with Horizontal Slide Transition */}
-        <div style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
-          <div style={{
-            display: 'flex',
-            width: '200%',
-            transform: `translateX(-${activeTab === 'home' ? 0 : 50}%)`,
-            transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-            height: 'calc(100% - 10px)'
-          }}>
-            {/* Slide 0: Home */}
-            <div style={{ width: '50%', height: '100%', overflowY: 'auto', padding: '12px', boxSizing: 'border-box' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {/* Profile Card */}
-                <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '12px', padding: '12px' }}>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <img src={myProfile.avatar} alt="" style={{ width: '44px', height: '44px', borderRadius: '50%' }} />
-                    <div>
-                      <h3 style={{ fontSize: '13px', margin: 0 }}>{myProfile.name}</h3>
-                      <span style={{ fontSize: '10px', color: '#70665c' }}>rating: ★{myProfile.rating} • Rig Veda · 22 yrs exp</span>
-                    </div>
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative', backgroundColor: '#faf6f0' }}>
+        {/* Content Container */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px 80px 16px', boxSizing: 'border-box' }} className="custom-scroll">
+          
+          {/* SCREEN 11: PUROHIT DASHBOARD */}
+          {purohitSubScreen === 'dashboard' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Header with Avatar & Availability Toggle */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '42px', height: '42px', borderRadius: '50%', overflow: 'hidden', backgroundColor: '#f2ebe1' }}>
+                    <img src={myProfile.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                  <div>
+                    <span style={{ fontSize: '10.5px', color: '#70665c', display: 'block' }}>Purohit dashboard</span>
+                    <strong style={{ fontSize: '16px', color: '#2b1c12', fontFamily: 'Playfair Display, serif' }}>Pt. Anantha Sharma</strong>
                   </div>
                 </div>
 
-                {/* Earnings Card */}
-                <div style={{ background: '#241811', color: '#F3E6D8', borderRadius: '12px', padding: '12px' }}>
-                  <span style={{ fontSize: '8px', color: '#D8A657', fontWeight: 'bold' }}>EARNINGS LOG</span>
-                  <div style={{ display: 'flex', justify: 'space-between', marginTop: '4px' }}>
-                    <span style={{ fontSize: '16px', fontWeight: 'bold' }}>₹18,500</span>
-                    <span style={{ fontSize: '10px', color: '#81c784' }}>Settled to Bank</span>
-                  </div>
-                  <div style={{ fontSize: '9px', color: '#B79A81', marginTop: '4px' }}>Commission: 10% Platform split (₹1,850)</div>
-                </div>
-
-                {/* Active Rituals with Swap */}
-                <div>
-                  <h4 style={{ fontSize: '11px', fontWeight: 'bold', color: '#ff6f00', textTransform: 'uppercase', marginBottom: '6px' }}>Active Rituals</h4>
-                  {activeRituals.length === 0 ? (
-                    <div style={{ color: '#70665c', fontSize: '11px', padding: '10px', textAlign: 'center' }}>No active bookings.</div>
-                  ) : (
-                    activeRituals.map(b => (
-                      <div key={b.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '12px', borderRadius: '12px', marginBottom: '8px' }}>
-                        <div style={{ display: 'flex', justify: 'space-between', alignItems: 'center' }}>
-                          <strong style={{ fontSize: '12px' }}>{b.devoteeName}</strong>
-                          <span style={{ fontSize: '9px', background: '#e8f5e9', color: '#2e7d32', padding: '2px 6px', borderRadius: '8px' }}>{b.status}</span>
-                        </div>
-                        <span style={{ fontSize: '11px', display: 'block', marginTop: '2px' }}>{b.ritualCategory} ({b.date})</span>
-                        
-                        <div style={{ display: 'flex', gap: '6px', marginTop: '10px', borderTop: '1px solid #eee', paddingTop: '8px' }}>
-                          <button onClick={() => alert(`Opening navigation to devotee address: ${b.location}...`)} className="btn-secondary" style={{ padding: '6px', fontSize: '10px', flex: 1 }}>Navigate 📍</button>
-                          <button 
-                            onClick={() => { setSelectedSwapBookingId(b.id); setSwapModalOpen(true); }}
-                            className="btn-primary" 
-                            style={{ padding: '6px', fontSize: '10px', flex: 1, background: 'linear-gradient(135deg,#e65100,#bf360c)' }}
-                          >
-                            Initiate Swap 🔄
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
+                {/* Green Available Toggle */}
+                <div 
+                  onClick={() => setPurohitActive(!purohitActive)}
+                  style={{
+                    backgroundColor: purohitActive ? '#e8f5e9' : '#f5efe6',
+                    border: purohitActive ? '1px solid #a5d6a7' : '1px solid #ebdcd0',
+                    borderRadius: '20px',
+                    padding: '4px 8px 4px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <span style={{ fontSize: '10.5px', fontWeight: 'bold', color: purohitActive ? '#00897b' : '#70665c' }}>
+                    {purohitActive ? 'Available' : 'Offline'}
+                  </span>
+                  <div style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: purohitActive ? '#00897b' : '#bdbdbd' }}></div>
                 </div>
               </div>
-            </div>
 
-            {/* Slide 1: Requests Inbox */}
-            <div style={{ width: '50%', height: '100%', overflowY: 'auto', padding: '12px', boxSizing: 'border-box' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <h3 style={{ fontSize: '13px', fontWeight: 'bold' }}>Booking Requests</h3>
-                {pendingConsultations.map(b => (
-                  <div key={b.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '12px', borderRadius: '12px' }}>
-                    <strong style={{ fontSize: '12px' }}>{b.devoteeName}</strong>
-                    <span style={{ display: 'block', fontSize: '11px', margin: '4px 0' }}>{b.ritualCategory}</span>
-                    
-                    {editingBookingId === b.id ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid #eee', paddingTop: '8px' }}>
-                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                          <span>Dakshina:</span>
-                          <input 
-                            type="number" 
-                            value={agreedPriceInput}
-                            onChange={e => setAgreedPriceInput(e.target.value)}
-                            style={{ width: '80px', padding: '4px', border: '1px solid #ebdcd0', borderRadius: '4px' }}
-                          />
-                        </div>
-                        <button 
-                          onClick={() => { handleConfirmPrice(b.id); setEditingBookingId(null); }}
-                          className="btn-primary"
-                          style={{ padding: '6px', fontSize: '11px' }}
-                        >
-                          Confirm Price & Accept
-                        </button>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', gap: '6px', marginTop: '6px' }}>
-                        <button onClick={() => alert(`Calling devotee ${b.devoteePhone}...`)} className="btn-secondary" style={{ padding: '6px', fontSize: '10px', flex: 1 }}>Call</button>
-                        <button onClick={() => { setEditingBookingId(b.id); markBookingUnderReview(b.id); }} className="btn-primary" style={{ padding: '6px', fontSize: '10px', flex: 1 }}>Accept & Price</button>
-                      </div>
-                    )}
+              {/* 3 Metric Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                {[
+                  { label: 'Today', val: '3' },
+                  { label: 'Earnings', val: '₹8.4k' },
+                  { label: 'Rating', val: '4.9★' }
+                ].map((st, i) => (
+                  <div key={i} style={{ background: 'linear-gradient(180deg, #ffffff 0%, #faf6f0 100%)', border: '1px solid #e8dad0', borderRadius: '20px', padding: '12px 6px', textAlign: 'center', boxShadow: '0 4px 12px rgba(54, 33, 26, 0.05)' }}>
+                    <strong style={{ fontSize: '15px', color: '#2b1c12', display: 'block' }}>{st.val}</strong>
+                    <span style={{ fontSize: '10px', color: '#8c7e73', marginTop: '2px', display: 'block' }}>{st.label}</span>
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Swap Modal */}
-        {swapModalOpen && selectedSwapBookingId && (
-          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-            <div style={{ backgroundColor: 'white', borderRadius: '16px', padding: '20px', width: '100%', maxWidth: '380px', border: '1px solid #ebdcd0' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 'bold', margin: '0 0 12px 0' }}>Request Pandit Swap</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', color: '#70665c' }}>Swap Type</label>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <button onClick={() => setSwapType('planned')} style={{ flex: 1, padding: '8px', border: '1px solid #ebdcd0', borderRadius: '8px', backgroundColor: swapType === 'planned' ? '#ff6f00' : 'white', color: swapType === 'planned' ? 'white' : '#1e140f', fontSize: '11px', fontWeight: 'bold' }}>Planned Swap</button>
-                  <button onClick={() => setSwapType('emergency')} style={{ flex: 1, padding: '8px', border: '1px solid #ebdcd0', borderRadius: '8px', backgroundColor: swapType === 'emergency' ? '#ff6f00' : 'white', color: swapType === 'emergency' ? 'white' : '#1e140f', fontSize: '11px', fontWeight: 'bold' }}>Emergency Broadcast</button>
-                </div>
-                {swapType === 'planned' ? (
-                  <div>
-                    <label style={{ fontSize: '11px', fontWeight: 'bold', color: '#70665c' }}>Select Target Pandit</label>
-                    <select value={swapTargetPurohitId} onChange={e => setSwapTargetPurohitId(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #ebdcd0', fontSize: '12px', marginTop: '4px' }}>
-                      <option value="pur-2">Pt. Vaidyanatha Iyer (94% match)</option>
-                      <option value="pur-3">Pt. Krishnamurthy (89% match)</option>
-                    </select>
+              {/* Today's Schedule Section */}
+              <div>
+                <h3 style={{ fontSize: '18px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: '0 0 10px 0' }}>
+                  Today's schedule
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {/* Schedule Item 1 */}
+                  <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fcf9f5 100%)', border: '1px solid #e8dad0', borderRadius: '22px', padding: '14px 16px', display: 'flex', gap: '12px', alignItems: 'center', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.06)' }}>
+                    <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'linear-gradient(135deg, #36211a 0%, #523126 100%)', color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 3px 8px rgba(54, 33, 26, 0.2)' }}>
+                      <span style={{ fontSize: '8px', color: '#ffd54f', fontWeight: 'bold' }}>AM</span>
+                      <strong style={{ fontSize: '13px', lineHeight: 1 }}>8:30</strong>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <strong style={{ fontSize: '13.5px', color: '#2b1c12', display: 'block' }}>Satyanarayana · Ramesh K.</strong>
+                      <span style={{ fontSize: '10.5px', color: '#8c7e73', display: 'block', marginTop: '2px' }}>📍 Jayanagar · 2.1 km</span>
+                      <div style={{ display: 'flex', gap: '6px', marginTop: '8px', alignItems: 'center' }}>
+                        <span style={{ fontSize: '9.5px', backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold' }}>confirmed</span>
+                        <button 
+                          onClick={() => { setSwapType('planned'); setPurohitSubScreen('request-swap'); }}
+                          style={{ fontSize: '9.5px', backgroundColor: 'white', border: '1.5px solid #36211a', color: '#36211a', padding: '3px 9px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+                        >
+                          Request swap
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                ) : (
-                  <div>
-                    <label style={{ fontSize: '11px', fontWeight: 'bold', color: '#70665c' }}>Broadcast Reason</label>
-                    <input type="text" value={emergencyReason} onChange={e => setEmergencyReason(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #ebdcd0', fontSize: '12px', marginTop: '4px' }} />
+
+                  {/* Schedule Item 2 */}
+                  <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fcf9f5 100%)', border: '1px solid #e8dad0', borderRadius: '22px', padding: '14px 16px', display: 'flex', gap: '12px', alignItems: 'center', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.06)' }}>
+                    <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'linear-gradient(135deg, #36211a 0%, #523126 100%)', color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 3px 8px rgba(54, 33, 26, 0.2)' }}>
+                      <span style={{ fontSize: '8px', color: '#ffd54f', fontWeight: 'bold' }}>PM</span>
+                      <strong style={{ fontSize: '13px', lineHeight: 1 }}>12:00</strong>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <strong style={{ fontSize: '13.5px', color: '#2b1c12', display: 'block' }}>Griha Pravesh · Meera R.</strong>
+                      <span style={{ fontSize: '10.5px', color: '#8c7e73', display: 'block', marginTop: '2px' }}>📍 HSR · 6.4 km</span>
+                      <div style={{ display: 'flex', gap: '6px', marginTop: '8px', alignItems: 'center' }}>
+                        <span style={{ fontSize: '9.5px', backgroundColor: '#fff3e0', color: '#e65100', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold' }}>pending</span>
+                        <button 
+                          onClick={() => { setSwapType('emergency'); setPurohitSubScreen('request-swap'); }}
+                          style={{ fontSize: '9.5px', backgroundColor: 'white', border: '1.5px solid #36211a', color: '#36211a', padding: '3px 9px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+                        >
+                          Request swap
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* NEW REQUESTS Gold Card */}
+              <div style={{ background: 'linear-gradient(135deg, #a3723d 0%, #c99354 50%, #e8bc80 100%)', borderRadius: '24px', padding: '18px 20px', color: 'white', boxShadow: '0 8px 22px rgba(163, 114, 61, 0.3)' }}>
+                <span style={{ fontSize: '9.5px', color: '#ffe8a3', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block' }}>NEW REQUESTS</span>
+                <strong style={{ fontSize: '15px', color: 'white', display: 'block', margin: '4px 0 10px 0' }}>
+                  5 devotees waiting for your reply
+                </strong>
+                <button 
+                  onClick={() => alert('Reviewing 5 pending booking requests...')}
+                  style={{ backgroundColor: '#36211a', color: 'white', border: 'none', borderRadius: '18px', padding: '8px 18px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 3px 8px rgba(0,0,0,0.2)' }}
+                >
+                  Review →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* SCREEN 11.5: PANDIT BOOKINGS MANAGEMENT MODULE */}
+          {purohitSubScreen === 'bookings' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '4px' }}>
+              {/* Header */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                    Pooja Bookings
+                  </h2>
+                  <span style={{ fontSize: '10.5px', color: '#70665c' }}>Manage devotee requests, lock muhurtham & dakshina</span>
+                </div>
+                <button onClick={() => setPurohitSubScreen('dashboard')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>←</button>
+              </div>
+
+              {/* Filter Pills */}
+              <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }} className="custom-scroll">
+                {[
+                  { id: 'all', label: 'All (5)' },
+                  { id: 'pending', label: 'Pending (2)', badge: '#fff3e0', color: '#e65100' },
+                  { id: 'confirmed', label: 'Confirmed (2)', badge: '#e8f5e9', color: '#2e7d32' },
+                  { id: 'completed', label: 'Completed (1)', badge: '#e3f2fd', color: '#1565c0' }
+                ].map(f => (
+                  <button
+                    key={f.id}
+                    onClick={() => setBookingFilter(f.id)}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '20px',
+                      backgroundColor: bookingFilter === f.id ? '#36211a' : 'white',
+                      color: bookingFilter === f.id ? 'white' : '#70665c',
+                      border: bookingFilter === f.id ? 'none' : '1px solid #ebdcd0',
+                      fontWeight: 'bold',
+                      fontSize: '11px',
+                      whiteSpace: 'nowrap',
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Booking Cards List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {/* Pending Booking 1 */}
+                {(bookingFilter === 'all' || bookingFilter === 'pending') && (
+                  <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fcf9f5 100%)', border: '1.5px solid #dfc299', borderRadius: '22px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', boxShadow: '0 6px 18px rgba(54, 33, 26, 0.08)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <strong style={{ fontSize: '15px', color: '#2b1c12', display: 'block' }}>Satyanarayana Pooja</strong>
+                        <span style={{ fontSize: '11px', color: '#70665c' }}>Devotee: <strong>Shri Ramesh K.</strong></span>
+                      </div>
+                      <span style={{ fontSize: '10px', backgroundColor: '#fff3e0', color: '#e65100', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>
+                        Pending Review
+                      </span>
+                    </div>
+
+                    <div style={{ backgroundColor: '#f9f5ee', borderRadius: '14px', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', color: '#5d4037' }}>
+                      <div>📅 <strong>Sat 12 Jul · 8:30 AM</strong> (~ 2h 30m)</div>
+                      <div>📍 <strong>42, 5th Block, Jayanagar</strong> (2.1 km away)</div>
+                      <div>👨‍👩‍👧 <em>"Please explain each step in Kannada, family of 6."</em></div>
+                    </div>
+
+                    {/* Panchang & Dakshina Form */}
+                    <div style={{ borderTop: '1px dashed #ebdcd0', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px' }}>
+                        CONFIRM MUHURTHAM & DAKSHINA
+                      </span>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                        <div>
+                          <label style={{ fontSize: '10px', color: '#70665c', display: 'block', marginBottom: '2px' }}>Tithi & Nakshatra</label>
+                          <input type="text" defaultValue="Shasti · Rohini" style={{ width: '100%', padding: '6px 10px', borderRadius: '10px', border: '1px solid #ebdcd0', fontSize: '11px', color: '#2b1c12', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '10px', color: '#70665c', display: 'block', marginBottom: '2px' }}>Agreed Dakshina (₹)</label>
+                          <input type="text" defaultValue="3,500" style={{ width: '100%', padding: '6px 10px', borderRadius: '10px', border: '1px solid #ebdcd0', fontSize: '11px', fontWeight: 'bold', color: '#2b1c12', boxSizing: 'border-box' }} />
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                        <button onClick={() => alert('Dialing Devotee Ramesh K. (+91 98450 33221)...')} style={{ padding: '8px 14px', borderRadius: '16px', border: '1.5px solid #36211a', backgroundColor: 'white', color: '#36211a', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                          📞 Call Devotee
+                        </button>
+                        <button onClick={() => alert('Booking confirmed! Muhurtham & Dakshina locked.')} style={{ flex: 1, padding: '8px 14px', borderRadius: '16px', border: 'none', backgroundColor: '#36211a', color: 'white', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', boxShadow: '0 3px 8px rgba(54,33,26,0.2)' }}>
+                          Lock & Accept Booking ✓
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
-                <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-                  <button onClick={() => setSwapModalOpen(false)} style={{ flex: 1, padding: '10px', background: '#eee', border: 'none', borderRadius: '8px', fontSize: '11px' }}>Cancel</button>
-                  <button onClick={() => {
-                    if (swapType === 'planned') {
-                      alert('Planned swap request sent to Pt. Vaidyanatha Iyer. Awaiting Devotee approval.');
-                    } else {
-                      requestEmergencySwap(selectedSwapBookingId, emergencyReason);
-                      alert('Emergency broadcast sent to all nearby verified purohits.');
-                    }
-                    setSwapModalOpen(false);
-                  }} className="btn-primary" style={{ flex: 1, padding: '10px', fontSize: '11px' }}>Send Request</button>
+
+                {/* Confirmed Booking 2 */}
+                {(bookingFilter === 'all' || bookingFilter === 'confirmed') && (
+                  <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '22px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.05)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <strong style={{ fontSize: '15px', color: '#2b1c12', display: 'block' }}>Griha Pravesh & Vastu Homa</strong>
+                        <span style={{ fontSize: '11px', color: '#70665c' }}>Devotee: <strong>Smt. Meera R.</strong></span>
+                      </div>
+                      <span style={{ fontSize: '10px', backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>
+                        Confirmed ✓
+                      </span>
+                    </div>
+
+                    <div style={{ backgroundColor: '#f9f5ee', borderRadius: '14px', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', color: '#5d4037' }}>
+                      <div>📅 <strong>Today · 12:00 PM</strong> (~ 3h)</div>
+                      <div>📍 <strong>108, 2nd Main, HSR Layout Sector 1</strong> (6.4 km away)</div>
+                      <div>💰 <strong>Agreed Dakshina: ₹4,500</strong> · 🛍️ Samagri: Delivered by Store</div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                      <button onClick={() => alert('Opening Google Maps navigation...')} style={{ flex: 1, padding: '8px 10px', borderRadius: '16px', border: '1px solid #ebdcd0', backgroundColor: '#faf6f0', color: '#2b1c12', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                        📍 Start Navigation
+                      </button>
+                      <button onClick={() => { setSwapType('emergency'); setPurohitSubScreen('request-swap'); }} style={{ flex: 1, padding: '8px 10px', borderRadius: '16px', border: '1.5px solid #36211a', backgroundColor: 'white', color: '#36211a', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                        🔄 Request Swap
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Completed Booking 3 */}
+                {(bookingFilter === 'all' || bookingFilter === 'completed') && (
+                  <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '22px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', opacity: 0.9 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <strong style={{ fontSize: '14px', color: '#2b1c12', display: 'block' }}>Navagraha Homa</strong>
+                        <span style={{ fontSize: '11px', color: '#70665c' }}>Devotee: <strong>Shri Suresh B.</strong></span>
+                      </div>
+                      <span style={{ fontSize: '10px', backgroundColor: '#e3f2fd', color: '#1565c0', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>
+                        Completed ✓
+                      </span>
+                    </div>
+
+                    <div style={{ fontSize: '11px', color: '#70665c' }}>
+                      Completed on Yesterday 9:00 AM · Dakshina ₹3,200 Settled to Bank.
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Dashed Tip Box */}
+              <div style={{ backgroundColor: '#f9f5ee', border: '1.5px dashed #d9ccb9', borderRadius: '20px', padding: '14px 16px', marginTop: '4px', marginBottom: '16px' }}>
+                <p style={{ margin: 0, fontSize: '11px', color: '#5d4037', lineHeight: 1.45 }}>
+                  💡 <strong>Pandit Tip:</strong> Always confirm Panchang Muhurtham & Dakshina over phone before locking the booking. Finalized list is automatically shared with the devotee PWA.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* SCREEN 11.8: PUROHIT SWAP HUB CENTER */}
+          {purohitSubScreen === 'swap' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '4px' }}>
+              {/* Header */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                    Swap Center
+                  </h2>
+                  <span style={{ fontSize: '10.5px', color: '#70665c' }}>Peer-to-peer pooja swap & emergency broadcasts</span>
+                </div>
+                <button onClick={() => setPurohitSubScreen('dashboard')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>←</button>
+              </div>
+
+              {/* Initiate New Swap Card */}
+              <div style={{ background: 'linear-gradient(135deg, #36211a 0%, #523126 100%)', borderRadius: '24px', padding: '18px 20px', color: 'white', boxShadow: '0 8px 22px rgba(54, 33, 26, 0.25)' }}>
+                <span style={{ fontSize: '9.5px', color: '#ffd54f', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block' }}>REPLACEMENT NETWORK</span>
+                <strong style={{ fontSize: '15px', color: 'white', display: 'block', margin: '4px 0 6px 0' }}>
+                  Need a replacement for an upcoming pooja?
+                </strong>
+                <p style={{ margin: '0 0 12px 0', fontSize: '11px', color: '#d4c4b5', lineHeight: 1.4 }}>
+                  Broadcast to nearby verified Purohits 10h+ in advance or send an instant Emergency Broadcast.
+                </p>
+                <button 
+                  onClick={() => setPurohitSubScreen('request-swap')}
+                  style={{ backgroundColor: '#ffd54f', color: '#36211a', border: 'none', borderRadius: '18px', padding: '10px 18px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 3px 8px rgba(0,0,0,0.2)' }}
+                >
+                  + Initiate Swap Broadcast →
+                </button>
+              </div>
+
+              {/* Active Swaps Header */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                <h3 style={{ fontSize: '16px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                  Active Swap Requests (2)
+                </h3>
+              </div>
+
+              {/* Swap Item 1: Emergency Swap */}
+              <div style={{ backgroundColor: 'white', border: '1.5px solid #d97706', borderRadius: '22px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', boxShadow: '0 6px 18px rgba(217, 119, 6, 0.12)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <strong style={{ fontSize: '15px', color: '#2b1c12', display: 'block' }}>Griha Pravesh & Vastu Homa</strong>
+                    <span style={{ fontSize: '11px', color: '#70665c' }}>Devotee: <strong>Smt. Meera R.</strong></span>
+                  </div>
+                  <span style={{ fontSize: '10px', backgroundColor: '#fff3e0', color: '#d97706', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>
+                    🚨 Emergency
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f9f5ee', borderRadius: '14px', padding: '10px 14px', fontSize: '11px', color: '#5d4037', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  <div>📅 <strong>Today · 12:00 PM</strong> | 📍 HSR Layout (6.4 km)</div>
+                  <div>💬 <em>"Family emergency — travelling out of station."</em></div>
+                  <div>💰 <strong>Fare offered: ₹3,500</strong></div>
+                </div>
+
+                <div style={{ backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '8px 12px', borderRadius: '12px', fontSize: '10.5px', fontWeight: 'bold', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>✓ Pt. Vaidyanatha Iyer accepted (1.8 km)</span>
+                  <span style={{ fontSize: '9px', backgroundColor: '#2e7d32', color: 'white', padding: '2px 6px', borderRadius: '8px' }}>Matched</span>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
+                  <button 
+                    onClick={() => setPurohitSubScreen('request-swap')}
+                    style={{ flex: 1, padding: '9px', borderRadius: '16px', border: '1px solid #ebdcd0', backgroundColor: 'white', color: '#36211a', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}
+                  >
+                    Edit Broadcast
+                  </button>
+                  <button 
+                    onClick={() => setPurohitSubScreen('devotee-swap-notice')}
+                    style={{ flex: 1, padding: '9px', borderRadius: '16px', border: 'none', backgroundColor: '#36211a', color: 'white', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', boxShadow: '0 3px 8px rgba(54,33,26,0.2)' }}
+                  >
+                    View Devotee Notice →
+                  </button>
+                </div>
+              </div>
+
+              {/* Swap Item 2: Planned Swap */}
+              <div style={{ backgroundColor: 'white', border: '1px solid #e8dad0', borderRadius: '22px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.05)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <strong style={{ fontSize: '15px', color: '#2b1c12', display: 'block' }}>Satyanarayana Pooja</strong>
+                    <span style={{ fontSize: '11px', color: '#70665c' }}>Devotee: <strong>Shri Ramesh K.</strong></span>
+                  </div>
+                  <span style={{ fontSize: '10px', backgroundColor: '#e3f2fd', color: '#1565c0', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>
+                    Planned (10h+)
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f9f5ee', borderRadius: '14px', padding: '10px 14px', fontSize: '11px', color: '#5d4037', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  <div>📅 <strong>Sat 12 Jul · 8:30 AM</strong> | 📍 Jayanagar (2.1 km)</div>
+                  <div>👤 Requested: <strong>Pt. Vaidyanatha Iyer</strong> (94% match)</div>
+                  <div>💰 <strong>Fare offered: ₹3,500</strong></div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button 
+                    onClick={() => setPurohitSubScreen('request-swap')}
+                    style={{ width: '100%', padding: '9px', borderRadius: '16px', border: '1.5px solid #36211a', backgroundColor: 'white', color: '#36211a', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}
+                  >
+                    Manage Swap Details →
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Bottom Navigation */}
-        <div className="bottom-nav">
-          {[
-            { id: 'home', label: 'Home', icon: '🏡' },
-            { id: 'requests', label: 'Inbox', icon: '📥' }
-          ].map(tab => (
-            <div key={tab.id} className={`bottom-tab ${activeTab === tab.id ? 'active' : ''}`} onClick={() => setActiveTab(tab.id)}>
-              <span className="bottom-tab-icon" style={{ fontSize: '18px' }}>{tab.icon}</span>
-              <span>{tab.label}</span>
+          {/* SCREEN 12: SWAP · PLANNED / EMERGENCY */}
+          {purohitSubScreen === 'request-swap' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '4px' }}>
+              {/* Header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button onClick={() => setPurohitSubScreen('dashboard')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>←</button>
+                <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                  Request swap
+                </h2>
+              </div>
+
+              {/* Booking Context Card */}
+              <div style={{ backgroundColor: 'white', border: '1px solid #e8dad0', borderRadius: '20px', padding: '14px 16px', boxShadow: '0 4px 12px rgba(54, 33, 26, 0.04)' }}>
+                <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px', display: 'block', marginBottom: '2px' }}>
+                  Booking
+                </span>
+                <strong style={{ fontSize: '13px', color: '#2b1c12' }}>Griha Pravesh · Meera R. · Today 12:00 PM</strong>
+              </div>
+
+              {/* Segmented Mode Switcher */}
+              <div style={{ backgroundColor: '#f5efe6', borderRadius: '24px', padding: '4px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.06)' }}>
+                <button 
+                  onClick={() => setSwapType('planned')}
+                  style={{
+                    padding: '10px',
+                    borderRadius: '20px',
+                    border: 'none',
+                    backgroundColor: swapType === 'planned' ? '#36211a' : 'transparent',
+                    color: swapType === 'planned' ? 'white' : '#70665c',
+                    fontWeight: 'bold',
+                    fontSize: '11.5px',
+                    cursor: 'pointer',
+                    boxShadow: swapType === 'planned' ? '0 2px 6px rgba(54,33,26,0.2)' : 'none'
+                  }}
+                >
+                  Planned (10hr+)
+                </button>
+                <button 
+                  onClick={() => setSwapType('emergency')}
+                  style={{
+                    padding: '10px',
+                    borderRadius: '20px',
+                    border: 'none',
+                    backgroundColor: swapType === 'emergency' ? '#36211a' : 'transparent',
+                    color: swapType === 'emergency' ? 'white' : '#70665c',
+                    fontWeight: 'bold',
+                    fontSize: '11.5px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    boxShadow: swapType === 'emergency' ? '0 2px 6px rgba(54,33,26,0.2)' : 'none'
+                  }}
+                >
+                  🚨 Emergency
+                </button>
+              </div>
+
+              {/* REASON Input Box */}
+              <div style={{ backgroundColor: 'white', border: '1px solid #e8dad0', borderRadius: '20px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '8px', boxShadow: '0 4px 12px rgba(54, 33, 26, 0.04)' }}>
+                <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px' }}>
+                  REASON (VISIBLE TO DEVOTEE)
+                </span>
+                <div style={{ backgroundColor: '#f9f5ee', border: '1px solid #ebdcd0', borderRadius: '14px', padding: '10px 14px', fontSize: '11.5px', color: '#2b1c12' }}>
+                  Family emergency — travelling out of station.
+                </div>
+              </div>
+
+              {/* FARE OFFERED TO REPLACEMENT */}
+              <div style={{ backgroundColor: 'white', border: '1px solid #e8dad0', borderRadius: '20px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 4px 12px rgba(54, 33, 26, 0.04)' }}>
+                <div>
+                  <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px', display: 'block' }}>
+                    FARE OFFERED TO REPLACEMENT
+                  </span>
+                  <strong style={{ fontSize: '20px', color: '#2b1c12', marginTop: '2px', display: 'block' }}>₹3,500</strong>
+                </div>
+                <span style={{ fontSize: '10.5px', backgroundColor: '#f5efe6', color: '#70665c', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>
+                  Original ₹3,500
+                </span>
+              </div>
+
+              {/* BROADCAST TO NEARBY PUROHITS List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px' }}>
+                  BROADCAST TO NEARBY PUROHITS
+                </span>
+                {[
+                  { name: 'Pt. Vaidyanatha Iyer', dist: '1.8 km · 4.8★', status: 'accepted', isAccepted: true },
+                  { name: 'Pt. Krishnamurthy', dist: '3.4 km · 4.7★', status: 'notified', isAccepted: false },
+                  { name: 'Pt. Ravi Bhat', dist: '4.1 km · 4.6★', status: 'notified', isAccepted: false }
+                ].map((p, idx) => (
+                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #e8dad0', borderRadius: '18px', padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 3px 8px rgba(54, 33, 26, 0.03)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#f2ebe1' }}></div>
+                      <div>
+                        <strong style={{ fontSize: '12.5px', color: '#2b1c12', display: 'block' }}>{p.name}</strong>
+                        <span style={{ fontSize: '10px', color: '#8c7e73' }}>{p.dist}</span>
+                      </div>
+                    </div>
+                    <span style={{ fontSize: '10px', backgroundColor: p.isAccepted ? '#e8f5e9' : '#f5efe6', color: p.isAccepted ? '#2e7d32' : '#8c7e73', padding: '3px 10px', borderRadius: '10px', fontWeight: 'bold' }}>
+                      {p.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Dashed Callout Box */}
+              <div style={{ backgroundColor: '#f9f5ee', border: '1.5px dashed #d9ccb9', borderRadius: '20px', padding: '14px 16px' }}>
+                <p style={{ margin: 0, fontSize: '11px', color: '#5d4037', lineHeight: 1.45 }}>
+                  The replacement will call the devotee directly. Final confirmed list & purohit ID are re-shared automatically.
+                </p>
+              </div>
+
+              {/* Action Button */}
+              <button 
+                onClick={() => setPurohitSubScreen('devotee-swap-notice')}
+                style={{
+                  width: '100%',
+                  padding: '14px 20px',
+                  borderRadius: '24px',
+                  backgroundColor: '#36211a',
+                  color: 'white',
+                  border: 'none',
+                  fontWeight: 'bold',
+                  fontSize: '13.5px',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(54, 33, 26, 0.25)',
+                  marginBottom: '16px'
+                }}
+              >
+                View Devotee Swap Notice →
+              </button>
             </div>
-          ))}
+          )}
+
+          {/* SCREEN 13: DEVOTEE SWAP NOTICE */}
+          {purohitSubScreen === 'devotee-swap-notice' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '4px' }}>
+              {/* Header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button onClick={() => setPurohitSubScreen('request-swap')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>←</button>
+                <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                  Devotee Swap Notice
+                </h2>
+              </div>
+
+              {/* Vibrant Amber Header Banner */}
+              <div style={{ backgroundColor: '#d97706', borderRadius: '24px', padding: '22px 20px', color: 'white', boxShadow: '0 8px 20px rgba(217, 119, 6, 0.25)' }}>
+                <span style={{ fontSize: '9.5px', color: '#fef3c7', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
+                  SWAP REQUEST
+                </span>
+                <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'normal', margin: '0 0 4px 0', color: 'white' }}>
+                  Your purohit had to swap this pooja
+                </h2>
+                <span style={{ fontSize: '11px', color: '#fde68a' }}>
+                  Griha Pravesh · Today 12:00 PM
+                </span>
+              </div>
+
+              {/* REASON FROM PT. ANANTHA Card */}
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px' }}>
+                  REASON FROM PT. ANANTHA
+                </span>
+                <p style={{ margin: 0, fontSize: '12px', color: '#5d4037', fontStyle: 'italic', lineHeight: 1.45 }}>
+                  "Family emergency — travelling out of station. Deeply sorry."
+                </p>
+              </div>
+
+              {/* REPLACEMENT PUROHIT Card */}
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '24px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px' }}>
+                  REPLACEMENT PUROHIT
+                </span>
+                
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                  <div style={{ width: '54px', height: '54px', borderRadius: '50%', overflow: 'hidden', backgroundColor: '#f2ebe1', flexShrink: 0 }}>
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                  <div>
+                    <strong style={{ fontSize: '15px', color: '#2b1c12', display: 'block' }}>Pt. Vaidyanatha Iyer</strong>
+                    <span style={{ fontSize: '11px', color: '#70665c', display: 'block' }}>PUR-1183 · 4.8★ · 18 yrs</span>
+                    <span style={{ fontSize: '10px', color: '#8c7e73', display: 'block' }}>Tamil · Telugu · Sanskrit</span>
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#f7efe6', borderRadius: '14px', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#2b1c12', fontWeight: '500' }}>
+                  <span>Mobile: <strong>+91 98450 66112</strong></span>
+                  <span>Email: <strong>vaidya@gpk.in</strong></span>
+                </div>
+
+                <div style={{ backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '10px 14px', borderRadius: '14px', fontSize: '11px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>📞</span>
+                  <span>They will call you in the next few minutes to confirm.</span>
+                </div>
+              </div>
+
+              {/* 2 Action Buttons */}
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
+                <button 
+                  onClick={() => alert('Swap rejected. Our team will contact you.')}
+                  style={{
+                    flex: 1,
+                    padding: '14px',
+                    borderRadius: '24px',
+                    backgroundColor: 'white',
+                    color: '#36211a',
+                    border: '1.5px solid #36211a',
+                    fontWeight: 'bold',
+                    fontSize: '13.3px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Reject swap
+                </button>
+                <button 
+                  onClick={() => { alert('Replacement accepted!'); setPurohitSubScreen('dashboard'); }}
+                  style={{
+                    flex: 1,
+                    padding: '14px',
+                    borderRadius: '24px',
+                    backgroundColor: '#36211a',
+                    color: 'white',
+                    border: 'none',
+                    fontWeight: 'bold',
+                    fontSize: '13.3px',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 12px rgba(54, 33, 26, 0.25)'
+                  }}
+                >
+                  Accept replacement
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Navigation matching mockup */}
+        <div style={{ backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '8px 0 12px 0', display: 'flex', justifyContent: 'space-around', alignItems: 'center', position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 10 }}>
+          {[
+            { id: 'today', label: 'TODAY', icon: '🔴', sub: 'dashboard' },
+            { id: 'bookings', label: 'BOOKINGS', icon: '⭕', sub: 'bookings' },
+            { id: 'swap', label: 'SWAP', icon: '◆', sub: 'swap' },
+            { id: 'golive', label: 'GO LIVE', icon: '🔴', action: 'live' },
+            { id: 'you', label: 'YOU', icon: '⭕', action: 'profile' }
+          ].map(tab => {
+            const isActive = 
+              tab.sub === 'dashboard' ? purohitSubScreen === 'dashboard' :
+              tab.sub === 'bookings' ? purohitSubScreen === 'bookings' :
+              tab.sub === 'swap' ? ['swap', 'request-swap', 'devotee-swap-notice'].includes(purohitSubScreen) : false;
+            return (
+              <div 
+                key={tab.id} 
+                onClick={() => {
+                  if (tab.sub) setPurohitSubScreen(tab.sub);
+                  else if (tab.action === 'live') alert('Launching Live Video Consultation...');
+                  else if (tab.action === 'profile') setProfileModalOpen(true);
+                }}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', cursor: 'pointer' }}
+              >
+                <span style={{ fontSize: '10px', color: isActive ? '#36211a' : '#a09488' }}>
+                  {tab.icon}
+                </span>
+                <span style={{ fontSize: '8.5px', fontWeight: 'bold', color: isActive ? '#36211a' : '#a09488', letterSpacing: '0.5px' }}>
+                  {tab.label}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     );
