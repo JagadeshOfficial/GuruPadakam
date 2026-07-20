@@ -764,25 +764,6 @@ export const AppProvider = ({ children }) => {
     }));
   };
 
-  const logoutUser = () => {
-    if (typeof window !== 'undefined') {
-      try {
-        sessionStorage.clear();
-        localStorage.removeItem('gurupadakam_active_role');
-        localStorage.removeItem('gurupadakam_view_state');
-        localStorage.removeItem('gurupadakam_onboarding_step');
-        if (window.location.pathname !== '/' || window.location.search !== '') {
-          window.history.replaceState({}, document.title, '/');
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    setActiveRole('devotee');
-    setOnboardingStep('role');
-    setViewState('launcher');
-  };
-
   return (
     <AppContext.Provider value={{
       activeRole,
@@ -839,8 +820,7 @@ export const AppProvider = ({ children }) => {
       markBookingUnderReview,
       confirmBookingPrice,
       updateStoreOrderStatus,
-      toggleChecklistItem,
-      logoutUser
+      toggleChecklistItem
     }}>
       {children}
     </AppContext.Provider>
