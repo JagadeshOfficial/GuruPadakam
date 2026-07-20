@@ -1295,8 +1295,8 @@ export default function LauncherPage() {
     );
   };
 
-  // Ensure active step fallback so right-side container is never blank
-  const activeStep = (!onboardingStep || onboardingStep === 'app') ? 'splash' : onboardingStep;
+  // Ensure active step fallback so right-side container defaults to role picker
+  const activeStep = (!onboardingStep || onboardingStep === 'app' || onboardingStep === 'splash') ? 'role' : onboardingStep;
 
   // The step content is identical on every device — only the outer frame changes.
   const stepContent = isOnboardingLoading ? renderLoader() : (
