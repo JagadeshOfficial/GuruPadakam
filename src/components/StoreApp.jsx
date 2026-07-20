@@ -27,11 +27,6 @@ export default function StoreApp() {
   // Handle Browser Back & Mobile Swipe-Back Navigation
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (activeTab !== 'home' || storeSubScreen !== 'main') {
-      try {
-        window.history.pushState({ tab: activeTab, screen: storeSubScreen }, '');
-      } catch (e) {}
-    }
 
     const handlePopState = () => {
       if (storeSubScreen !== 'main') {

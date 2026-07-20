@@ -97,11 +97,6 @@ export default function AdminPortal() {
   // Handle Browser Back & Mobile Swipe-Back Navigation
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (activeTab !== 'home' || mobileDrawerOpen) {
-      try {
-        window.history.pushState({ tab: activeTab, drawer: mobileDrawerOpen }, '');
-      } catch (e) {}
-    }
 
     const handlePopState = () => {
       if (mobileDrawerOpen) {

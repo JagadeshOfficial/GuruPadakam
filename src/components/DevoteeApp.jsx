@@ -32,34 +32,15 @@ export default function DevoteeApp() {
 
   // Handle Browser Back & Mobile Swipe-Back Navigation (prevents exiting app)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        window.history.replaceState({ screen: homeSubScreen, tab: activeTab }, '');
-      } catch (e) {}
-    }
-  }, []);
-
-  useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    if (homeSubScreen !== 'main' || activeTab !== 'home' || aiDrawerOpen) {
-      try {
-        window.history.pushState({ screen: homeSubScreen, tab: activeTab, ai: aiDrawerOpen }, '');
-      } catch (e) {}
-    }
-
-    const handlePopState = (e) => {
+    const handlePopState = () => {
       if (aiDrawerOpen) {
         setAiDrawerOpen(false);
-        return;
-      }
-      if (homeSubScreen !== 'main') {
+      } else if (homeSubScreen !== 'main') {
         setHomeSubScreen('main');
-        return;
-      }
-      if (activeTab !== 'home') {
+      } else if (activeTab !== 'home') {
         setActiveTab('home');
-        return;
       }
     };
 

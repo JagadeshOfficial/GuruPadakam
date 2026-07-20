@@ -42,11 +42,6 @@ export default function PurohitApp() {
   // Handle Browser Back & Mobile Swipe-Back Navigation
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (activeTab !== 'home' || selectedBookingId || videoLiveOpen) {
-      try {
-        window.history.pushState({ tab: activeTab, booking: selectedBookingId, live: videoLiveOpen }, '');
-      } catch (e) {}
-    }
 
     const handlePopState = () => {
       if (videoLiveOpen) {
