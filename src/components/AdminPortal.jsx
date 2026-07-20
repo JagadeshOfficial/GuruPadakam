@@ -1092,14 +1092,16 @@ export default function AdminPortal() {
 
             {/* Main Content View (Ivory #fffdf8) */}
             <div style={{ flex: 1, minWidth: 0, minHeight: 0, backgroundColor: '#fffdf8', padding: '20px 22px 28px', overflowY: 'auto', boxSizing: 'border-box' }}>
-              <div style={{ marginBottom: '18px' }}>
-                <h3 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: '0 0 4px 0', color: '#2a1a17' }}>
-                  {activeTab === 'home' ? 'Good afternoon, Admin' : navItems.find(n => n.key === activeTab)?.label}
-                </h3>
-                <span style={{ fontSize: '11.5px', color: 'rgba(42,26,23,0.55)' }}>
-                  {activeTab === 'home' ? 'Tuesday 17 Dec 2026 · here\'s what needs a decision today.' : `Super Admin Back-Office Management for ${activeTab.toUpperCase()}`}
-                </span>
-              </div>
+              {activeTab !== 'home' && (
+                <div style={{ marginBottom: '18px' }}>
+                  <h3 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: '0 0 4px 0', color: '#2a1a17' }}>
+                    {navItems.find(n => n.key === activeTab)?.label}
+                  </h3>
+                  <span style={{ fontSize: '11.5px', color: 'rgba(42,26,23,0.55)' }}>
+                    Super Admin Back-Office Management for {activeTab.toUpperCase()}
+                  </span>
+                </div>
+              )}
 
               {/* Live Section Content */}
               {tabContent}
