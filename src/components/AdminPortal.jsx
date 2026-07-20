@@ -258,22 +258,6 @@ export default function AdminPortal() {
     <>
       {activeTab === 'home' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#faf6f0', borderRadius: '24px', padding: '20px 18px', color: '#2b1c12', border: '1px solid #ebdcd0', boxShadow: '0 4px 20px rgba(54, 33, 26, 0.06)' }}>
-          {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ebdcd0', paddingBottom: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', border: '1px solid #d4af37', backgroundColor: '#5d4037', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffd54f', fontSize: '18px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
-                🛡️
-              </div>
-              <div>
-                <span style={{ fontSize: '9.5px', color: '#b88646', fontWeight: 'bold', letterSpacing: '1px', display: 'block' }}>SUPER ADMIN</span>
-                <h2 style={{ fontSize: '17px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
-                  Trust & Safety console
-                </h2>
-              </div>
-            </div>
-            <span style={{ fontSize: '11px', color: '#70665c', fontWeight: '500' }}>admin@gurupadakam.com</span>
-          </div>
-
           {/* 4 Stat Metric Boxes Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
             {[
