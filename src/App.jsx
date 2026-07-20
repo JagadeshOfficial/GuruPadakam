@@ -30,7 +30,7 @@ function MainAppContent() {
     // renders a full-bleed split-screen web layout that fills the whole viewport itself.
     const isWeb = isDesktop || isTablet;
     return (
-      <div style={{ height: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e140f', padding: isWeb ? 0 : '12px', boxSizing: 'border-box', overflow: 'hidden' }}>
+      <div style={{ height: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#faf6f0', padding: isWeb ? 0 : '12px', boxSizing: 'border-box', overflow: 'hidden' }}>
         <LauncherPage />
       </div>
     );

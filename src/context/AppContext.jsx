@@ -153,7 +153,7 @@ export const AppProvider = ({ children }) => {
         console.error('Storage route parsing error:', e);
       }
     }
-    return { role: 'devotee', view: 'launcher', step: 'splash' };
+    return { role: 'devotee', view: 'launcher', step: 'role' };
   };
 
   const route = getInitialRoute();
