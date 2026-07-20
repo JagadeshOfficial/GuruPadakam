@@ -24,6 +24,27 @@ export default function StoreApp() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState({ id: 1, name: 'Ganesh Puja Kit', category: 'Kits', price: 450, stockQty: 5, inBundle: true });
 
+  // Handle Browser Back & Mobile Swipe-Back Navigation
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (activeTab !== 'home' || storeSubScreen !== 'main') {
+      try {
+        window.history.pushState({ tab: activeTab, screen: storeSubScreen }, '');
+      } catch (e) {}
+    }
+
+    const handlePopState = () => {
+      if (storeSubScreen !== 'main') {
+        setStoreSubScreen('main');
+      } else if (activeTab !== 'home') {
+        setActiveTab('home');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [activeTab, storeSubScreen]);
+
   // Inventory catalog state with high quality images & delete capability
   const [catalogItems, setCatalogItems] = useState([
     { id: 1, name: 'Marigold Garland', category: 'Flowers', price: 80, stockStatus: 'ok', stockLabel: 'In stock', img: 'https://images.unsplash.com/photo-1592729645009-b96d1e63d14b?w=300&auto=format&fit=crop' },

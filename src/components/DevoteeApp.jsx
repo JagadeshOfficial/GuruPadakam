@@ -30,6 +30,43 @@ export default function DevoteeApp() {
     return () => clearInterval(t);
   }, [homeSubScreen]);
 
+  // Handle Browser Back & Mobile Swipe-Back Navigation (prevents exiting app)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.history.replaceState({ screen: homeSubScreen, tab: activeTab }, '');
+      } catch (e) {}
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    if (homeSubScreen !== 'main' || activeTab !== 'home' || aiDrawerOpen) {
+      try {
+        window.history.pushState({ screen: homeSubScreen, tab: activeTab, ai: aiDrawerOpen }, '');
+      } catch (e) {}
+    }
+
+    const handlePopState = (e) => {
+      if (aiDrawerOpen) {
+        setAiDrawerOpen(false);
+        return;
+      }
+      if (homeSubScreen !== 'main') {
+        setHomeSubScreen('main');
+        return;
+      }
+      if (activeTab !== 'home') {
+        setActiveTab('home');
+        return;
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [homeSubScreen, activeTab, aiDrawerOpen]);
+
   const formatCallTime = (totalSeconds) => {
     const h = Math.floor(totalSeconds / 3600);
     const m = Math.floor((totalSeconds % 3600) / 60);
@@ -2370,7 +2407,18 @@ export default function DevoteeApp() {
 
                   {/* Log out Button */}
                   <button 
-                    onClick={() => alert('Logged out successfully.')}
+                    onClick={() => {
+                      try {
+                        sessionStorage.removeItem('gurupadakam_active_role');
+                        sessionStorage.removeItem('gurupadakam_view_state');
+                        sessionStorage.removeItem('gurupadakam_onboarding_step');
+                        localStorage.removeItem('gurupadakam_active_role');
+                        localStorage.removeItem('gurupadakam_view_state');
+                        localStorage.removeItem('gurupadakam_onboarding_step');
+                      } catch (e) {}
+                      setOnboardingStep('role');
+                      setViewState('launcher');
+                    }}
                     style={{
                       width: '100%',
                       padding: '14px',

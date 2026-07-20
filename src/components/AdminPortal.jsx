@@ -93,6 +93,27 @@ export default function AdminPortal() {
   const [activeTab, setActiveTab] = useState('home');
   const [activeSubTab, setActiveSubTab] = useState('');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  // Handle Browser Back & Mobile Swipe-Back Navigation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (activeTab !== 'home' || mobileDrawerOpen) {
+      try {
+        window.history.pushState({ tab: activeTab, drawer: mobileDrawerOpen }, '');
+      } catch (e) {}
+    }
+
+    const handlePopState = () => {
+      if (mobileDrawerOpen) {
+        setMobileDrawerOpen(false);
+      } else if (activeTab !== 'home') {
+        setActiveTab('home');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [activeTab, mobileDrawerOpen]);
   const [campTitle, setCampTitle] = useState('Lakshmi Pooja Diwali Special');
   const [campDesc, setCampDesc] = useState('Book Pt. Vaidyanatha Iyer for a complete home Diwali deeparadhana.');
   const [campPrice, setCampPrice] = useState('5500');

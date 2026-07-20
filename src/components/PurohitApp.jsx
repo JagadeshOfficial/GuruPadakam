@@ -38,6 +38,29 @@ export default function PurohitApp() {
     const t = setInterval(() => setVideoCallSeconds(s => s + 1), 1000);
     return () => clearInterval(t);
   }, [videoLiveOpen]);
+
+  // Handle Browser Back & Mobile Swipe-Back Navigation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (activeTab !== 'home' || selectedBookingId || videoLiveOpen) {
+      try {
+        window.history.pushState({ tab: activeTab, booking: selectedBookingId, live: videoLiveOpen }, '');
+      } catch (e) {}
+    }
+
+    const handlePopState = () => {
+      if (videoLiveOpen) {
+        setVideoLiveOpen(false);
+      } else if (selectedBookingId) {
+        setSelectedBookingId(null);
+      } else if (activeTab !== 'home') {
+        setActiveTab('home');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [activeTab, selectedBookingId, videoLiveOpen]);
   const formatCallTime = (totalSeconds) => {
     const m = Math.floor(totalSeconds / 60);
     const s = totalSeconds % 60;
