@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import {
   TrendingUp, Users, FileText, DollarSign, Check, X, Megaphone,
@@ -257,39 +257,39 @@ export default function AdminPortal() {
   const tabContent = (
     <>
       {activeTab === 'home' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#121212', borderRadius: '24px', padding: '18px 16px', color: 'white', border: '1px solid #2a2a2a', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#faf6f0', borderRadius: '24px', padding: '20px 18px', color: '#2b1c12', border: '1px solid #ebdcd0', boxShadow: '0 4px 20px rgba(54, 33, 26, 0.06)' }}>
           {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #262626', paddingBottom: '14px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ebdcd0', paddingBottom: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #b88646', backgroundColor: '#3e2119', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffd54f', fontSize: '18px' }}>
+              <div style={{ width: '38px', height: '38px', borderRadius: '50%', border: '1px solid #d4af37', backgroundColor: '#5d4037', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffd54f', fontSize: '18px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
                 🛡️
               </div>
               <div>
                 <span style={{ fontSize: '9.5px', color: '#b88646', fontWeight: 'bold', letterSpacing: '1px', display: 'block' }}>SUPER ADMIN</span>
-                <h2 style={{ fontSize: '16px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: 'white', margin: 0 }}>
+                <h2 style={{ fontSize: '17px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
                   Trust & Safety console
                 </h2>
               </div>
             </div>
-            <span style={{ fontSize: '10.5px', color: '#888888' }}>admin@gurupadakam.com</span>
+            <span style={{ fontSize: '11px', color: '#70665c', fontWeight: '500' }}>admin@gurupadakam.com</span>
           </div>
 
           {/* 4 Stat Metric Boxes Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
             {[
               { label: 'PUROHIT KYC', val: '24', sub: 'pending', color: '#e53935' },
-              { label: 'STORES', val: '11', sub: 'review', color: '#fb8c00' },
-              { label: 'BOOSTS', val: '₹42k', sub: 'MTD', color: '#43a047' },
+              { label: 'STORES', val: '11', sub: 'review', color: '#e65100' },
+              { label: 'BOOSTS', val: '₹42k', sub: 'MTD', color: '#2e7d32' },
               { label: 'DISPUTES', val: '3', sub: 'open', color: '#e53935' }
             ].map((box, idx) => (
-              <div key={idx} style={{ backgroundColor: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: '16px', padding: '10px 8px', textAlign: 'center' }}>
-                <span style={{ fontSize: '7.5px', color: '#888', fontWeight: 'bold', letterSpacing: '0.5px', display: 'block', marginBottom: '2px' }}>
+              <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '18px', padding: '12px 10px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <span style={{ fontSize: '8px', color: '#8c7e73', fontWeight: 'bold', letterSpacing: '0.6px', display: 'block', marginBottom: '2px' }}>
                   {box.label}
                 </span>
-                <strong style={{ fontSize: '18px', color: 'white', display: 'block', fontFamily: 'Playfair Display, serif' }}>
+                <strong style={{ fontSize: '20px', color: '#2b1c12', display: 'block', fontFamily: 'Playfair Display, serif' }}>
                   {box.val}
                 </strong>
-                <span style={{ fontSize: '8.5px', color: box.color, fontWeight: 'bold', display: 'block', marginTop: '1px' }}>
+                <span style={{ fontSize: '9px', color: box.color, fontWeight: 'bold', display: 'block', marginTop: '1px' }}>
                   {box.sub}
                 </span>
               </div>
@@ -297,35 +297,37 @@ export default function AdminPortal() {
           </div>
 
           {/* PUROHIT KYC · PENDING Card Container */}
-          <div style={{ backgroundColor: '#181818', border: '1px solid #262626', borderRadius: '20px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <span style={{ fontSize: '9.5px', color: '#b88646', fontWeight: 'bold', letterSpacing: '1px', display: 'block' }}>
+          <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '22px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <span style={{ fontSize: '10px', color: '#b88646', fontWeight: 'bold', letterSpacing: '1px', display: 'block' }}>
               PUROHIT KYC · PENDING
             </span>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
-                { name: 'Pt. Shivakumar Sharma', details: 'Bengaluru · Aadhaar ✓ · Guru ✓ · Media ✕' },
-                { name: 'Pt. R. Iyer', details: 'Chennai · Aadhaar ✓ · Guru ✓ · Media ✓' },
-                { name: 'Pt. Naidu', details: 'Vijayawada · Aadhaar ✕' }
+                { name: 'Pt. Shivakumar Sharma', details: 'Bengaluru · Aadhaar ✓ · Guru ✓ · Media ✕', initials: 'SS' },
+                { name: 'Pt. R. Iyer', details: 'Chennai · Aadhaar ✓ · Guru ✓ · Media ✓', initials: 'RI' },
+                { name: 'Pt. Naidu', details: 'Vijayawada · Aadhaar ✕', initials: 'PN' }
               ].map((item, idx) => (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: idx < 2 ? '1px solid #262626' : 'none' }}>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#2a2a2a', flexShrink: 0 }} />
+                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: idx < 2 ? '1px solid #f5ede5' : 'none' }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f5efe6', border: '1px solid #ebdcd0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5d4037', fontWeight: 'bold', fontSize: '13px', flexShrink: 0 }}>
+                      {item.initials}
+                    </div>
                     <div>
-                      <strong style={{ fontSize: '13px', color: 'white', display: 'block' }}>{item.name}</strong>
-                      <span style={{ fontSize: '10px', color: '#888', display: 'block', marginTop: '2px' }}>{item.details}</span>
+                      <strong style={{ fontSize: '13.5px', color: '#2b1c12', display: 'block' }}>{item.name}</strong>
+                      <span style={{ fontSize: '10.5px', color: '#70665c', display: 'block', marginTop: '2px' }}>{item.details}</span>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '6px' }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
                     <button
                       onClick={() => alert(`Approved ${item.name} ✓`)}
-                      style={{ padding: '6px 12px', borderRadius: '12px', backgroundColor: '#00897b', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}
+                      style={{ padding: '7px 14px', borderRadius: '14px', backgroundColor: '#00897b', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,137,123,0.2)' }}
                     >
                       Approve
                     </button>
                     <button
                       onClick={() => alert(`Rejected ${item.name}`)}
-                      style={{ padding: '6px 12px', borderRadius: '12px', backgroundColor: '#262626', color: '#aaa', border: '1px solid #333', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}
+                      style={{ padding: '7px 14px', borderRadius: '14px', backgroundColor: '#faf6f0', color: '#70665c', border: '1px solid #ebdcd0', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}
                     >
                       Reject
                     </button>
