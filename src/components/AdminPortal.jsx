@@ -989,48 +989,89 @@ export default function AdminPortal() {
         {/* Full-bleed console container — flush to the viewport edges, no card/margin */}
         <div style={{ width: '100%', height: '100%', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
-          {/* Top Browser URL & Header Bar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderBottom: '1px solid rgba(42,26,23,0.12)', backgroundColor: '#fffdf8', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <div style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#c0392b' }} />
-              <div style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#b8894a' }} />
-              <div style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#0f9d6b' }} />
+          {/* Top Header Bar — matches Devotee & Pandit apps */}
+          <div style={{ position: 'sticky', top: 0, zIndex: 10, backgroundColor: '#faf6f0', borderBottom: '1px solid #ebdcd0', padding: '16px 24px', display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h1 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0, color: '#2b1c12', fontFamily: "'Playfair Display', Georgia, serif" }}>
+                {navItems.find(n => n.key === activeTab)?.label || 'Super Admin Console'}
+              </h1>
+              <span style={{ fontSize: '11px', color: '#70665c', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                <MapPin size={11} /> Bengaluru, Karnataka · Super Admin
+              </span>
             </div>
-            <span style={{ fontSize: '11px', color: 'rgba(42,26,23,0.4)', fontFamily: 'monospace' }}>admin.gurupadukam.com/console/{activeTab}</span>
 
-            {/* Global Admin Search Bar */}
-            <div style={{ marginLeft: 'auto', position: 'relative' }}>
-              <input 
-                type="text" 
-                placeholder="Search purohit, store, booking, ticket…" 
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {/* Global Search Bar */}
+              <div style={{ position: 'relative' }}>
+                <input 
+                  type="text" 
+                  placeholder="Search purohit, store, booking…" 
+                  style={{
+                    fontSize: '11.5px',
+                    color: '#2b1c12',
+                    backgroundColor: 'white',
+                    border: '1px solid #ebdcd0',
+                    borderRadius: '20px',
+                    padding: '7px 12px 7px 28px',
+                    width: '190px',
+                    outline: 'none'
+                  }}
+                />
+                <span style={{ position: 'absolute', left: '10px', top: '7px', fontSize: '11px', color: '#8c7e73' }}>🔍</span>
+              </div>
+
+              {/* Paduka AI Button */}
+              <button
+                onClick={() => alert('✦ Paduka AI Admin Concierge activated')}
                 style={{
-                  fontSize: '11px',
-                  color: '#2a1a17',
-                  backgroundColor: '#faf3e4',
-                  border: '1px solid rgba(42,26,23,0.12)',
-                  borderRadius: '8px',
-                  padding: '6px 10px 6px 26px',
-                  width: '180px',
-                  outline: 'none'
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#3e2119',
+                  color: '#ffd54f',
+                  border: '1px solid #d4af37',
+                  borderRadius: '20px',
+                  padding: '7px 16px',
+                  fontWeight: 'bold',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(62,33,25,0.2)'
                 }}
-              />
-              <span style={{ position: 'absolute', left: '8px', top: '5px', fontSize: '11px', color: 'rgba(42,26,23,0.4)' }}>🔍</span>
-            </div>
+              >
+                <span>✦</span>
+                <span>Paduka AI</span>
+              </button>
 
-            {/* Notification Bell */}
-            <div style={{ fontSize: '15px', color: '#4a231d', position: 'relative', cursor: 'pointer' }}>
-              🔔<span style={{ position: 'absolute', top: '-2px', right: '-4px', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#c0392b' }}></span>
-            </div>
+              {/* Bell Notification Button */}
+              <button
+                onClick={() => setTab('notifications')}
+                style={{ position: 'relative', width: '38px', height: '38px', borderRadius: '50%', border: '1px solid #ebdcd0', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              >
+                <Bell size={16} color="#2b1c12" />
+                {unreadAlerts > 0 && (
+                  <span style={{ position: 'absolute', top: '-2px', right: '-2px', background: '#d32f2f', color: 'white', fontSize: '9px', fontWeight: 'bold', borderRadius: '10px', minWidth: '16px', height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px', border: '1.5px solid #faf6f0' }}>
+                    {unreadAlerts}
+                  </span>
+                )}
+              </button>
 
-            {/* Admin Profile Circle */}
-            <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#2a1a17', color: '#fffdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold' }}>
-              A
-            </div>
+              {/* Admin Profile Pill */}
+              <button
+                onClick={() => setTab('users')}
+                style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid #ebdcd0', background: 'white', borderRadius: '24px', padding: '4px 14px 4px 4px', cursor: 'pointer' }}
+              >
+                <div style={{ width: '30px', height: '30px', borderRadius: '50%', backgroundColor: '#b8894a', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '12px', flexShrink: 0 }}>A</div>
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#2b1c12' }}>Admin Preethi</span>
+              </button>
 
-            {/* Logout Button */}
-            <button onClick={handleLogout} style={{ padding: '5px 10px', background: 'white', color: '#c62828', border: '1px solid #ffcdd2', borderRadius: '6px', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer' }}>
-              Log out
-            </button>
+              {/* Logout Button */}
+              <button
+                onClick={handleLogout}
+                style={{ padding: '7px 14px', border: '1px solid #ebdcd0', background: 'white', color: '#8b4513', borderRadius: '24px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+              >
+                Logout 🚪
+              </button>
+            </div>
           </div>
 
           {/* Main Console Body Grid */}
