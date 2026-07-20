@@ -22,6 +22,7 @@ const initialPurohits = [
     bankVerified: true,
     guruParampara: 'Sringeri Peetham Shishya',
     templeAssociation: 'Gavi Gangadhareshwara Temple',
+    emergencyDaysUsed: 1, // out of 3 allowed per month before it impacts rating/discoverability
   },
   {
     id: 'pur-2',
@@ -39,6 +40,7 @@ const initialPurohits = [
     bankVerified: true,
     guruParampara: 'Kanchi Kamakoti Peetham',
     templeAssociation: 'Sri Meenakshi Amman Temple',
+    emergencyDaysUsed: 0,
   },
   {
     id: 'pur-3',
@@ -56,6 +58,7 @@ const initialPurohits = [
     bankVerified: false,
     guruParampara: 'Gokarna Gurukula tradition',
     templeAssociation: 'Mahabaleshwar Temple, Gokarna',
+    emergencyDaysUsed: 0,
   }
 ];
 
@@ -106,25 +109,84 @@ const initialCategories = [
 ];
 
 export const AppProvider = ({ children }) => {
-  // Parse URL parameters to support separate portal entry points (?portal=admin, ?portal=store)
+  // Helper to retrieve persisted storage values
+  const getStoredVal = (key, fallback) => {
+    if (typeof window !== 'undefined') {
+      try {
+        const val = sessionStorage.getItem(key) || localStorage.getItem(key);
+        if (val !== null && val !== undefined) return val;
+      } catch (e) {}
+    }
+    return fallback;
+  };
+
+  // Parse URL parameters and storage to persist portal view & onboarding steps across page refreshes
   const getInitialRoute = () => {
     if (typeof window !== 'undefined') {
+      const pathname = window.location.pathname.toLowerCase();
       const params = new URLSearchParams(window.location.search);
-      const portal = params.get('portal');
-      if (portal === 'admin') return { role: 'admin', view: 'app' };
-      if (portal === 'store') return { role: 'store', view: 'app' };
+      const portal = params.get('portal') || params.get('role');
+      
+      if (pathname === '/admin' || pathname.startsWith('/admin') || portal === 'admin' || window.location.search.includes('admin')) {
+        return { role: 'admin', view: 'app', step: 'app' };
+      }
+      if (pathname === '/store' || pathname.startsWith('/store') || portal === 'store' || window.location.search.includes('store')) {
+        return { role: 'store', view: 'app', step: 'app' };
+      }
+      if (pathname === '/purohit' || pathname.startsWith('/purohit') || portal === 'purohit' || window.location.search.includes('purohit')) {
+        return { role: 'purohit', view: 'app', step: 'app' };
+      }
+      if (pathname === '/devotee' || pathname.startsWith('/devotee') || portal === 'devotee' || window.location.search.includes('devotee')) {
+        return { role: 'devotee', view: 'app', step: 'app' };
+      }
+
+      // Check persistent storage so browser refresh stays on active portal or onboarding step
+      try {
+        const savedRole = sessionStorage.getItem('gurupadakam_active_role') || localStorage.getItem('gurupadakam_active_role');
+        const savedView = sessionStorage.getItem('gurupadakam_view_state') || localStorage.getItem('gurupadakam_view_state');
+        const savedStep = sessionStorage.getItem('gurupadakam_onboarding_step') || localStorage.getItem('gurupadakam_onboarding_step');
+
+        if (savedView) {
+          return { role: savedRole || 'devotee', view: savedView, step: savedStep || (savedView === 'app' ? 'app' : 'splash') };
+        }
+      } catch (e) {
+        console.error('Storage route parsing error:', e);
+      }
     }
-    return { role: 'devotee', view: 'launcher' };
+    return { role: 'devotee', view: 'launcher', step: 'splash' };
   };
 
   const route = getInitialRoute();
   
-  const [activeRole, setActiveRole] = useState(route.role); // devotee, purohit, store, admin
-  const [currentLanguage, setCurrentLanguage] = useState('English');
-  const [userAgeGroup, setUserAgeGroup] = useState('26-40 Yrs');
-  const [selectedLocation, setSelectedLocation] = useState('Bengaluru, Karnataka');
-  const [onboardingStep, setOnboardingStep] = useState('splash'); // splash, language, age, role, auth, app
-  const [viewState, setViewState] = useState(route.view); // launcher, app
+  const [activeRole, setActiveRole] = useState(() => getStoredVal('gurupadakam_active_role', route.role));
+  const [currentLanguage, setCurrentLanguage] = useState(() => getStoredVal('gurupadakam_current_language', 'English'));
+  const [userAgeGroup, setUserAgeGroup] = useState(() => getStoredVal('gurupadakam_user_age', '26-40 Yrs'));
+  const [selectedLocation, setSelectedLocation] = useState(() => getStoredVal('gurupadakam_selected_location', 'Bengaluru, Karnataka'));
+  const [onboardingStep, setOnboardingStep] = useState(() => getStoredVal('gurupadakam_onboarding_step', route.step));
+  const [viewState, setViewState] = useState(() => getStoredVal('gurupadakam_view_state', route.view));
+
+  // Persist all onboarding steps and app view state across browser refreshes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('gurupadakam_active_role', activeRole);
+        sessionStorage.setItem('gurupadakam_view_state', viewState);
+        sessionStorage.setItem('gurupadakam_onboarding_step', onboardingStep);
+        sessionStorage.setItem('gurupadakam_current_language', currentLanguage);
+        sessionStorage.setItem('gurupadakam_user_age', userAgeGroup);
+        sessionStorage.setItem('gurupadakam_selected_location', selectedLocation);
+
+        localStorage.setItem('gurupadakam_active_role', activeRole);
+        localStorage.setItem('gurupadakam_view_state', viewState);
+        localStorage.setItem('gurupadakam_onboarding_step', onboardingStep);
+        localStorage.setItem('gurupadakam_current_language', currentLanguage);
+        localStorage.setItem('gurupadakam_user_age', userAgeGroup);
+        localStorage.setItem('gurupadakam_selected_location', selectedLocation);
+      } catch (e) {
+        console.error('Storage sync error:', e);
+      }
+    }
+  }, [activeRole, viewState, onboardingStep, currentLanguage, userAgeGroup, selectedLocation]);
   
   // App state
   const [purohits, setPurohits] = useState(initialPurohits);
@@ -228,6 +290,57 @@ export const AppProvider = ({ children }) => {
       ],
       history: [
         { status: 'Booking Created', timestamp: '2026-07-14 10:15 AM' }
+      ]
+    },
+    // Demo: an incoming emergency broadcast from a peer Purohit (pur-2), addressed to
+    // pur-1 (the logged-in Purohit persona), so the "Peer Accepts Swap" screen has a
+    // live example to show without needing a second real user in this prototype.
+    {
+      id: 'GPK-2026-05512',
+      status: 'Confirmed',
+      ritualCategory: 'Griha Pravesh',
+      devoteeName: 'Rajesh & Anitha Rao',
+      devoteePhone: '+91 98450 77123',
+      devoteeAddress: 'Jayanagar 4th Block, Bengaluru',
+      date: 'Today',
+      timeSlot: '07:15 AM',
+      durationDays: 1,
+      purohitId: 'pur-2',
+      language: 'Kannada',
+      verifiedDevotee: true,
+      previouslyBooked: 2,
+      notes: 'Griha Pravesh in Kannada.',
+      panchangDetails: {
+        tithi: 'Panchami',
+        nakshatra: 'Uttara',
+        rashi: 'Simha',
+        auspiciousTime: '07:00 AM - 08:30 AM'
+      },
+      checklist: [],
+      quotations: {},
+      selectedStoreId: null,
+      escrowPaid: true,
+      paymentSplit: {
+        purohitDakshina: 4500,
+        storeMaterials: 0,
+        platformFee: 200,
+        gst: 180,
+        total: 4880
+      },
+      swapRequest: {
+        requestedAt: '06:10 AM',
+        reason: 'Sudden fever — unable to travel this morning.',
+        reasonCategory: 'Medical',
+        targetPurohitId: 'pur-1',
+        status: 'pending',
+        broadcastRadiusKm: 8,
+        matchedPurohitsCount: 14
+      },
+      audit_log: [
+        { timestamp: '06:10 AM', actor: 'Pt. Vaidyanatha Iyer', action: 'Swap Broadcasted', note: 'Emergency swap broadcast: Sudden fever, unable to travel' }
+      ],
+      history: [
+        { status: 'Booking Created', timestamp: '2026-07-10 09:00 AM' }
       ]
     }
   ]);
@@ -461,8 +574,12 @@ export const AppProvider = ({ children }) => {
     addNotification('store', `Order approved and paid in escrow. Package booking ${bookingId}.`);
   };
 
-  const requestEmergencySwap = (bookingId, reason, currentPurohitId) => {
+  const requestEmergencySwap = (bookingId, reason, currentPurohitId, reasonCategory = 'Other ritual', broadcastRadiusKm = 8, matchedPurohitsCount = 14) => {
     const target = currentPurohitId === 'pur-1' ? 'pur-2' : 'pur-1'; // suggest alternative
+    const actingPurohit = purohits.find(p => p.id === currentPurohitId);
+    const actorName = actingPurohit?.name || 'Purohit';
+    const daysUsed = (actingPurohit?.emergencyDaysUsed || 0) + 1;
+
     setBookings(prev => prev.map(b => {
       if (b.id === bookingId) {
         const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -471,25 +588,29 @@ export const AppProvider = ({ children }) => {
           swapRequest: {
             requestedAt: timestamp,
             reason: reason,
+            reasonCategory,
             targetPurohitId: target,
-            status: 'pending'
+            status: 'pending',
+            broadcastRadiusKm,
+            matchedPurohitsCount
           },
-          audit_log: [...b.audit_log, { timestamp, actor: 'Pt. Anantha Sharma', action: 'Swap Broadcasted', note: `Swap broadcast requested due to: ${reason}` }]
+          audit_log: [...b.audit_log, { timestamp, actor: actorName, action: 'Swap Broadcasted', note: `Swap broadcast requested due to: ${reason} (${reasonCategory})` }]
         };
       }
       return b;
     }));
-    
-    // Set Purohit status to Emergency Mode
+
+    // Set Purohit status to Emergency Mode and tick up their monthly emergency-day counter
     setPurohits(prev => prev.map(p => {
       if (p.id === currentPurohitId) {
-        return { ...p, availability: 'Emergency Mode' };
+        return { ...p, availability: 'Emergency Mode', emergencyDaysUsed: daysUsed };
       }
       return p;
     }));
 
-    addNotification('admin', `Emergency handoff requested by Pt. Anantha Sharma for booking ${bookingId}`);
-    addNotification('purohit', `Pt. Anantha Sharma needs an emergency replacement! Check the Emergency Handoff.`);
+    addNotification('admin', `Emergency handoff requested by ${actorName} for booking ${bookingId}`);
+    addNotification('purohit', `${actorName} needs an emergency replacement! Check the Emergency Handoff.`);
+    return daysUsed;
   };
 
   const acceptEmergencySwap = (bookingId, acceptingPurohitId) => {
@@ -626,6 +747,25 @@ export const AppProvider = ({ children }) => {
     }));
   };
 
+  const logoutUser = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.clear();
+        localStorage.removeItem('gurupadakam_active_role');
+        localStorage.removeItem('gurupadakam_view_state');
+        localStorage.removeItem('gurupadakam_onboarding_step');
+        if (window.location.pathname !== '/' || window.location.search !== '') {
+          window.history.replaceState({}, document.title, '/');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    setActiveRole('devotee');
+    setOnboardingStep('role');
+    setViewState('launcher');
+  };
+
   return (
     <AppContext.Provider value={{
       activeRole,
@@ -640,6 +780,7 @@ export const AppProvider = ({ children }) => {
       setOnboardingStep,
       viewState,
       setViewState,
+      logoutUser,
       purohits,
       setPurohits,
       stores,

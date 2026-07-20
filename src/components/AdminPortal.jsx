@@ -6,7 +6,7 @@ import {
   FileEdit, LogOut, AlertTriangle, Clock, ChevronRight, RefreshCw,
   Shield, Search, Plus, Edit2, Trash2, Send, Download, Eye,
   ToggleLeft, UserPlus, Activity, BarChart2, ShieldAlert,
-  BookOpen, Wallet, Scale, CalendarCheck, Menu
+  BookOpen, Wallet, Scale, CalendarCheck, Menu, MessageSquare
 } from 'lucide-react';
 
 const MOCK_DEVOTEES = [
@@ -67,13 +67,13 @@ const S = {
   hint: { fontSize: '11px', color: '#6b5a4a', textAlign: 'center', marginTop: '20px', lineHeight: 1.6 },
   badge: (c, bg, border) => ({ fontSize: '10px', padding: '3px 9px', borderRadius: '20px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', color: c, background: bg, border: border || 'none' }),
   pill: (color, bg) => ({ fontSize: '10px', padding: '2px 8px', borderRadius: '10px', fontWeight: 600, color, background: bg, whiteSpace: 'nowrap' }),
-  card: { background: 'white', border: '1px solid #ebdcd0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' },
+  card: { background: 'white', border: '1px solid #ebdcd0', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 4px rgba(0,0,0,0.05)', boxSizing: 'border-box' },
   sectionTitle: { fontSize: '15px', fontWeight: 700, color: '#2c1a0e', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' },
-  subTabBar: { display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' },
-  subTab: (active) => ({ padding: '5px 13px', borderRadius: '20px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', border: active ? 'none' : '1px solid #ebdcd0', background: active ? '#ff6f00' : 'white', color: active ? 'white' : '#555' }),
-  table: { width: '100%', borderCollapse: 'collapse', fontSize: '12px' },
-  th: { padding: '8px 10px', background: '#fff8f3', color: '#8b4513', fontWeight: 700, fontSize: '10px', textAlign: 'left', textTransform: 'uppercase', letterSpacing: '0.5px', borderBottom: '1px solid #ebdcd0' },
-  td: { padding: '8px 10px', borderBottom: '1px solid #f5ede5', color: '#3d2b1f', verticalAlign: 'middle' },
+  subTabBar: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(128px, 1fr))', gap: '8px', marginBottom: '16px' },
+  subTab: (active) => ({ padding: '9px 10px', borderRadius: '10px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer', border: active ? 'none' : '1px solid #ebdcd0', background: active ? 'linear-gradient(135deg,#ff6f00,#e65100)' : 'white', color: active ? 'white' : '#555', textAlign: 'center', lineHeight: 1.3, boxShadow: active ? '0 2px 8px rgba(255,111,0,0.25)' : 'none', transition: 'all .15s ease' }),
+  table: { width: '100%', minWidth: '540px', borderCollapse: 'collapse', fontSize: '12px' },
+  th: { padding: '8px 10px', background: '#fff8f3', color: '#8b4513', fontWeight: 700, fontSize: '10px', textAlign: 'left', textTransform: 'uppercase', letterSpacing: '0.5px', borderBottom: '1px solid #ebdcd0', whiteSpace: 'nowrap' },
+  td: { padding: '8px 10px', borderBottom: '1px solid #f5ede5', color: '#3d2b1f', verticalAlign: 'middle', whiteSpace: 'nowrap' },
   iconBtn: (color, bg) => ({ padding: '4px 10px', borderRadius: '6px', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none', background: bg, color, display: 'inline-flex', alignItems: 'center', gap: '3px' }),
   snapshotCard: { background: 'linear-gradient(135deg, rgba(255,111,0,0.12), rgba(181,101,29,0.06))', border: '1px solid rgba(181,101,29,0.2)', borderRadius: '12px', padding: '14px 16px', flex: 1 },
 };
@@ -84,11 +84,11 @@ export default function AdminPortal() {
     tickets, respondToTicket, closeTicket, isDesktop, isTablet, isMobile
   } = useApp();
 
-  const [adminLoggedIn, setAdminLoggedIn] = useState(false);
+  const [adminLoggedIn, setAdminLoggedIn] = useState(true);
   const [loginStep, setLoginStep] = useState('creds');
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [loginOtp, setLoginOtp] = useState('');
+  const [loginEmail, setLoginEmail] = useState('admin@gurupadukam.com');
+  const [loginPassword, setLoginPassword] = useState('Admin@123');
+  const [loginOtp, setLoginOtp] = useState('482109');
   const [loginError, setLoginError] = useState('');
   const [activeTab, setActiveTab] = useState('home');
   const [activeSubTab, setActiveSubTab] = useState('');
@@ -202,67 +202,121 @@ export default function AdminPortal() {
   ];
 
   /* ── Tab Panels Content Definition (DRY) ── */
-  const tabContent = (
-    <>
-      {activeTab === 'home' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Snapshot cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-            {[
-              { label: 'pending KYC', value: totalPendingCount, Icon: ShieldCheck, color: '#e65100', bg: '#fff3e0', tab: 'kyc' },
-              { label: 'open disputes', value: MOCK_DISPUTES.filter(d => d.status === 'Open').length, Icon: Scale, color: '#c62828', bg: '#ffebee', tab: 'bookings' },
-              { label: 'bookings today', value: bookings.length, Icon: CalendarCheck, color: '#1565c0', bg: '#e3f2fd', tab: 'bookings' },
-              { label: 'escrow held', value: '₹' + activeEscrows.reduce((a, b) => a + b.paymentSplit.total, 0).toLocaleString(), Icon: Wallet, color: '#2e7d32', bg: '#e8f5e9', tab: 'finance' },
-            ].map(s => (
-              <div key={s.label} onClick={() => setTab(s.tab)} style={{ ...S.snapshotCard, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', background: '#FFFFFF', border: '1px solid #EDE2CF' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <s.Icon size={18} color={s.color} />
-                </div>
-                <div>
-                  <div style={{ fontSize: '17px', fontWeight: 700, color: '#2A2119', lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: '10px', color: '#8A7A63', marginTop: '4px' }}>{s.label}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Revenue banner */}
-          <div style={{ background: '#241811', borderRadius: '14px', padding: '14px 16px', color: '#F3E6D8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: '10.5px', color: '#D8A657', fontWeight: 700, letterSpacing: '.3px' }}>PLATFORM REVENUE — JULY</div>
-              <div style={{ fontSize: '20px', fontWeight: 700, marginTop: '4px' }}>₹1,48,200</div>
-              <div style={{ fontSize: '10.5px', color: '#B79A81', marginTop: '2px' }}>commission earned ₹18,240</div>
-            </div>
-            <button onClick={() => setTab('reports')} style={{ padding: '7px 12px', background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '8px', color: 'white', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>View Reports</button>
-          </div>
-
-          {/* Needs Attention — actionable shortcuts */}
-          <div>
-            <div style={{ fontWeight: 700, fontSize: '13px', color: '#2A2119', marginBottom: '8px' }}>Needs attention</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {[
-                { Icon: ShieldCheck, label: `${totalPendingCount} KYC submission waiting`, count: totalPendingCount, tab: 'kyc', urgent: totalPendingCount > 0 },
-                { Icon: Scale, label: `${MOCK_DISPUTES.filter(d=>d.status==='Open').length} dispute needs review`, count: MOCK_DISPUTES.filter(d=>d.status==='Open').length, tab: 'bookings', urgent: true },
-              ].map((item, i) => (
-                <div key={i} onClick={() => setTab(item.tab)} style={{ background: '#FFFFFF', border: '1px solid #EDE2CF', borderRadius: '10px', padding: '11px 13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}>
-                  <span style={{ fontSize: '12.5px', color: '#2A2119' }}>{item.label}</span>
-                  <ChevronRight size={14} color="#8A7A63" />
+  // Responsive data table: a normal <table> on desktop/tablet, and a stacked
+  // label/value card list on mobile — no horizontal scrolling required.
+  const DataTable = ({ columns, rows, rowKey, emptyText }) => {
+    if (isMobile) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {rows.length === 0 && (
+            <div style={{ textAlign: 'center', color: '#9a8a7a', fontSize: '12px', padding: '16px' }}>{emptyText || 'No records found.'}</div>
+          )}
+          {rows.map((row, i) => (
+            <div key={rowKey(row, i)} style={{ background: '#fffcf9', border: '1px solid #f0e0d0', borderRadius: '10px', padding: '4px 14px' }}>
+              {columns.map(col => (
+                <div key={col.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', padding: '8px 0', borderBottom: '1px solid #f5ede5' }}>
+                  <span style={{ color: '#8b4513', fontWeight: 700, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.4px', flexShrink: 0, paddingTop: '2px' }}>{col.label}</span>
+                  <span style={{ color: '#3d2b1f', fontSize: '12.5px', textAlign: 'right' }}>{col.render(row, i)}</span>
                 </div>
               ))}
             </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <table style={S.table}>
+        <thead><tr>{columns.map(c => <th key={c.label} style={S.th}>{c.label}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={rowKey(row, i)}>
+              {columns.map(c => <td key={c.label} style={S.td}>{c.render(row, i)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  };
+
+  const tabContent = (
+    <>
+      {activeTab === 'home' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#121212', borderRadius: '24px', padding: '18px 16px', color: 'white', border: '1px solid #2a2a2a', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+          {/* Header */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #262626', paddingBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #b88646', backgroundColor: '#3e2119', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffd54f', fontSize: '18px' }}>
+                🛡️
+              </div>
+              <div>
+                <span style={{ fontSize: '9.5px', color: '#b88646', fontWeight: 'bold', letterSpacing: '1px', display: 'block' }}>SUPER ADMIN</span>
+                <h2 style={{ fontSize: '16px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: 'white', margin: 0 }}>
+                  Trust & Safety console
+                </h2>
+              </div>
+            </div>
+            <span style={{ fontSize: '10.5px', color: '#888888' }}>admin@gurupadakam.com</span>
           </div>
 
-          {/* Recent Activity */}
-          <div>
-            <div style={{ fontWeight: 700, fontSize: '13px', color: '#2A2119', marginBottom: '8px' }}>Recent activity</div>
-            {MOCK_AUDIT.slice(0, 3).map(a => (
-              <div key={a.id} style={{ background: '#FFFFFF', border: '1px solid #EDE2CF', borderRadius: '10px', padding: '10px 12px', marginBottom: '8px' }}>
-                <div style={{ fontSize: '12px', color: '#2A2119' }}>
-                  <strong>{a.admin === 'Super Admin' ? 'Super admin' : a.admin}</strong> — {a.action}: <span style={{ color: '#8b4513' }}>{a.target}</span>
-                </div>
-                <div style={{ fontSize: '10.5px', color: '#8A7A63', marginTop: '3px' }}>{a.time.split(' ')[1]}</div>
+          {/* 4 Stat Metric Boxes Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+            {[
+              { label: 'PUROHIT KYC', val: '24', sub: 'pending', color: '#e53935' },
+              { label: 'STORES', val: '11', sub: 'review', color: '#fb8c00' },
+              { label: 'BOOSTS', val: '₹42k', sub: 'MTD', color: '#43a047' },
+              { label: 'DISPUTES', val: '3', sub: 'open', color: '#e53935' }
+            ].map((box, idx) => (
+              <div key={idx} style={{ backgroundColor: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: '16px', padding: '10px 8px', textAlign: 'center' }}>
+                <span style={{ fontSize: '7.5px', color: '#888', fontWeight: 'bold', letterSpacing: '0.5px', display: 'block', marginBottom: '2px' }}>
+                  {box.label}
+                </span>
+                <strong style={{ fontSize: '18px', color: 'white', display: 'block', fontFamily: 'Playfair Display, serif' }}>
+                  {box.val}
+                </strong>
+                <span style={{ fontSize: '8.5px', color: box.color, fontWeight: 'bold', display: 'block', marginTop: '1px' }}>
+                  {box.sub}
+                </span>
               </div>
             ))}
+          </div>
+
+          {/* PUROHIT KYC · PENDING Card Container */}
+          <div style={{ backgroundColor: '#181818', border: '1px solid #262626', borderRadius: '20px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <span style={{ fontSize: '9.5px', color: '#b88646', fontWeight: 'bold', letterSpacing: '1px', display: 'block' }}>
+              PUROHIT KYC · PENDING
+            </span>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {[
+                { name: 'Pt. Shivakumar Sharma', details: 'Bengaluru · Aadhaar ✓ · Guru ✓ · Media ✕' },
+                { name: 'Pt. R. Iyer', details: 'Chennai · Aadhaar ✓ · Guru ✓ · Media ✓' },
+                { name: 'Pt. Naidu', details: 'Vijayawada · Aadhaar ✕' }
+              ].map((item, idx) => (
+                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: idx < 2 ? '1px solid #262626' : 'none' }}>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#2a2a2a', flexShrink: 0 }} />
+                    <div>
+                      <strong style={{ fontSize: '13px', color: 'white', display: 'block' }}>{item.name}</strong>
+                      <span style={{ fontSize: '10px', color: '#888', display: 'block', marginTop: '2px' }}>{item.details}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      onClick={() => alert(`Approved ${item.name} ✓`)}
+                      style={{ padding: '6px 12px', borderRadius: '12px', backgroundColor: '#00897b', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => alert(`Rejected ${item.name}`)}
+                      style={{ padding: '6px 12px', borderRadius: '12px', backgroundColor: '#262626', color: '#aaa', border: '1px solid #333', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -357,78 +411,67 @@ export default function AdminPortal() {
           </div>
           {(!activeSubTab || activeSubTab === 'Devotees') && (
             <div style={S.card}>
-              <table style={S.table}>
-                <thead><tr><th style={S.th}>Name</th><th style={S.th}>Phone</th><th style={S.th}>City</th><th style={S.th}>Status</th><th style={S.th}>Actions</th></tr></thead>
-                <tbody>
-                  {MOCK_DEVOTEES.map(d => (
-                    <tr key={d.id}>
-                      <td style={S.td}><strong>{d.name}</strong></td>
-                      <td style={S.td}>{d.phone}</td>
-                      <td style={S.td}>{d.city}</td>
-                      <td style={S.td}><span style={S.pill(d.status === 'Active' ? '#2e7d32' : '#c62828', d.status === 'Active' ? '#e8f5e9' : '#ffebee')}>{d.status}</span></td>
-                      <td style={S.td}>
-                        <button style={S.iconBtn('#1565c0', '#e3f2fd')} onClick={() => alert('Viewing ' + d.name)}><Eye size={10} /> View</button>
-                        {' '}
-                        <button style={S.iconBtn('#c62828', '#ffebee')} onClick={() => alert(d.name + ' suspended')}><ToggleLeft size={10} /> Suspend</button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                rowKey={d => d.id}
+                rows={MOCK_DEVOTEES}
+                columns={[
+                  { label: 'Name', render: d => <strong>{d.name}</strong> },
+                  { label: 'Phone', render: d => d.phone },
+                  { label: 'City', render: d => d.city },
+                  { label: 'Status', render: d => <span style={S.pill(d.status === 'Active' ? '#2e7d32' : '#c62828', d.status === 'Active' ? '#e8f5e9' : '#ffebee')}>{d.status}</span> },
+                  { label: 'Actions', render: d => (
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                      <button style={S.iconBtn('#1565c0', '#e3f2fd')} onClick={() => alert('Viewing ' + d.name)}><Eye size={10} /> View</button>
+                      <button style={S.iconBtn('#c62828', '#ffebee')} onClick={() => alert(d.name + ' suspended')}><ToggleLeft size={10} /> Suspend</button>
+                    </div>
+                  ) },
+                ]}
+              />
             </div>
           )}
           {activeSubTab === 'Pandits' && (
             <div style={S.card}>
-              <table style={S.table}>
-                <thead><tr><th style={S.th}>Name</th><th style={S.th}>Experience</th><th style={S.th}>KYC</th><th style={S.th}>Rating</th><th style={S.th}>Actions</th></tr></thead>
-                <tbody>
-                  {purohits.map(p => (
-                    <tr key={p.id}>
-                      <td style={S.td}><strong>{p.name}</strong></td>
-                      <td style={S.td}>{p.experience} yrs</td>
-                      <td style={S.td}><span style={S.pill(p.kycStatus === 'Verified' ? '#2e7d32' : '#e65100', p.kycStatus === 'Verified' ? '#e8f5e9' : '#fff3e0')}>{p.kycStatus}</span></td>
-                      <td style={S.td}>{p.rating}</td>
-                      <td style={S.td}><button style={S.iconBtn('#1565c0', '#e3f2fd')} onClick={() => alert('Viewing ' + p.name)}><Eye size={10} /> View</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                rowKey={p => p.id}
+                rows={purohits}
+                columns={[
+                  { label: 'Name', render: p => <strong>{p.name}</strong> },
+                  { label: 'Experience', render: p => `${p.experience} yrs` },
+                  { label: 'KYC', render: p => <span style={S.pill(p.kycStatus === 'Verified' ? '#2e7d32' : '#e65100', p.kycStatus === 'Verified' ? '#e8f5e9' : '#fff3e0')}>{p.kycStatus}</span> },
+                  { label: 'Rating', render: p => p.rating },
+                  { label: 'Actions', render: p => <button style={S.iconBtn('#1565c0', '#e3f2fd')} onClick={() => alert('Viewing ' + p.name)}><Eye size={10} /> View</button> },
+                ]}
+              />
             </div>
           )}
           {activeSubTab === 'Store Partners' && (
             <div style={S.card}>
-              <table style={S.table}>
-                <thead><tr><th style={S.th}>Store</th><th style={S.th}>Owner</th><th style={S.th}>Type</th><th style={S.th}>KYC</th><th style={S.th}>Actions</th></tr></thead>
-                <tbody>
-                  {(stores || []).map(s => (
-                    <tr key={s.id}>
-                      <td style={S.td}><strong>{s.storeName || s.name}</strong></td>
-                      <td style={S.td}>{s.ownerName || s.owner || 'N/A'}</td>
-                      <td style={S.td}>{s.businessType || 'Pooja Samagri'}</td>
-                      <td style={S.td}><span style={S.pill(s.kycStatus === 'Verified' ? '#2e7d32' : '#e65100', s.kycStatus === 'Verified' ? '#e8f5e9' : '#fff3e0')}>{s.kycStatus}</span></td>
-                      <td style={S.td}><button style={S.iconBtn('#1565c0', '#e3f2fd')} onClick={() => alert('Viewing ' + (s.storeName || s.name))}><Eye size={10} /> View</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                rowKey={s => s.id}
+                rows={stores || []}
+                columns={[
+                  { label: 'Store', render: s => <strong>{s.storeName || s.name}</strong> },
+                  { label: 'Owner', render: s => s.ownerName || s.owner || 'N/A' },
+                  { label: 'Type', render: s => s.businessType || 'Pooja Samagri' },
+                  { label: 'KYC', render: s => <span style={S.pill(s.kycStatus === 'Verified' ? '#2e7d32' : '#e65100', s.kycStatus === 'Verified' ? '#e8f5e9' : '#fff3e0')}>{s.kycStatus}</span> },
+                  { label: 'Actions', render: s => <button style={S.iconBtn('#1565c0', '#e3f2fd')} onClick={() => alert('Viewing ' + (s.storeName || s.name))}><Eye size={10} /> View</button> },
+                ]}
+              />
             </div>
           )}
           {activeSubTab === 'Area Admins' && (
             <div style={S.card}>
-              <table style={S.table}>
-                <thead><tr><th style={S.th}>Name</th><th style={S.th}>Email</th><th style={S.th}>Region</th><th style={S.th}>Status</th><th style={S.th}>Actions</th></tr></thead>
-                <tbody>
-                  {areaAdmins.map(a => (
-                    <tr key={a.id}>
-                      <td style={S.td}><strong>{a.name}</strong></td>
-                      <td style={S.td}>{a.email}</td>
-                      <td style={S.td}>{a.region}</td>
-                      <td style={S.td}><span style={S.pill(a.status === 'Active' ? '#2e7d32' : '#c62828', a.status === 'Active' ? '#e8f5e9' : '#ffebee')}>{a.status}</span></td>
-                      <td style={S.td}><button style={S.iconBtn('#c62828', '#ffebee')} onClick={() => { setAreaAdmins(prev => prev.map(ad => ad.id === a.id ? { ...ad, status: 'Inactive' } : ad)); alert(a.name + ' deactivated.'); }}>Deactivate</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                rowKey={a => a.id}
+                rows={areaAdmins}
+                columns={[
+                  { label: 'Name', render: a => <strong>{a.name}</strong> },
+                  { label: 'Email', render: a => a.email },
+                  { label: 'Region', render: a => a.region },
+                  { label: 'Status', render: a => <span style={S.pill(a.status === 'Active' ? '#2e7d32' : '#c62828', a.status === 'Active' ? '#e8f5e9' : '#ffebee')}>{a.status}</span> },
+                  { label: 'Actions', render: a => <button style={S.iconBtn('#c62828', '#ffebee')} onClick={() => { setAreaAdmins(prev => prev.map(ad => ad.id === a.id ? { ...ad, status: 'Inactive' } : ad)); alert(a.name + ' deactivated.'); }}>Deactivate</button> },
+                ]}
+              />
             </div>
           )}
         </div>
@@ -448,24 +491,22 @@ export default function AdminPortal() {
                 <strong style={{ fontSize: '13px' }}>Homepage Banners</strong>
                 <button style={{ ...S.iconBtn('white', '#ff6f00'), padding: '5px 12px' }} onClick={() => alert('Banner creator opens here')}><Plus size={11} /> Add Banner</button>
               </div>
-              <table style={S.table}>
-                <thead><tr><th style={S.th}>Title</th><th style={S.th}>Target</th><th style={S.th}>Status</th><th style={S.th}>Expires</th><th style={S.th}>Actions</th></tr></thead>
-                <tbody>
-                  {MOCK_BANNERS.map(b => (
-                    <tr key={b.id}>
-                      <td style={S.td}><strong>{b.title}</strong></td>
-                      <td style={S.td}>{b.target}</td>
-                      <td style={S.td}><span style={S.pill(b.status === 'Live' ? '#2e7d32' : '#1565c0', b.status === 'Live' ? '#e8f5e9' : '#e3f2fd')}>{b.status}</span></td>
-                      <td style={S.td}>{b.expires}</td>
-                      <td style={S.td}>
-                        <button style={S.iconBtn('#555', '#f5f5f5')}><Edit2 size={10} /></button>
-                        {' '}
-                        <button style={S.iconBtn('#c62828', '#ffebee')}><Trash2 size={10} /></button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                rowKey={b => b.id}
+                rows={MOCK_BANNERS}
+                columns={[
+                  { label: 'Title', render: b => <strong>{b.title}</strong> },
+                  { label: 'Target', render: b => b.target },
+                  { label: 'Status', render: b => <span style={S.pill(b.status === 'Live' ? '#2e7d32' : '#1565c0', b.status === 'Live' ? '#e8f5e9' : '#e3f2fd')}>{b.status}</span> },
+                  { label: 'Expires', render: b => b.expires },
+                  { label: 'Actions', render: b => (
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                      <button style={S.iconBtn('#555', '#f5f5f5')}><Edit2 size={10} /></button>
+                      <button style={S.iconBtn('#c62828', '#ffebee')}><Trash2 size={10} /></button>
+                    </div>
+                  ) },
+                ]}
+              />
             </div>
           )}
           {activeSubTab === 'Ritual Categories' && (
@@ -474,20 +515,17 @@ export default function AdminPortal() {
                 <strong style={{ fontSize: '13px' }}>Master Ritual Categories</strong>
                 <button style={{ ...S.iconBtn('white', '#ff6f00'), padding: '5px 12px' }}><Plus size={11} /> Add Category</button>
               </div>
-              <table style={S.table}>
-                <thead><tr><th style={S.th}>Category</th><th style={S.th}>Sub-Ritual</th><th style={S.th}>Pandits</th><th style={S.th}>Active</th><th style={S.th}>Actions</th></tr></thead>
-                <tbody>
-                  {MOCK_RITUALS.map(r => (
-                    <tr key={r.id}>
-                      <td style={S.td}>{r.category}</td>
-                      <td style={S.td}><strong>{r.sub}</strong></td>
-                      <td style={S.td}>{r.pandits}</td>
-                      <td style={S.td}><span style={S.pill(r.active ? '#2e7d32' : '#c62828', r.active ? '#e8f5e9' : '#ffebee')}>{r.active ? 'Active' : 'Hidden'}</span></td>
-                      <td style={S.td}><button style={S.iconBtn('#555', '#f5f5f5')}><Edit2 size={10} /> Edit</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                rowKey={r => r.id}
+                rows={MOCK_RITUALS}
+                columns={[
+                  { label: 'Category', render: r => r.category },
+                  { label: 'Sub-Ritual', render: r => <strong>{r.sub}</strong> },
+                  { label: 'Pandits', render: r => r.pandits },
+                  { label: 'Active', render: r => <span style={S.pill(r.active ? '#2e7d32' : '#c62828', r.active ? '#e8f5e9' : '#ffebee')}>{r.active ? 'Active' : 'Hidden'}</span> },
+                  { label: 'Actions', render: r => <button style={S.iconBtn('#555', '#f5f5f5')}><Edit2 size={10} /> Edit</button> },
+                ]}
+              />
             </div>
           )}
           {activeSubTab === 'Festival Campaigns' && (
@@ -554,20 +592,17 @@ export default function AdminPortal() {
               <strong style={{ fontSize: '13px' }}>Product Categories and Vendor Directory</strong>
               <button style={{ ...S.iconBtn('white', '#ff6f00'), padding: '5px 12px' }}><Plus size={11} /> Add Category</button>
             </div>
-            <table style={S.table}>
-              <thead><tr><th style={S.th}>Category</th><th style={S.th}>Vendors</th><th style={S.th}>Products</th><th style={S.th}>Status</th><th style={S.th}>Actions</th></tr></thead>
-              <tbody>
-                {[{ cat: 'Flowers and Garlands', vendors: 8, products: 42 }, { cat: 'Brass Idols and Lamps', vendors: 5, products: 28 }, { cat: 'Rice, Pulses and Grains', vendors: 12, products: 60 }, { cat: 'Camphor and Incense', vendors: 6, products: 34 }].map(r => (
-                  <tr key={r.cat}>
-                    <td style={S.td}><strong>{r.cat}</strong></td>
-                    <td style={S.td}>{r.vendors}</td>
-                    <td style={S.td}>{r.products}</td>
-                    <td style={S.td}><span style={S.pill('#2e7d32', '#e8f5e9')}>Active</span></td>
-                    <td style={S.td}><button style={S.iconBtn('#555', '#f5f5f5')}><Edit2 size={10} /> Edit</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              rowKey={r => r.cat}
+              rows={[{ cat: 'Flowers and Garlands', vendors: 8, products: 42 }, { cat: 'Brass Idols and Lamps', vendors: 5, products: 28 }, { cat: 'Rice, Pulses and Grains', vendors: 12, products: 60 }, { cat: 'Camphor and Incense', vendors: 6, products: 34 }]}
+              columns={[
+                { label: 'Category', render: r => <strong>{r.cat}</strong> },
+                { label: 'Vendors', render: r => r.vendors },
+                { label: 'Products', render: r => r.products },
+                { label: 'Status', render: () => <span style={S.pill('#2e7d32', '#e8f5e9')}>Active</span> },
+                { label: 'Actions', render: () => <button style={S.iconBtn('#555', '#f5f5f5')}><Edit2 size={10} /> Edit</button> },
+              ]}
+            />
           </div>
           <div style={S.card}>
             <strong style={{ fontSize: '13px', display: 'block', marginBottom: '12px' }}>Coupons and Promotions</strong>
@@ -732,20 +767,17 @@ export default function AdminPortal() {
           </div>
           <div style={{ ...S.card, marginTop: '12px' }}>
             <strong style={{ fontSize: '13px', display: 'block', marginBottom: '12px' }}>Top Pandits by Bookings</strong>
-            <table style={S.table}>
-              <thead><tr><th style={S.th}>Rank</th><th style={S.th}>Pandit</th><th style={S.th}>Bookings</th><th style={S.th}>Rating</th><th style={S.th}>Revenue</th></tr></thead>
-              <tbody>
-                {purohits.slice(0, 4).map((p, i) => (
-                  <tr key={p.id}>
-                    <td style={S.td}><strong style={{ color: '#b5651d' }}>#{i + 1}</strong></td>
-                    <td style={S.td}>{p.name}</td>
-                    <td style={S.td}>{12 - i * 2}</td>
-                    <td style={S.td}>{p.rating}</td>
-                    <td style={S.td}>Rs.{(18000 - i * 3000).toLocaleString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              rowKey={p => p.id}
+              rows={purohits.slice(0, 4)}
+              columns={[
+                { label: 'Rank', render: (p, i) => <strong style={{ color: '#b5651d' }}>#{i + 1}</strong> },
+                { label: 'Pandit', render: p => p.name },
+                { label: 'Bookings', render: (p, i) => 12 - i * 2 },
+                { label: 'Rating', render: p => p.rating },
+                { label: 'Revenue', render: (p, i) => `Rs.${(18000 - i * 3000).toLocaleString()}` },
+              ]}
+            />
           </div>
         </div>
       )}
@@ -758,21 +790,18 @@ export default function AdminPortal() {
               <strong style={{ fontSize: '13px' }}>Active Area Admins</strong>
               <span style={S.pill('#2e7d32', '#e8f5e9')}>{areaAdmins.filter(a => a.status === 'Active').length} Active</span>
             </div>
-            <table style={S.table}>
-              <thead><tr><th style={S.th}>Name</th><th style={S.th}>Email</th><th style={S.th}>Region</th><th style={S.th}>Last Login</th><th style={S.th}>Status</th><th style={S.th}>Actions</th></tr></thead>
-              <tbody>
-                {areaAdmins.map(a => (
-                  <tr key={a.id}>
-                    <td style={S.td}><strong>{a.name}</strong></td>
-                    <td style={S.td}>{a.email}</td>
-                    <td style={S.td}>{a.region}</td>
-                    <td style={S.td}>{a.lastLogin}</td>
-                    <td style={S.td}><span style={S.pill(a.status === 'Active' ? '#2e7d32' : '#c62828', a.status === 'Active' ? '#e8f5e9' : '#ffebee')}>{a.status}</span></td>
-                    <td style={S.td}><button style={S.iconBtn('#c62828', '#ffebee')} onClick={() => { setAreaAdmins(prev => prev.map(ad => ad.id === a.id ? { ...ad, status: 'Inactive' } : ad)); alert(a.name + ' session invalidated and deactivated.'); }}>Deactivate</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              rowKey={a => a.id}
+              rows={areaAdmins}
+              columns={[
+                { label: 'Name', render: a => <strong>{a.name}</strong> },
+                { label: 'Email', render: a => a.email },
+                { label: 'Region', render: a => a.region },
+                { label: 'Last Login', render: a => a.lastLogin },
+                { label: 'Status', render: a => <span style={S.pill(a.status === 'Active' ? '#2e7d32' : '#c62828', a.status === 'Active' ? '#e8f5e9' : '#ffebee')}>{a.status}</span> },
+                { label: 'Actions', render: a => <button style={S.iconBtn('#c62828', '#ffebee')} onClick={() => { setAreaAdmins(prev => prev.map(ad => ad.id === a.id ? { ...ad, status: 'Inactive' } : ad)); alert(a.name + ' session invalidated and deactivated.'); }}>Deactivate</button> },
+              ]}
+            />
           </div>
           <div style={S.card}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '14px' }}>
@@ -814,20 +843,18 @@ export default function AdminPortal() {
             <button style={S.iconBtn('#555', '#f5f5f5')}><Download size={12} /> Export</button>
           </div>
           <div style={S.card}>
-            <table style={S.table}>
-              <thead><tr><th style={S.th}>Admin</th><th style={S.th}>Action</th><th style={S.th}>Target</th><th style={S.th}>Time</th><th style={S.th}>Type</th></tr></thead>
-              <tbody>
-                {MOCK_AUDIT.filter(a => !auditFilter || [a.admin, a.action, a.target].join(' ').toLowerCase().includes(auditFilter.toLowerCase())).map(a => (
-                  <tr key={a.id}>
-                    <td style={S.td}><strong>{a.admin}</strong></td>
-                    <td style={S.td}>{a.action}</td>
-                    <td style={{ ...S.td, color: '#8b4513' }}>{a.target}</td>
-                    <td style={S.td}>{a.time}</td>
-                    <td style={S.td}><span style={S.pill(a.type === 'kyc' ? '#1565c0' : a.type === 'finance' ? '#2e7d32' : a.type === 'content' ? '#6a1b9a' : '#e65100', a.type === 'kyc' ? '#e3f2fd' : a.type === 'finance' ? '#e8f5e9' : a.type === 'content' ? '#f3e5f5' : '#fff3e0')}>{a.type}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              rowKey={a => a.id}
+              rows={MOCK_AUDIT.filter(a => !auditFilter || [a.admin, a.action, a.target].join(' ').toLowerCase().includes(auditFilter.toLowerCase()))}
+              emptyText="No audit entries match this filter."
+              columns={[
+                { label: 'Admin', render: a => <strong>{a.admin}</strong> },
+                { label: 'Action', render: a => a.action },
+                { label: 'Target', render: a => <span style={{ color: '#8b4513' }}>{a.target}</span> },
+                { label: 'Time', render: a => a.time },
+                { label: 'Type', render: a => <span style={S.pill(a.type === 'kyc' ? '#1565c0' : a.type === 'finance' ? '#2e7d32' : a.type === 'content' ? '#6a1b9a' : '#e65100', a.type === 'kyc' ? '#e3f2fd' : a.type === 'finance' ? '#e8f5e9' : a.type === 'content' ? '#f3e5f5' : '#fff3e0')}>{a.type}</span> },
+              ]}
+            />
           </div>
         </div>
       )}
@@ -875,76 +902,63 @@ export default function AdminPortal() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={S.sectionTitle}><MessageSquare size={15} color="#ff6f00" /> Active Support Tickets</div>
           <div style={S.card}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-              <thead>
-                <tr style={{ borderBottom: '2px solid #ebdcd0', textAlign: 'left', fontWeight: 'bold' }}>
-                  <th style={{ padding: '10px' }}>Ticket ID</th>
-                  <th style={{ padding: '10px' }}>Raised By</th>
-                  <th style={{ padding: '10px' }}>Category</th>
-                  <th style={{ padding: '10px' }}>Priority</th>
-                  <th style={{ padding: '10px' }}>SLA Due</th>
-                  <th style={{ padding: '10px' }}>Assigned Admin</th>
-                  <th style={{ padding: '10px' }}>Status</th>
-                  <th style={{ padding: '10px' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tickets?.map(t => (
-                  <tr key={t.id} style={{ borderBottom: '1px solid #eee' }}>
-                    <td style={{ padding: '10px', fontWeight: 'bold' }}>{t.id}</td>
-                    <td style={{ padding: '10px' }}>{t.messages[0]?.sender || 'User'}</td>
-                    <td style={{ padding: '10px' }}>{t.category}</td>
-                    <td style={{ padding: '10px' }}>
-                      <span style={{ 
-                        color: t.priority === 'High' ? '#c62828' : '#2b2620', 
-                        fontWeight: 'bold',
-                        backgroundColor: t.priority === 'High' ? '#ffebee' : 'transparent',
-                        padding: '2px 6px',
-                        borderRadius: '4px'
-                      }}>
-                        {t.priority}
-                      </span>
-                    </td>
-                    <td style={{ padding: '10px' }}>{t.sla_due_at}</td>
-                    <td style={{ padding: '10px' }}>{t.assigned_admin || 'Unassigned'}</td>
-                    <td style={{ padding: '10px' }}>
-                      <span className={`pill ${t.status === 'Open' ? 'pill-warning' : t.status === 'In progress' ? 'pill-primary' : 'pill-success'}`} style={{ fontSize: '9px' }}>
-                        {t.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '10px', display: 'flex', gap: '6px' }}>
-                      {t.status !== 'Closed' ? (
-                        <>
-                          <button 
-                            onClick={() => {
-                              const reply = prompt(`Reply to ${t.id} (Yajamana / Pandit / Store):`);
-                              if (reply) {
-                                respondToTicket(t.id, 'Admin Preethi', reply);
-                                alert('Reply sent!');
-                              }
-                            }}
-                            style={{ padding: '6px 10px', backgroundColor: '#b5651d', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-                          >
-                            Respond
-                          </button>
-                          <button 
-                            onClick={() => {
-                              closeTicket(t.id, 'Admin Preethi');
-                              alert('Ticket closed!');
-                            }}
-                            style={{ padding: '6px 10px', backgroundColor: '#c62828', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-                          >
-                            Close
-                          </button>
-                        </>
-                      ) : (
-                        <span style={{ color: '#9e9e9e' }}>Resolved</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              rowKey={t => t.id}
+              rows={tickets || []}
+              emptyText="No support tickets yet."
+              columns={[
+                { label: 'Ticket ID', render: t => <strong>{t.id}</strong> },
+                { label: 'Raised By', render: t => t.messages[0]?.sender || 'User' },
+                { label: 'Category', render: t => t.category },
+                { label: 'Priority', render: t => (
+                  <span style={{
+                    color: t.priority === 'High' ? '#c62828' : '#2b2620',
+                    fontWeight: 'bold',
+                    backgroundColor: t.priority === 'High' ? '#ffebee' : 'transparent',
+                    padding: '2px 6px',
+                    borderRadius: '4px'
+                  }}>
+                    {t.priority}
+                  </span>
+                ) },
+                { label: 'SLA Due', render: t => t.sla_due_at },
+                { label: 'Assigned Admin', render: t => t.assigned_admin || 'Unassigned' },
+                { label: 'Status', render: t => (
+                  <span className={`pill ${t.status === 'Open' ? 'pill-warning' : t.status === 'In progress' ? 'pill-primary' : 'pill-success'}`} style={{ fontSize: '9px' }}>
+                    {t.status}
+                  </span>
+                ) },
+                { label: 'Actions', render: t => (
+                  t.status !== 'Closed' ? (
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                      <button
+                        onClick={() => {
+                          const reply = prompt(`Reply to ${t.id} (Yajamana / Pandit / Store):`);
+                          if (reply) {
+                            respondToTicket(t.id, 'Admin Preethi', reply);
+                            alert('Reply sent!');
+                          }
+                        }}
+                        style={{ padding: '6px 10px', backgroundColor: '#b5651d', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                      >
+                        Respond
+                      </button>
+                      <button
+                        onClick={() => {
+                          closeTicket(t.id, 'Admin Preethi');
+                          alert('Ticket closed!');
+                        }}
+                        style={{ padding: '6px 10px', backgroundColor: '#c62828', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  ) : (
+                    <span style={{ color: '#9e9e9e' }}>Resolved</span>
+                  )
+                ) },
+              ]}
+            />
           </div>
         </div>
       )}
@@ -953,34 +967,125 @@ export default function AdminPortal() {
 
   const renderDesktop = () => {
     return (
-      <div className="admin-desktop-layout" style={{ padding: '24px', display: 'block' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', borderBottom: '1px solid #ebdcd0', paddingBottom: '12px', marginBottom: '16px' }}>
-          <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: 'linear-gradient(135deg,#b5651d,#8b4513)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Shield size={16} color="white" />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '15px', fontWeight: 800, color: '#2c1a0e' }}>Command Center</div>
-            <div style={{ fontSize: '10px', color: '#b5651d', marginTop: '1px', fontWeight: 600 }}>SUPER ADMIN</div>
-          </div>
-          <button onClick={handleLogout} style={{ padding: '7px 12px', background: 'white', color: '#c62828', border: '1.5px solid #ffcdd2', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
-            <LogOut size={13} /> Log out
-          </button>
-        </div>
+      <div style={{ width: '100%', height: '100vh', boxSizing: 'border-box', backgroundColor: '#ffffff', fontFamily: "'Public Sans', sans-serif" }}>
+        {/* Full-bleed console container — flush to the viewport edges, no card/margin */}
+        <div style={{ width: '100%', height: '100%', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
-        <div className="admin-grid">
-          <div className="admin-sidebar">
-            <div className="admin-nav-item heading" style={{ pointerEvents: 'none', fontSize: '10px', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px' }}>Modules</div>
-            {navItems.map(item => (
-              <div key={item.key} className={`admin-nav-item ${activeTab === item.key ? 'active' : ''}`} onClick={() => setTab(item.key)} style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                {item.icon}
-                <span style={{ flex: 1, fontSize: '12px' }}>{item.label}</span>
-                {item.badge > 0 && <span style={{ backgroundColor: '#d32f2f', color: 'white', fontSize: '9px', padding: '1px 5px', borderRadius: '10px', minWidth: '16px', textAlign: 'center' }}>{item.badge}</span>}
+          {/* Top Browser URL & Header Bar */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderBottom: '1px solid rgba(42,26,23,0.12)', backgroundColor: '#fffdf8', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <div style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#c0392b' }} />
+              <div style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#b8894a' }} />
+              <div style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#0f9d6b' }} />
+            </div>
+            <span style={{ fontSize: '11px', color: 'rgba(42,26,23,0.4)', fontFamily: 'monospace' }}>admin.gurupadukam.com/console/{activeTab}</span>
+
+            {/* Global Admin Search Bar */}
+            <div style={{ marginLeft: 'auto', position: 'relative' }}>
+              <input 
+                type="text" 
+                placeholder="Search purohit, store, booking, ticket…" 
+                style={{
+                  fontSize: '11px',
+                  color: '#2a1a17',
+                  backgroundColor: '#faf3e4',
+                  border: '1px solid rgba(42,26,23,0.12)',
+                  borderRadius: '8px',
+                  padding: '6px 10px 6px 26px',
+                  width: '180px',
+                  outline: 'none'
+                }}
+              />
+              <span style={{ position: 'absolute', left: '8px', top: '5px', fontSize: '11px', color: 'rgba(42,26,23,0.4)' }}>🔍</span>
+            </div>
+
+            {/* Notification Bell */}
+            <div style={{ fontSize: '15px', color: '#4a231d', position: 'relative', cursor: 'pointer' }}>
+              🔔<span style={{ position: 'absolute', top: '-2px', right: '-4px', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#c0392b' }}></span>
+            </div>
+
+            {/* Admin Profile Circle */}
+            <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#2a1a17', color: '#fffdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold' }}>
+              A
+            </div>
+
+            {/* Logout Button */}
+            <button onClick={handleLogout} style={{ padding: '5px 10px', background: 'white', color: '#c62828', border: '1px solid #ffcdd2', borderRadius: '6px', fontSize: '10.5px', fontWeight: 700, cursor: 'pointer' }}>
+              Log out
+            </button>
+          </div>
+
+          {/* Main Console Body Grid */}
+          <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+
+            {/* Sidebar Navigation (Light Cream & Sand Theme) */}
+            <div style={{ width: '220px', minWidth: '180px', flexShrink: 0, backgroundColor: '#faf3e4', color: '#2a1a17', borderRight: '1px solid rgba(42,26,23,0.12)', padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: '4px', boxSizing: 'border-box', overflowY: 'auto' }}>
+              {/* Brand Header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px', padding: '0 4px' }}>
+                <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: '#b8894a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fffdf8', fontWeight: 'bold', fontSize: '14px' }}>
+                  G
+                </div>
+                <div>
+                  <strong style={{ fontSize: '13px', display: 'block', color: '#2a1a17', fontFamily: 'Playfair Display, serif' }}>Gurupadukam</strong>
+                  <span style={{ fontSize: '9px', color: 'rgba(42,26,23,0.5)', display: 'block' }}>admin@gurupadukam.com</span>
+                </div>
               </div>
-            ))}
-          </div>
 
-          <div className="admin-content" style={{ overflowY: 'auto', maxHeight: '580px', paddingRight: '4px' }}>
-            {tabContent}
+              {/* Navigation Items */}
+              {navItems.map(item => {
+                const isActive = activeTab === item.key;
+                return (
+                  <div 
+                    key={item.key}
+                    onClick={() => setTab(item.key)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '9px',
+                      padding: '9px 10px',
+                      borderRadius: '9px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      color: isActive ? '#4a231d' : 'rgba(42,26,23,0.65)',
+                      backgroundColor: isActive ? '#f3e6d0' : 'transparent',
+                      border: isActive ? '1px solid #e2cfb0' : '1px solid transparent',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s'
+                    }}
+                  >
+                    <span style={{ color: isActive ? '#b8894a' : 'rgba(42,26,23,0.5)' }}>{item.icon}</span>
+                    <span style={{ flex: 1 }}>{item.label}</span>
+                    {item.badge > 0 && (
+                      <span style={{
+                        backgroundColor: isActive ? '#b8894a' : 'rgba(42,26,23,0.1)',
+                        color: isActive ? '#fffdf8' : '#2a1a17',
+                        borderRadius: '999px',
+                        fontSize: '9px',
+                        fontWeight: 'bold',
+                        padding: '1px 6px'
+                      }}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Main Content View (Ivory #fffdf8) */}
+            <div style={{ flex: 1, minWidth: 0, minHeight: 0, backgroundColor: '#fffdf8', padding: '20px 22px 28px', overflowY: 'auto', boxSizing: 'border-box' }}>
+              <div style={{ marginBottom: '18px' }}>
+                <h3 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: '0 0 4px 0', color: '#2a1a17' }}>
+                  {activeTab === 'home' ? 'Good afternoon, Admin' : navItems.find(n => n.key === activeTab)?.label}
+                </h3>
+                <span style={{ fontSize: '11.5px', color: 'rgba(42,26,23,0.55)' }}>
+                  {activeTab === 'home' ? 'Tuesday 17 Dec 2026 · here\'s what needs a decision today.' : `Super Admin Back-Office Management for ${activeTab.toUpperCase()}`}
+                </span>
+              </div>
+
+              {/* Live Section Content */}
+              {tabContent}
+            </div>
           </div>
         </div>
       </div>
@@ -1016,8 +1121,8 @@ export default function AdminPortal() {
           >
             <Menu size={20} color="#2A2119" />
           </button>
-          <span style={{ flex: 1, fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700, fontSize: '16px', color: '#2A2119', textTransform: 'capitalize' }}>
-            {activeTab === 'home' ? 'Command center' : activeTab}
+          <span style={{ flex: 1, fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700, fontSize: '16px', color: '#2A2119' }}>
+            {activeTab === 'home' ? 'Command Center' : (navItems.find(n => n.key === activeTab)?.label || activeTab)}
           </span>
           <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#E8C077', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 700, color: '#5C3A0D' }}>K</div>
         </div>
@@ -1111,7 +1216,7 @@ export default function AdminPortal() {
               padding: '20px 16px',
               boxSizing: 'border-box'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifycontent: 'space-between', marginBottom: '20px', borderBottom: '1px solid #ebdcd0', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', borderBottom: '1px solid #ebdcd0', paddingBottom: '12px' }}>
                 <span style={{ fontWeight: 800, color: '#2c1a0e', fontSize: '15px' }}>Navigation Menu</span>
                 <button 
                   onClick={() => setMobileDrawerOpen(false)}
@@ -1191,7 +1296,7 @@ export default function AdminPortal() {
   };
 
   return (
-    <div className="admin-view animate-slide-up" style={{ padding: 0 }}>
+    <div className={`admin-view animate-slide-up ${isMobile ? 'admin-mobile-layout' : 'admin-desktop-layout'}`} style={{ padding: 0 }}>
       {isMobile ? renderMobile() : renderDesktop()}
     </div>
   );

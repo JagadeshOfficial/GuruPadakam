@@ -14,13 +14,15 @@
   --warning: #f57c00;
   --danger: #d32f2f;
   
-  --shadow-sm: 0 2px 4px rgba(235, 220, 208, 0.4);
-  --shadow-md: 0 8px 16px rgba(235, 220, 208, 0.6);
-  --shadow-lg: 0 16px 32px rgba(235, 220, 208, 0.8);
-  --shadow-saffron: 0 8px 24px rgba(255, 111, 0, 0.2);
+  /* Two-layer premium elevation system (contact shadow + soft diffuse) instead of a flat single shadow */
+  --shadow-sm: 0 1px 2px rgba(43, 38, 32, 0.05), 0 2px 6px rgba(43, 38, 32, 0.06);
+  --shadow-md: 0 2px 4px rgba(43, 38, 32, 0.05), 0 10px 24px rgba(43, 38, 32, 0.09);
+  --shadow-lg: 0 8px 16px rgba(43, 38, 32, 0.08), 0 24px 48px rgba(43, 38, 32, 0.14);
+  --shadow-saffron: 0 10px 26px rgba(255, 111, 0, 0.22);
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   
   --font-display: 'Playfair Display', Georgia, serif;
   --font-headings: 'Outfit', sans-serif;
@@ -51,6 +53,11 @@ html, body {
 body:has(.device-wrapper), body:has(.launcher-container) {
   overflow: hidden;
   height: 100vh;
+}
+
+body:has(.admin-view) {
+  background-color: #faf3e4 !important;
+  overflow: auto !important;
 }
 
 /* Outer layout */
@@ -606,6 +613,11 @@ h1, h2, h3, h4, h5, h6 {
   padding: 16px;
   box-shadow: var(--shadow-sm);
   margin-bottom: 12px;
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.dash-card:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .dash-header {
@@ -620,24 +632,33 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .pill-primary { background-color: #ffe082; color: #b78103; }
 .pill-success { background-color: #c8e6c9; color: #1b5e20; }
 .pill-warning { background-color: #ffe0b2; color: #e65100; }
 .pill-danger { background-color: #ffcdd2; color: #b71c1c; }
+.pill-info { background-color: #bbdefb; color: #0d47a1; }
 
 /* Admin View Styles */
 .admin-view {
-  background-color: #f7f5f2;
-  padding: 24px;
-  border-radius: 24px;
-  border: 1px solid var(--border);
+  background-color: #faf3e4;
   width: 100%;
-  max-width: 900px;
-  margin-top: 16px;
-  box-shadow: var(--shadow-md);
+  height: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .admin-grid {
@@ -747,6 +768,12 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 12px;
   border: 1px solid var(--border);
   text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .stat-val {
@@ -760,6 +787,31 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+/* Slim, premium scrollbars for desktop dashboard panels (webkit) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(181, 124, 89, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(181, 124, 89, 0.55);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(181, 124, 89, 0.35) transparent;
 }
 
 /* Launcher page styles */
@@ -1179,24 +1231,14 @@ h1, h2, h3, h4, h5, h6 {
     overflow: hidden !important;
   }
   .admin-desktop-layout {
-    display: none !important;
-  }
-  .admin-mobile-layout {
-    display: flex !important;
-    flex-direction: column;
-    height: 100vh !important;
+    display: block !important;
     width: 100% !important;
-    background-color: #FAF3E9;
-    overflow: hidden !important;
   }
 }
 
 @media (min-width: 601px) {
   .admin-desktop-layout {
     display: block !important;
-  }
-  .admin-mobile-layout {
-    display: none !important;
   }
 }
 
@@ -1289,6 +1331,69 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* 🌟 Sacred Micro-Animations & Glow Effects 🌟 */
+@keyframes sacredPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4), 0 8px 32px rgba(0, 0, 0, 0.3);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgba(212, 175, 55, 0), 0 12px 40px rgba(255, 193, 7, 0.3);
+    transform: scale(1.03);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0), 0 8px 32px rgba(0, 0, 0, 0.3);
+    transform: scale(1);
+  }
+}
+
+@keyframes goldenShimmer {
+  0% {
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.35);
+  }
+  50% {
+    box-shadow: 0 8px 25px rgba(255, 193, 7, 0.65);
+    filter: brightness(1.08);
+  }
+  100% {
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.35);
+  }
+}
+
+@keyframes floatSlow {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes stepFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sacred-emblem-anim {
+  animation: sacredPulse 3.5s ease-in-out infinite, floatSlow 4s ease-in-out infinite;
+}
+
+.gold-btn-anim {
+  animation: goldenShimmer 2.5s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.gold-btn-anim:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.step-card-anim {
+  animation: stepFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 

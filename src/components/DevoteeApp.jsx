@@ -1,25 +1,42 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { 
-  Search, Calendar, Clock, MapPin, Star, User, BookOpen, 
-  ShoppingBag, ChevronRight, Phone, ShieldCheck, CreditCard, 
+import {
+  Search, Calendar, Clock, MapPin, Star, User, BookOpen,
+  ShoppingBag, ChevronRight, Phone, ShieldCheck, CreditCard,
   Sparkles, ListChecks, CheckCircle, ArrowRight, Share2, HelpCircle,
-  AlertTriangle, Video, Send, MessageSquare, Plus, Minus, Trash, Check, X
+  AlertTriangle, Video, Send, MessageSquare, Plus, Minus, Trash, Check, X, Bell, Mic, Hand
 } from 'lucide-react';
 
 export default function DevoteeApp() {
   const {
     currentLanguage, setCurrentLanguage,
     selectedLocation, setSelectedLocation,
-    onboardingStep, setOnboardingStep,
+    onboardingStep, setOnboardingStep, setViewState,
     purohits, setPurohits, stores, categories, highlights, bookings, setBookings,
     bookConsultation, selectStoreAndPay, updateBookingStatus,
-    setActiveRole, notifications, isDesktop, isTablet, isMobile, deviceType,
+    setActiveRole, notifications, setNotifications, isDesktop, isTablet, isMobile, deviceType,
     tickets, createSupportTicket, respondToTicket, closeTicket, toggleChecklistItem
   } = useApp();
 
   const [activeTab, setActiveTab] = useState('home'); // home, purohits, stores, bookings
   const [homeSubScreen, setHomeSubScreen] = useState('main'); // main, darshan, track, video
+  const [videoCallSeconds, setVideoCallSeconds] = useState(1458); // 24:18, matches the live-call mockup
+  const [videoHandRaised, setVideoHandRaised] = useState(false);
+  const [videoMicMuted, setVideoMicMuted] = useState(false);
+
+  useEffect(() => {
+    if (homeSubScreen !== 'video') return;
+    const t = setInterval(() => setVideoCallSeconds(s => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [homeSubScreen]);
+
+  const formatCallTime = (totalSeconds) => {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  };
   const [gpsLoading, setGpsLoading] = useState(false);
   const [selectedPurohit, setSelectedPurohit] = useState(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -36,6 +53,7 @@ export default function DevoteeApp() {
   const [hasLoggedIn, setHasLoggedIn] = useState(false);
   const [notificationsModalOpen, setNotificationsModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
   const [otpCooldown, setOtpCooldown] = useState(23);
 
   // Store Cart & Category States
@@ -207,17 +225,27 @@ export default function DevoteeApp() {
   }
 
   // DESKTOP LAYOUT (WEB)
+  const tabTitles = {
+    home: 'Spiritual Home',
+    purohits: 'Book Purohit',
+    stores: 'Pooja Stores',
+    bookings: 'My Bookings',
+    darshan: 'Live Darshan',
+    profile: 'My Profile'
+  };
+  const unreadNotifCount = notifications.filter(n => n.targetRole === 'devotee' && !n.read).length;
+
   const renderDesktop = () => {
     return (
-      <div style={{ display: 'flex', minHeight: '85vh', backgroundColor: '#faf6f0', color: '#2b2620', fontFamily: 'var(--font-body)', position: 'relative' }}>
-        
-        {/* Navigation Sidebar */}
-        <div style={{ width: '250px', backgroundColor: '#1e140f', color: 'white', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', backgroundColor: '#faf6f0', color: '#2b2620', fontFamily: 'var(--font-body)', position: 'relative' }}>
+
+        {/* Navigation Sidebar — Light Sand Theme */}
+        <div style={{ width: '250px', minWidth: '220px', flexShrink: 0, height: '100%', overflowY: 'auto', backgroundColor: '#faf3e4', color: '#2a1a17', borderRight: '1px solid #ebdcd0', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: '20px', boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
             <span style={{ fontSize: '28px' }}>🔱</span>
             <div>
-              <h2 style={{ fontSize: '15px', color: '#ffd54f' }}>Devotee App</h2>
-              <span style={{ fontSize: '9px', color: '#ebdcd0', opacity: 0.7 }}>{selectedLocation}</span>
+              <h2 style={{ fontSize: '15px', color: '#b8894a', margin: 0, fontFamily: 'Playfair Display, serif' }}>Devotee App</h2>
+              <span style={{ fontSize: '10px', color: '#70665c' }}>{selectedLocation}</span>
             </div>
           </div>
 
@@ -226,7 +254,9 @@ export default function DevoteeApp() {
               { id: 'home', label: '🏠 Spiritual Home' },
               { id: 'purohits', label: '🔱 Book Purohit' },
               { id: 'stores', label: '🛒 Pooja Stores' },
-              { id: 'bookings', label: '📅 My Bookings' }
+              { id: 'bookings', label: '📅 My Bookings' },
+              { id: 'darshan', label: '🔴 Live Darshan' },
+              { id: 'profile', label: '👤 My Profile' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -234,14 +264,14 @@ export default function DevoteeApp() {
                 style={{
                   padding: '12px 16px',
                   borderRadius: '10px',
-                  border: 'none',
-                  backgroundColor: activeTab === tab.id ? '#ff6f00' : 'transparent',
-                  color: 'white',
+                  border: activeTab === tab.id ? '1px solid #e2cfb0' : '1px solid transparent',
+                  backgroundColor: activeTab === tab.id ? '#f3e6d0' : 'transparent',
+                  color: activeTab === tab.id ? '#4a231d' : '#70665c',
                   fontWeight: 'bold',
                   fontSize: '13px',
                   cursor: 'pointer',
                   textAlign: 'left',
-                  transition: 'background 0.2s'
+                  transition: 'all 0.2s'
                 }}
               >
                 {tab.label}
@@ -250,36 +280,255 @@ export default function DevoteeApp() {
           </div>
 
           {/* User profile segment */}
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '16px', display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#ff6f00', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>R</div>
+          <div style={{ borderTop: '1px solid #ebdcd0', paddingTop: '16px', display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#b8894a', color: '#fffdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>R</div>
             <div>
-              <strong style={{ fontSize: '12px', display: 'block' }}>Ramesh Kumar</strong>
-              <span style={{ fontSize: '10px', color: '#c9b9ad' }}>Yajamana Profile</span>
+              <strong style={{ fontSize: '12px', display: 'block', color: '#2a1a17' }}>Ramesh Kumar</strong>
+              <span style={{ fontSize: '10px', color: '#70665c' }}>Yajamana Profile</span>
             </div>
           </div>
         </div>
 
-        {/* Center/Right Content Workspace */}
-        <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
-          
-          {activeTab === 'home' && (
+        {/* Center/Right Content Workspace — its own independent scroll area */}
+        <div style={{ flex: 1, minWidth: 0, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+
+          {/* Top Header Bar — sticky within the content pane, profile + notifications */}
+          <div style={{ position: 'sticky', top: 0, zIndex: 10, backgroundColor: '#faf6f0', borderBottom: '1px solid #ebdcd0', padding: '16px 24px', display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h1 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0, color: '#2b1c12' }}>{tabTitles[activeTab] || 'Spiritual Home'}</h1>
+              <span style={{ fontSize: '11px', color: '#70665c', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                <MapPin size={11} /> {selectedLocation}
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {/* Paduka AI Button beside Bell Icon */}
+              <button
+                onClick={() => setAiDrawerOpen(!aiDrawerOpen)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#3e2119',
+                  color: '#ffd54f',
+                  border: '1px solid #d4af37',
+                  borderRadius: '20px',
+                  padding: '7px 16px',
+                  fontWeight: 'bold',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(62,33,25,0.2)'
+                }}
+              >
+                <span>✦</span>
+                <span>Paduka AI</span>
+              </button>
+
+              {/* Bell Notification Icon */}
+              <button
+                onClick={() => setNotificationsModalOpen(true)}
+                style={{ position: 'relative', width: '38px', height: '38px', borderRadius: '50%', border: '1px solid #ebdcd0', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              >
+                <Bell size={16} color="#2b1c12" />
+                {unreadNotifCount > 0 && (
+                  <span style={{ position: 'absolute', top: '-2px', right: '-2px', background: '#d32f2f', color: 'white', fontSize: '9px', fontWeight: 'bold', borderRadius: '10px', minWidth: '16px', height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px', border: '1.5px solid #faf6f0' }}>
+                    {unreadNotifCount}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={() => setProfileModalOpen(true)}
+                style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid #ebdcd0', background: 'white', borderRadius: '24px', padding: '4px 14px 4px 4px', cursor: 'pointer' }}
+              >
+                <div style={{ width: '30px', height: '30px', borderRadius: '50%', backgroundColor: '#b8894a', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '12px', flexShrink: 0 }}>R</div>
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#2b1c12' }}>Ramesh</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Main Content Workspace Padding */}
+          <div style={{ padding: '24px', flex: 1 }}>
+
+          {/* SubScreen Overrides for Desktop */}
+          {homeSubScreen === 'ai-concierge' && (
+            <div style={{ maxWidth: '720px', margin: '0 auto', height: '620px' }}>
+              {/* SCREEN 24: PADUKA AI CONCIERGE */}
+              <div style={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: '#faf6f0', borderRadius: '24px', border: '1px solid #ebdcd0', overflow: 'hidden', boxShadow: '0 8px 24px rgba(54,33,26,0.08)' }}>
+                {/* Top Bar */}
+                <div style={{ backgroundColor: 'white', borderBottom: '1px solid #ebdcd0', padding: '14px 20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <button onClick={() => setHomeSubScreen('main')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>← Back</button>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#5d4037', border: '1px solid #d4af37', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', color: '#ffd54f', flexShrink: 0 }}>
+                    ✦
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '16px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                      Paduka AI · Spiritual concierge
+                    </h3>
+                    <span style={{ fontSize: '11px', color: '#2e7d32', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '1px' }}>
+                      <span>🟢</span> Online · replies in your language
+                    </span>
+                  </div>
+                </div>
+
+                {/* Chat Messages */}
+                <div className="custom-scroll" style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto' }}>
+                  <div style={{ alignSelf: 'flex-end', backgroundColor: '#3e2119', color: 'white', padding: '12px 18px', borderRadius: '18px 18px 4px 18px', maxWidth: '75%', fontSize: '13px', lineHeight: 1.45, boxShadow: '0 2px 8px rgba(62,33,25,0.15)' }}>
+                    What's the best muhurtham for a housewarming next week?
+                  </div>
+
+                  <div style={{ alignSelf: 'flex-start', backgroundColor: 'white', border: '1px solid #ebdcd0', color: '#2b1c12', padding: '16px 18px', borderRadius: '18px 18px 18px 4px', maxWidth: '85%', fontSize: '13px', lineHeight: 1.5, boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                    <p style={{ margin: '0 0 8px 0' }}>
+                      Based on your location (Bengaluru) and next week's panchangam, the most auspicious slots are:
+                    </p>
+                    <div style={{ backgroundColor: '#faf6f0', padding: '10px 14px', borderRadius: '12px', marginBottom: '8px' }}>
+                      <strong>Thu 18 Dec · 07:12–08:48 AM</strong> <span style={{ color: '#70665c' }}>(Amrita)</span><br />
+                      <strong>Sat 20 Dec · 06:24–07:36 AM</strong> <span style={{ color: '#70665c' }}>(Shubha)</span>
+                    </div>
+                    <p style={{ margin: 0 }}>
+                      Shall I find a Kannada-speaking Purohit for one of these?
+                    </p>
+                  </div>
+
+                  <div style={{ alignSelf: 'flex-end', backgroundColor: '#3e2119', color: 'white', padding: '12px 18px', borderRadius: '18px 18px 4px 18px', maxWidth: '75%', fontSize: '13px', lineHeight: 1.45, boxShadow: '0 2px 8px rgba(62,33,25,0.15)' }}>
+                    Yes, Saturday please.
+                  </div>
+
+                  <div style={{ alignSelf: 'flex-start', backgroundColor: 'white', border: '1px solid #ebdcd0', color: '#2b1c12', padding: '16px 18px', borderRadius: '18px 18px 18px 4px', maxWidth: '85%', fontSize: '13px', lineHeight: 1.5, boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                    <p style={{ margin: '0 0 6px 0' }}>
+                      Found 4 verified Purohits available Sat 20 Dec 06:24 AM near Jayanagar.
+                    </p>
+                    <div style={{ backgroundColor: '#faf6f0', padding: '12px 14px', borderRadius: '14px', marginBottom: '12px' }}>
+                      <span style={{ fontSize: '11.5px', color: '#8c7e73', fontWeight: 'bold' }}>Top pick:</span><br />
+                      <strong style={{ fontSize: '14px', color: '#2b1c12' }}>Pt. Shivakumar Sharma</strong> · <span style={{ color: '#d97706', fontWeight: 'bold' }}>⭐ 4.9</span> · ₹4,500 · speaks Kannada, Sanskrit.
+                    </div>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <button onClick={() => { setHomeSubScreen('purohit-profile'); setActiveTab('purohits'); }} style={{ padding: '9px 18px', borderRadius: '18px', backgroundColor: '#36211a', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+                        View profile
+                      </button>
+                      <button onClick={() => setActiveTab('purohits')} style={{ padding: '9px 18px', borderRadius: '18px', backgroundColor: 'white', color: '#36211a', border: '1px solid #ebdcd0', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+                        See all 4
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Input Bar */}
+                <div style={{ backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <span style={{ fontSize: '20px', cursor: 'pointer' }}>🎙️</span>
+                  <input
+                    type="text"
+                    placeholder="Ask anything — rituals, dates, samagri..."
+                    style={{ flex: 1, border: 'none', background: '#f5efe6', padding: '12px 18px', borderRadius: '22px', outline: 'none', fontSize: '13px', color: '#2b1c12' }}
+                  />
+                  <button style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#36211a', color: 'white', border: 'none', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    ➤
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {homeSubScreen === 'panchangam' && (
+            <div style={{ maxWidth: '850px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button onClick={() => setHomeSubScreen('main')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>← Back</button>
+                <h2 style={{ fontSize: '24px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                  Panchangam & Festivals
+                </h2>
+              </div>
+
+              {/* Dark Brown Panchangam Card */}
+              <div style={{ backgroundColor: '#3e2119', borderRadius: '24px', padding: '24px 28px', color: 'white', boxShadow: '0 8px 24px rgba(62,33,25,0.25)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '10.5px', color: '#ffd54f', fontWeight: 'bold', letterSpacing: '1px' }}>
+                    TODAY'S PANCHANGAM
+                  </span>
+                  <span style={{ fontSize: '28px' }}>🌙</span>
+                </div>
+
+                <h1 style={{ fontSize: '28px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: '0 0 20px 0', color: '#f3e6d8' }}>
+                  Kārtika · Śukla Pakṣa · Daśamī
+                </h1>
+
+                {/* 2x3 Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
+                  {[
+                    { label: 'TITHI', val: 'Daśamī → 18:42' },
+                    { label: 'NAKṢATRA', val: 'Uttarāṣāḍha' },
+                    { label: 'YOGA', val: 'Śubha' },
+                    { label: 'KARANA', val: 'Taitila' },
+                    { label: 'RĀHUKĀLAM', val: '09:00–10:30' },
+                    { label: 'ABHIJIT', val: '11:48–12:36 ✓' }
+                  ].map((item, idx) => (
+                    <div key={idx} style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '18px', padding: '14px 16px' }}>
+                      <span style={{ fontSize: '9.5px', color: '#d4c4b5', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
+                        {item.label}
+                      </span>
+                      <strong style={{ fontSize: '14px', color: 'white' }}>
+                        {item.val}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* FESTIVALS NEAR YOU */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '13px', color: '#8c7e73', fontWeight: 'bold', letterSpacing: '0.8px' }}>FESTIVALS NEAR YOU · 📍 HYDERABAD</span>
+                  <span style={{ fontSize: '12px', color: '#b8894a', fontWeight: 'bold', cursor: 'pointer' }}>See all</span>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  {[
+                    { name: 'Bathukamma', badge: 'STATE', desc: 'Telangana · Statewide · In 3 days', icon: '🪔' },
+                    { name: 'Yadadri Brahmotsavam', badge: 'REGIONAL', desc: 'Yadadri · 42 km · In 6 days', icon: '🪔' },
+                    { name: 'Medaram Jatara', badge: 'STATE', desc: 'Warangal · 148 km · In 2 months', icon: '🪔' },
+                    { name: 'Karthika Pournami', badge: 'NATIONAL', desc: 'Pan-India · In 12 days', icon: '🪔' }
+                  ].map((fest, idx) => (
+                    <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '22px', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                      <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+                        <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#faf5ee', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 }}>
+                          {fest.icon}
+                        </div>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <strong style={{ fontSize: '15px', color: '#2b1c12' }}>{fest.name}</strong>
+                            <span style={{ fontSize: '9px', backgroundColor: '#f5efe6', color: '#5d4037', padding: '2px 8px', borderRadius: '8px', fontWeight: 'bold' }}>{fest.badge}</span>
+                          </div>
+                          <span style={{ fontSize: '11.5px', color: '#70665c', display: 'block', marginTop: '2px' }}>{fest.desc}</span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => { setActiveTab('purohits'); }}
+                        style={{ padding: '9px 18px', borderRadius: '20px', backgroundColor: '#36211a', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                      >
+                        Book
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'home' && homeSubScreen === 'main' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              {/* Festival Banner Carousel */}
-              <div style={{ background: 'linear-gradient(135deg, #1e140f 0%, #3e0c05 100%)', borderRadius: '20px', padding: '30px', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              {/* Festival Banner Carousel — Light Sand Theme */}
+              <div style={{ background: 'linear-gradient(135deg, #fffdf8 0%, #faf3e4 100%)', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '30px', color: '#2a1a17', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 4px 14px rgba(42,26,23,0.04)' }}>
                 <div>
-                  <span style={{ fontSize: '10px', color: '#ffb300', fontWeight: 'bold', tracking: '1px' }}>FESTIVAL HIGHLIGHT</span>
-                  <h2 style={{ fontSize: '26px', fontFamily: 'var(--font-display)', margin: '8px 0' }}>Ganesh Chaturthi Pooja</h2>
-                  <p style={{ fontSize: '12px', color: '#c9b9ad', maxWidth: '400px' }}>Book complete ritual set with certified pandit and all raw ingredients delivered directly from verified temples.</p>
-                  <button onClick={() => setActiveTab('purohits')} className="btn-primary" style={{ marginTop: '16px', fontSize: '12px' }}>Book Now</button>
+                  <span style={{ fontSize: '10px', color: '#b8894a', fontWeight: 'bold', tracking: '1px' }}>FESTIVAL HIGHLIGHT</span>
+                  <h2 style={{ fontSize: '26px', fontFamily: 'var(--font-display)', margin: '8px 0', color: '#2a1a17' }}>Ganesh Chaturthi Pooja</h2>
+                  <p style={{ fontSize: '12px', color: '#70665c', maxWidth: '400px' }}>Book complete ritual set with certified pandit and all raw ingredients delivered directly from verified temples.</p>
+                  <button onClick={() => setActiveTab('purohits')} className="btn-primary" style={{ marginTop: '16px', fontSize: '12px', backgroundColor: '#b8894a', color: '#fffdf8', border: 'none', padding: '10px 20px', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>Book Now</button>
                 </div>
                 <span style={{ fontSize: '72px' }}>🌺</span>
               </div>
 
-              {/* Multi-column grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: '2.2fr 1fr', gap: '24px' }}>
-                
+              {/* Multi-column layout */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-start' }}>
+
                 {/* Left column: Categories & Purohits */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ flex: '2 1 420px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <h3 style={{ fontSize: '15px', fontWeight: 'bold', borderBottom: '1.5px solid #ebdcd0', paddingBottom: '6px' }}>Select Ritual Category</h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                     {categories.map(cat => (
@@ -324,10 +573,10 @@ export default function DevoteeApp() {
                 </div>
 
                 {/* Right column: Highlights and Active Booking Tracking */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '16px', borderRadius: '16px' }}>
+                <div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '16px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)' }}>
                     <h3 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '10px' }}>Your Active Rituals</h3>
-                    {bookings.map(b => (
+                    {bookings.filter(b => b.devoteeName === 'Ramesh Kumar').map(b => (
                       <div key={b.id} onClick={() => { setSelectedBookingId(b.id); setActiveTab('bookings'); }} style={{ border: '1px solid #ffcc80', backgroundColor: '#fffcf9', borderRadius: '12px', padding: '12px', cursor: 'pointer', marginBottom: '8px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
                           <strong>{b.ritualCategory}</strong>
@@ -346,9 +595,9 @@ export default function DevoteeApp() {
           {activeTab === 'purohits' && (
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '16px', borderBottom: '1.5px solid #ebdcd0', paddingBottom: '6px' }}>Purohit Directory</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
                 {purohits.map(p => (
-                  <div key={p.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div key={p.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', boxShadow: 'var(--shadow-sm)' }}>
                     <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
                       <img src={p.avatar} alt="" style={{ width: '56px', height: '56px', borderRadius: '50%' }} />
                       <div>
@@ -376,13 +625,13 @@ export default function DevoteeApp() {
           )}
 
           {activeTab === 'stores' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '24px' }}>
-              <div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-start' }}>
+              <div style={{ flex: '2 1 380px' }}>
                 <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '16px', borderBottom: '1.5px solid #ebdcd0', paddingBottom: '6px' }}>Temple Pooja Stores</h2>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
                   {stores.map(st => (
-                    <div key={st.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '16px' }}>
-                      <div style={{ display: 'flex', justify: 'space-between', alignItems: 'flex-start' }}>
+                    <div key={st.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '16px', boxShadow: 'var(--shadow-sm)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <strong style={{ fontSize: '13px' }}>{st.name}</strong>
                         <span style={{ fontSize: '11px', color: '#2e7d32' }}>{st.distance}</span>
                       </div>
@@ -393,7 +642,7 @@ export default function DevoteeApp() {
                           { id: 1, name: 'Panchapatra & Uddharini (Brass)', price: 490 },
                           { id: 2, name: 'Premium Ghee (Gau Ghee) 250g', price: 240 }
                         ].map(item => (
-                          <div key={item.id} style={{ display: 'flex', justify: 'space-between', alignItems: 'center', fontSize: '11px', borderBottom: '1px solid #eee', paddingBottom: '4px' }}>
+                          <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', borderBottom: '1px solid #eee', paddingBottom: '4px' }}>
                             <span>{item.name}</span>
                             <button onClick={() => handleCartAdd(item, st.id)} style={{ padding: '2px 8px', backgroundColor: '#fff3e0', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', color: '#ff6f00' }}>
                               + ₹{item.price}
@@ -407,14 +656,14 @@ export default function DevoteeApp() {
               </div>
 
               {/* Sidebar Cart */}
-              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '16px' }}>
+              <div style={{ flex: '1 1 260px', backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '16px', boxShadow: 'var(--shadow-sm)' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '12px' }}>Shopping Cart</h3>
                 {cartItems.length === 0 ? (
                   <p style={{ fontSize: '11px', color: '#70665c', textAlign: 'center', padding: '20px' }}>Your cart is empty.</p>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     {cartItems.map(item => (
-                      <div key={item.id} style={{ display: 'flex', justify: 'space-between', fontSize: '11px' }}>
+                      <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
                         <span>{item.name} x {item.qty}</span>
                         <strong>₹{item.price * item.qty}</strong>
                       </div>
@@ -427,10 +676,10 @@ export default function DevoteeApp() {
           )}
 
           {activeTab === 'bookings' && activeBooking && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-start' }}>
               {/* Left Side: Booking & Escrow Details */}
-              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '20px' }}>
-                <div style={{ display: 'flex', justify: 'space-between', alignItems: 'center', borderBottom: '1px solid #ebdcd0', paddingBottom: '10px', marginBottom: '14px' }}>
+              <div style={{ flex: '1 1 320px', backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '20px', boxShadow: 'var(--shadow-sm)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ebdcd0', paddingBottom: '10px', marginBottom: '14px' }}>
                   <div>
                     <span style={{ fontSize: '10px', color: '#70665c' }}>BOOKING ID</span>
                     <h3 style={{ fontSize: '16px', fontWeight: 'bold' }}>{activeBooking.id}</h3>
@@ -469,7 +718,7 @@ export default function DevoteeApp() {
               </div>
 
               {/* Right Side: Timeline Logs */}
-              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '20px' }}>
+              <div style={{ flex: '1 1 320px', backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '20px', boxShadow: 'var(--shadow-sm)' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '14px' }}>Jira-Style Audit Logs</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {activeBooking.audit_log?.map((log, idx) => (
@@ -486,53 +735,105 @@ export default function DevoteeApp() {
             </div>
           )}
 
-        </div>
+          {activeTab === 'darshan' && (
+            <div>
+              <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '4px', color: '#2b1c12' }}>Live Darshan</h2>
+              <span style={{ fontSize: '12px', color: '#70665c', display: 'block', marginBottom: '16px' }}>18 poojas streaming now</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                {[
+                  { title: 'Rudra Homa · Pt. Vaidyanatha', viewers: '1.2k', img: 'https://images.unsplash.com/photo-1608985580556-96a6669c5e3d?auto=format&fit=crop&w=600&q=80' },
+                  { title: 'Satyanarayana · Pt. Anantha', viewers: '482', img: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80' },
+                  { title: 'Ganapathi Homa · Pt. Krishnamurthy', viewers: '310', img: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80' }
+                ].map((st, idx) => (
+                  <div key={idx} onClick={() => setHomeSubScreen('video')} style={{ backgroundColor: '#2b1d16', border: '1px solid #3f2a20', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 6px 18px rgba(0,0,0,0.15)', cursor: 'pointer' }}>
+                    <div style={{ height: '170px', position: 'relative', backgroundColor: '#36211a' }}>
+                      <img src={st.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }} />
+                      <span style={{ position: 'absolute', top: '12px', left: '12px', backgroundColor: '#d32f2f', color: 'white', fontSize: '9px', fontWeight: 'bold', padding: '3px 8px', borderRadius: '8px', letterSpacing: '0.5px' }}>
+                        🔴 LIVE
+                      </span>
+                      <span style={{ position: 'absolute', bottom: '12px', right: '12px', backgroundColor: 'rgba(0,0,0,0.65)', color: 'white', fontSize: '10px', padding: '4px 10px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        👁 {st.viewers}
+                      </span>
+                    </div>
+                    <div style={{ padding: '14px 16px' }}>
+                      <strong style={{ fontSize: '13px', color: 'white' }}>{st.title}</strong>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
-        {/* Floating GuruAI Widget */}
-        <button className="guruai-launcher-btn" onClick={() => setChatOpen(!chatOpen)}>💬</button>
-        
-        {chatOpen && (
-          <div className="guruai-docked-widget">
-            <div className="guruai-docked-header">
-              <strong>GuruAI Spiritual Support</strong>
-              <button onClick={() => setChatOpen(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '18px', cursor: 'pointer' }}>×</button>
-            </div>
-            <div className="guruai-docked-body">
-              {chatMessages.map((msg, idx) => (
-                <div 
-                  key={idx} 
-                  style={{ 
-                    alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
-                    backgroundColor: msg.sender === 'user' ? '#ff6f00' : 'white',
-                    color: msg.sender === 'user' ? 'white' : '#2b2620',
-                    border: msg.sender === 'bot' ? '1px solid #ebdcd0' : 'none',
-                    padding: '8px 12px',
-                    borderRadius: '12px',
-                    fontSize: '11px',
-                    maxWidth: '80%'
-                  }}
+          {activeTab === 'profile' && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-start' }}>
+
+              {/* Left: Profile card + quick stats + log out */}
+              <div style={{ flex: '1 1 280px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ backgroundColor: '#36211a', borderRadius: '20px', padding: '28px 24px', textAlign: 'center', boxShadow: '0 8px 24px rgba(54, 33, 26, 0.18)' }}>
+                  <div style={{ width: '68px', height: '68px', borderRadius: '50%', backgroundColor: '#b8860b', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', fontWeight: 'bold', fontFamily: 'Playfair Display, serif', margin: '0 auto 14px', border: '2px solid rgba(255,255,255,0.2)' }}>
+                    RK
+                  </div>
+                  <strong style={{ fontSize: '17px', color: 'white', fontFamily: 'Playfair Display, serif', display: 'block' }}>Ramesh Kumar</strong>
+                  <span style={{ fontSize: '11.5px', color: '#d4c4b5', display: 'block', marginTop: '4px' }}>+91 98450 12345 · Devotee</span>
+                  <button onClick={() => alert('Editing profile details...')} style={{ backgroundColor: 'rgba(255,255,255,0.15)', color: 'white', border: 'none', borderRadius: '16px', padding: '8px 20px', fontSize: '11.5px', fontWeight: 'bold', cursor: 'pointer', marginTop: '16px' }}>
+                    Edit Profile
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '14px', padding: '14px', textAlign: 'center', boxShadow: 'var(--shadow-sm)' }}>
+                    <strong style={{ fontSize: '20px', color: '#2b1c12', display: 'block' }}>{bookings.filter(b => b.devoteeName === 'Ramesh Kumar').length}</strong>
+                    <span style={{ fontSize: '10.5px', color: '#70665c' }}>My Bookings</span>
+                  </div>
+                  <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '14px', padding: '14px', textAlign: 'center', boxShadow: 'var(--shadow-sm)' }}>
+                    <strong style={{ fontSize: '20px', color: '#2b1c12', display: 'block' }}>8</strong>
+                    <span style={{ fontSize: '10.5px', color: '#70665c' }}>My Orders</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setViewState('launcher')}
+                  style={{ width: '100%', padding: '13px', borderRadius: '14px', backgroundColor: 'white', border: '1.5px solid #ebdcd0', color: '#36211a', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
                 >
-                  {msg.text}
+                  Log out
+                </button>
+              </div>
+
+              {/* Right: Settings grid */}
+              <div style={{ flex: '2 1 420px' }}>
+                <h3 style={{ fontSize: '13px', fontWeight: 'bold', color: '#2b1c12', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Account Settings</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                  {[
+                    { icon: '🌐', title: 'Language', val: currentLanguage },
+                    { icon: '📍', title: 'Saved addresses', val: '3' },
+                    { icon: '💳', title: 'Payments & refunds', val: '' },
+                    { icon: '🔔', title: 'Notifications', val: 'On' },
+                    { icon: '🛡️', title: 'Privacy & security', val: '' },
+                    { icon: '❓', title: 'Help & support', val: '' },
+                    { icon: '🤝', title: 'Invite friends', val: 'Earn ₹100' }
+                  ].map((item, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => alert(`Opening ${item.title}...`)}
+                      style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '14px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', cursor: 'pointer', boxShadow: 'var(--shadow-sm)', transition: 'box-shadow .15s ease' }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <span style={{ fontSize: '20px' }}>{item.icon}</span>
+                        <span style={{ fontSize: '13px', color: '#a09488' }}>›</span>
+                      </div>
+                      <div>
+                        <strong style={{ fontSize: '12.5px', color: '#2b1c12', display: 'block' }}>{item.title}</strong>
+                        {item.val && <span style={{ fontSize: '11px', color: '#70665c' }}>{item.val}</span>}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-              {chatTicketCreated && (
-                <div style={{ alignSelf: 'center', backgroundColor: '#ffebee', border: '1px solid #ffcdd2', padding: '8px', borderRadius: '8px', fontSize: '10px', color: '#c62828' }}>
-                  🎫 Support Ticket {chatTicketCreated} Raised.
-                </div>
-              )}
+              </div>
             </div>
-            <form onSubmit={handleChatSubmit} className="guruai-docked-footer" style={{ display: 'flex', gap: '6px' }}>
-              <input 
-                type="text" 
-                value={chatInput}
-                onChange={e => setChatInput(e.target.value)}
-                placeholder="Ask coordinates/emergency support..."
-                style={{ flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid #ebdcd0', fontSize: '11px', outline: 'none' }}
-              />
-              <button type="submit" className="btn-primary" style={{ padding: '8px 12px', fontSize: '11px' }}>Send</button>
-            </form>
+          )}
+
           </div>
-        )}
+        </div>
       </div>
     );
   };
@@ -632,8 +933,8 @@ export default function DevoteeApp() {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative', backgroundColor: '#faf6f0' }}>
         
-        {/* Header & Search Bar (hidden on full-screen sub-screens like purohit-profile, send-request, booking-confirmed, samagri-tracking) */}
-        {!['purohit-profile', 'send-request', 'booking-confirmed', 'samagri-tracking'].includes(homeSubScreen) && (
+        {/* Header & Search Bar (hidden on full-screen sub-screens like purohit-profile, send-request, booking-confirmed, samagri-tracking, video) */}
+        {!['purohit-profile', 'send-request', 'booking-confirmed', 'samagri-tracking', 'video'].includes(homeSubScreen) && (
           <>
             <div style={{ backgroundColor: '#faf6f0', padding: '12px 16px 6px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -731,6 +1032,13 @@ export default function DevoteeApp() {
                         <strong style={{ fontSize: '12.5px', color: 'white' }}>Out for delivery</strong>
                       </div>
                     </div>
+
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setHomeSubScreen('video'); }}
+                      style={{ width: '100%', marginTop: '12px', padding: '10px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.08)', color: 'white', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                    >
+                      <Video size={13} /> Join Online Pooja (Live now)
+                    </button>
                   </div>
 
                   {/* 4 Quick Action Buttons */}
@@ -774,18 +1082,58 @@ export default function DevoteeApp() {
                       </span>
                     </div>
 
-                    {/* Card 4: Track Order */}
+                    {/* Card 4: Paduka AI */}
                     <div 
-                      onClick={() => setHomeSubScreen('track')}
+                      onClick={() => setHomeSubScreen('ai-concierge')}
                       style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '14px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                     >
-                      <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#f5efe6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <span style={{ fontSize: '14px' }}>📦</span>
+                      <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#5d4037', color: '#ffd54f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span style={{ fontSize: '14px' }}>✦</span>
                       </div>
                       <span style={{ fontSize: '10.5px', fontWeight: 'bold', color: '#2b1c12', textAlign: 'center', lineHeight: 1.2 }}>
-                        Track<br/>Order
+                        Paduka<br/>AI
                       </span>
                     </div>
+                  </div>
+
+                  {/* Paduka AI Concierge Banner */}
+                  <div 
+                    onClick={() => setHomeSubScreen('ai-concierge')}
+                    style={{ background: 'linear-gradient(135deg, #5d4037 0%, #3e2119 100%)', borderRadius: '22px', padding: '16px 18px', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', boxShadow: '0 4px 14px rgba(62, 33, 25, 0.2)' }}
+                  >
+                    <div style={{ flex: 1, paddingRight: '12px' }}>
+                      <span style={{ fontSize: '9.5px', color: '#ffd54f', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
+                        ✦ PADUKA AI CONCIERGE
+                      </span>
+                      <strong style={{ fontSize: '14px', color: 'white', display: 'block', marginBottom: '2px', fontFamily: 'Playfair Display, serif' }}>
+                        Auspicious Dates & Ritual Assistant
+                      </strong>
+                      <span style={{ fontSize: '10.5px', color: '#d4c4b5', display: 'block' }}>
+                        Replies in your language · Auto-finds Purohits
+                      </span>
+                    </div>
+                    <button style={{ padding: '8px 14px', borderRadius: '16px', backgroundColor: '#ffd54f', color: '#3e2119', border: 'none', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                      Ask AI →
+                    </button>
+                  </div>
+
+                  {/* Today's Panchangam Card Banner */}
+                  <div 
+                    onClick={() => setHomeSubScreen('panchangam')}
+                    style={{ backgroundColor: '#3e2119', borderRadius: '22px', padding: '16px 18px', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', boxShadow: '0 4px 14px rgba(62, 33, 25, 0.2)' }}
+                  >
+                    <div>
+                      <span style={{ fontSize: '9.5px', color: '#ffd54f', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
+                        TODAY'S PANCHANGAM 🌙
+                      </span>
+                      <strong style={{ fontSize: '15px', color: '#f3e6d8', display: 'block', fontFamily: 'Playfair Display, serif' }}>
+                        Kārtika · Śukla Pakṣa · Daśamī
+                      </strong>
+                      <span style={{ fontSize: '10.5px', color: '#d4c4b5', display: 'block', marginTop: '2px' }}>
+                        Rāhukālam: 09:00–10:30 · Abhijit ✓
+                      </span>
+                    </div>
+                    <span style={{ fontSize: '16px', color: '#ffd54f' }}>›</span>
                   </div>
 
                   {/* Festivals Near You Section */}
@@ -1054,31 +1402,31 @@ export default function DevoteeApp() {
                 </div>
               )}
 
-              {/* Sub Screen: PUROHIT PROFILE (07) */}
+              {/* Sub Screen: PUROHIT PROFILE (07: PUROHIT DETAIL - DEVOTEE VIEW) */}
               {homeSubScreen === 'purohit-profile' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', margin: '0 -16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', margin: '0 -16px' }}>
                   {/* Hero Banner with Overlay Buttons */}
-                  <div style={{ height: '140px', background: 'linear-gradient(180deg, #5d3023 0%, #a35d3d 100%)', position: 'relative', zIndex: 1, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <button onClick={() => setHomeSubScreen('main')} style={{ width: '32px', height: '32px', borderRadius: '50%', border: 'none', backgroundColor: 'rgba(0,0,0,0.3)', color: 'white', fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ height: '150px', background: 'linear-gradient(180deg, #4a2a20 0%, #a35d3d 100%)', position: 'relative', zIndex: 1, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <button onClick={() => setHomeSubScreen('main')} style={{ width: '34px', height: '34px', borderRadius: '50%', border: 'none', backgroundColor: 'rgba(0,0,0,0.35)', color: 'white', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       ←
                     </button>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <button style={{ width: '32px', height: '32px', borderRadius: '50%', border: 'none', backgroundColor: 'rgba(0,0,0,0.3)', color: 'white', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <button style={{ width: '34px', height: '34px', borderRadius: '50%', border: 'none', backgroundColor: 'rgba(0,0,0,0.35)', color: 'white', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         ♡
                       </button>
-                      <button style={{ width: '32px', height: '32px', borderRadius: '50%', border: 'none', backgroundColor: 'rgba(0,0,0,0.3)', color: 'white', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <button style={{ width: '34px', height: '34px', borderRadius: '50%', border: 'none', backgroundColor: 'rgba(0,0,0,0.35)', color: 'white', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         ⇡
                       </button>
                     </div>
                   </div>
 
                   {/* Overlapping Profile Info Header */}
-                  <div style={{ padding: '0 16px', marginTop: '-45px', position: 'relative', zIndex: 10 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '10px', position: 'relative', zIndex: 10 }}>
-                      <div style={{ width: '80px', height: '80px', borderRadius: '24px', border: '4px solid white', backgroundColor: '#f2ebe1', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', position: 'relative', zIndex: 20 }}>
-                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div style={{ padding: '0 16px', marginTop: '-50px', position: 'relative', zIndex: 10 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '12px' }}>
+                      <div style={{ width: '84px', height: '84px', borderRadius: '24px', border: '4px solid white', backgroundColor: '#f2ebe1', overflow: 'hidden', boxShadow: '0 4px 14px rgba(0,0,0,0.12)' }}>
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       </div>
-                      <span style={{ backgroundColor: '#00897b', color: 'white', fontSize: '10px', fontWeight: 'bold', padding: '4px 10px', borderRadius: '12px', letterSpacing: '0.5px', position: 'relative', zIndex: 10 }}>
+                      <span style={{ backgroundColor: '#00897b', color: 'white', fontSize: '10.5px', fontWeight: 'bold', padding: '4px 10px', borderRadius: '12px', letterSpacing: '0.5px' }}>
                         KYC ✓
                       </span>
                     </div>
@@ -1101,7 +1449,7 @@ export default function DevoteeApp() {
                         { label: 'Replies', val: '15 min' }
                       ].map((st, i) => (
                         <div key={i} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '10px 4px', textAlign: 'center', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                          <strong style={{ fontSize: '13px', color: '#2b1c12', display: 'block' }}>{st.val}</strong>
+                          <strong style={{ fontSize: '13.5px', color: '#2b1c12', display: 'block' }}>{st.val}</strong>
                           <span style={{ fontSize: '10px', color: '#8c7e73', marginTop: '2px', display: 'block' }}>{st.label}</span>
                         </div>
                       ))}
@@ -1139,11 +1487,11 @@ export default function DevoteeApp() {
                     </span>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {[
-                        '✓ Veda Bhushana · Sringeri Peetham',
+                        '✓ Veda Bhushana - Sringeri Peetham',
                         '✓ Ghanapathi certification (2008)',
                         '✓ Purohit Sangha member #4421'
                       ].map((cred, idx) => (
-                        <div key={idx} style={{ backgroundColor: '#f7efe6', borderRadius: '16px', padding: '10px 14px', fontSize: '11.5px', color: '#2b1c12', fontWeight: '500' }}>
+                        <div key={idx} style={{ backgroundColor: '#f7efe6', borderRadius: '16px', padding: '10px 14px', fontSize: '11.5px', color: '#4a382c', fontWeight: '500' }}>
                           {cred}
                         </div>
                       ))}
@@ -1151,23 +1499,78 @@ export default function DevoteeApp() {
                   </div>
 
                   {/* POOJAS OFFERED Section */}
-                  <div style={{ padding: '0 16px 20px 16px' }}>
+                  <div style={{ padding: '0 16px' }}>
                     <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px', display: 'block', marginBottom: '8px' }}>
                       POOJAS OFFERED
                     </span>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {[
-                        { name: 'Satyanarayana Pooja', sub: '~ 2h 30m · ★ 4.9 (312)' },
-                        { name: 'Griha Pravesh', sub: '~ 3h · ★ 4.8 (188)' }
+                        { name: 'Satyanarayana Pooja', sub: '- 2h 30m · ★ 4.9 (312)' },
+                        { name: 'Griha Pravesh', sub: '- 3h · ★ 4.8 (188)' },
+                        { name: 'Ganapathi Homa', sub: '- 2h · ★ 4.9 (245)' },
+                        { name: 'Wedding (full)', sub: 'Full day · ★ 5.0 (42)' }
                       ].map((pj, i) => (
                         <div key={i} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <div>
                             <strong style={{ fontSize: '13px', color: '#2b1c12', display: 'block' }}>{pj.name}</strong>
                             <span style={{ fontSize: '10.5px', color: '#8c7e73', marginTop: '2px', display: 'block' }}>{pj.sub}</span>
                           </div>
-                          <span style={{ fontSize: '11px', color: '#2e7d32', fontWeight: 'bold' }}>
+                          <span style={{ fontSize: '11px', color: '#00897b', fontWeight: 'bold' }}>
                             Quote after review
                           </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tradition Dakshina Banner */}
+                  <div style={{ padding: '0 16px' }}>
+                    <div style={{ backgroundColor: '#e8f8f2', border: '1px solid #b2dfdb', borderRadius: '18px', padding: '12px 14px' }}>
+                      <p style={{ margin: 0, fontSize: '11.5px', color: '#00695c', lineHeight: 1.45, fontWeight: '500' }}>
+                        As per tradition, dakshina is decided directly between devotee & purohit on the confirmation call — never fixed on-screen.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* PHOTOS FROM PAST POOJAS Section */}
+                  <div style={{ padding: '0 16px' }}>
+                    <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px', display: 'block', marginBottom: '8px' }}>
+                      PHOTOS FROM PAST POOJAS
+                    </span>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                      {[
+                        'https://images.unsplash.com/photo-1608985580556-96a6669c5e3d?auto=format&fit=crop&w=300&q=80',
+                        'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80',
+                        'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=300&q=80',
+                        'https://images.unsplash.com/photo-1514533450685-4493e01d1fdc?auto=format&fit=crop&w=300&q=80',
+                        'https://images.unsplash.com/photo-1609137144813-7d9921338f24?auto=format&fit=crop&w=300&q=80',
+                        'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=300&q=80'
+                      ].map((img, i) => (
+                        <div key={i} style={{ width: '100%', aspectRatio: '1', borderRadius: '14px', overflow: 'hidden', backgroundColor: '#f2ebe1' }}>
+                          <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* REVIEWS Section */}
+                  <div style={{ padding: '0 16px 20px 16px' }}>
+                    <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.8px', display: 'block', marginBottom: '8px' }}>
+                      REVIEWS
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {[
+                        { name: 'Meera R.', stars: '5★', text: 'Very detailed Satyanarayana. Explained each step in Kannada.' },
+                        { name: 'Suresh K.', stars: '5★', text: 'Griha pravesh was flawless. Punctual and pure.' }
+                      ].map((rev, i) => (
+                        <div key={i} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <strong style={{ fontSize: '13px', color: '#2b1c12' }}>{rev.name}</strong>
+                            <span style={{ fontSize: '11px', color: '#2b1c12', fontWeight: 'bold' }}>{rev.stars}</span>
+                          </div>
+                          <p style={{ margin: 0, fontSize: '11.5px', color: '#70665c', lineHeight: 1.4 }}>
+                            {rev.text}
+                          </p>
                         </div>
                       ))}
                     </div>
@@ -1177,7 +1580,7 @@ export default function DevoteeApp() {
                   <div style={{ position: 'sticky', bottom: 0, left: 0, right: 0, backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '12px 16px', display: 'flex', gap: '10px', zIndex: 20 }}>
                     <button 
                       onClick={() => setChatOpen(true)}
-                      style={{ padding: '12px 20px', borderRadius: '24px', border: '1.5px solid #36211a', backgroundColor: 'white', color: '#36211a', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
+                      style={{ padding: '12px 24px', borderRadius: '24px', border: '1.5px solid #36211a', backgroundColor: 'white', color: '#36211a', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
                     >
                       Chat
                     </button>
@@ -1690,7 +2093,7 @@ export default function DevoteeApp() {
                     <h3 style={{ fontSize: '14px', fontWeight: 'bold', margin: 0 }}>Track Samagri Order</h3>
                   </div>
                   <div style={{ background: 'white', borderRadius: '14px', border: '1px solid #ebdcd0', padding: '14px' }}>
-                    <div style={{ display: 'flex', justify: 'space-between', borderBottom: '1px solid #eee', paddingBottom: '8px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #eee', paddingBottom: '8px', marginBottom: '12px' }}>
                       <div>
                         <span style={{ fontSize: '9px', color: '#70665c' }}>ORDER ID</span>
                         <strong style={{ fontSize: '12px', display: 'block' }}>#ORD-90218</strong>
@@ -1724,38 +2127,266 @@ export default function DevoteeApp() {
                 </div>
               )}
 
-              {/* Sub Screen 3: Online Pooja Video Stream */}
-              {homeSubScreen === 'video' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', background: '#0a0402', color: 'white', borderRadius: '14px', padding: '10px' }}>
-                  <div style={{ display: 'flex', justify: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '11px', color: '#ffb300' }}>🔴 remote ritual call live</span>
-                    <button onClick={() => setHomeSubScreen('main')} style={{ background: 'none', border: 'none', color: 'white', fontSize: '16px', cursor: 'pointer' }}>×</button>
-                  </div>
-                  
-                  {/* Video View Feed */}
-                  <div style={{ height: '180px', backgroundColor: '#1e140f', borderRadius: '10px', position: 'relative', overflow: 'hidden' }}>
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justify: 'center', color: '#c9b9ad', fontSize: '11px' }}>
-                      [ simulated video feed: Pt. Anantha Sharma chanting mantras ]
+              {/* SCREEN 24: PADUKA AI CONCIERGE */}
+              {homeSubScreen === 'ai-concierge' && (
+                <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: '580px', backgroundColor: '#faf6f0', borderRadius: '24px', overflow: 'hidden' }}>
+                  {/* Top Bar */}
+                  <div style={{ backgroundColor: 'white', borderBottom: '1px solid #ebdcd0', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <button onClick={() => setHomeSubScreen('main')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>←</button>
+                    <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#5d4037', border: '1px solid #d4af37', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', color: '#ffd54f', flexShrink: 0 }}>
+                      ✦
                     </div>
-                    {/* Devotee PiP Feed */}
-                    <div style={{ position: 'absolute', bottom: '8px', right: '8px', width: '50px', height: '70px', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: '6px', border: '1px solid white' }}></div>
-                  </div>
-
-                  {/* Overlay Panchangam */}
-                  <div style={{ background: 'rgba(255,255,255,0.08)', borderRadius: '8px', padding: '8px', fontSize: '10px' }}>
-                    <strong style={{ color: '#ffd54f' }}>Mantra Guidance Panchangam:</strong>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '4px' }}>
-                      <div>Tithi: Saptami</div>
-                      <div>Nakshatra: Rohini</div>
-                      <div>Yoga: Siddha</div>
-                      <div>Auspicious Muhurtha: Now</div>
+                    <div>
+                      <h3 style={{ fontSize: '15px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                        Paduka AI · Spiritual concierge
+                      </h3>
+                      <span style={{ fontSize: '10.5px', color: '#2e7d32', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '1px' }}>
+                        <span>🟢</span> Online · replies in your language
+                      </span>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    <button onClick={() => alert('Mic muted')} style={{ flex: 1, padding: '8px', background: '#3e2723', border: 'none', color: 'white', borderRadius: '6px', fontSize: '10px' }}>Mute Mic</button>
-                    <button onClick={() => alert('Camera disabled')} style={{ flex: 1, padding: '8px', background: '#3e2723', border: 'none', color: 'white', borderRadius: '6px', fontSize: '10px' }}>Stop Cam</button>
+                  {/* Chat Messages Container */}
+                  <div className="custom-scroll" style={{ flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto' }}>
+                    {/* User Bubble 1 */}
+                    <div style={{ alignSelf: 'flex-end', backgroundColor: '#3e2119', color: 'white', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', maxWidth: '82%', fontSize: '12.5px', lineHeight: 1.45, boxShadow: '0 2px 8px rgba(62,33,25,0.15)' }}>
+                      What's the best muhurtham for a housewarming next week?
+                    </div>
+
+                    {/* AI Message 1 */}
+                    <div style={{ alignSelf: 'flex-start', backgroundColor: 'white', border: '1px solid #ebdcd0', color: '#2b1c12', padding: '14px 16px', borderRadius: '18px 18px 18px 4px', maxWidth: '90%', fontSize: '12px', lineHeight: 1.5, boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                      <p style={{ margin: '0 0 8px 0' }}>
+                        Based on your location (Bengaluru) and next week's panchangam, the most auspicious slots are:
+                      </p>
+                      <div style={{ backgroundColor: '#faf6f0', padding: '8px 12px', borderRadius: '10px', marginBottom: '8px' }}>
+                        <strong>Thu 18 Dec · 07:12–08:48 AM</strong> <span style={{ color: '#70665c' }}>(Amrita)</span><br />
+                        <strong>Sat 20 Dec · 06:24–07:36 AM</strong> <span style={{ color: '#70665c' }}>(Shubha)</span>
+                      </div>
+                      <p style={{ margin: 0 }}>
+                        Shall I find a Kannada-speaking Purohit for one of these?
+                      </p>
+                    </div>
+
+                    {/* User Bubble 2 */}
+                    <div style={{ alignSelf: 'flex-end', backgroundColor: '#3e2119', color: 'white', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', maxWidth: '82%', fontSize: '12.5px', lineHeight: 1.45, boxShadow: '0 2px 8px rgba(62,33,25,0.15)' }}>
+                      Yes, Saturday please.
+                    </div>
+
+                    {/* AI Message 2 */}
+                    <div style={{ alignSelf: 'flex-start', backgroundColor: 'white', border: '1px solid #ebdcd0', color: '#2b1c12', padding: '14px 16px', borderRadius: '18px 18px 18px 4px', maxWidth: '90%', fontSize: '12px', lineHeight: 1.5, boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                      <p style={{ margin: '0 0 6px 0' }}>
+                        Found 4 verified Purohits available Sat 20 Dec 06:24 AM near Jayanagar.
+                      </p>
+                      <div style={{ backgroundColor: '#faf6f0', padding: '10px 12px', borderRadius: '12px', marginBottom: '10px' }}>
+                        <span style={{ fontSize: '11px', color: '#8c7e73', fontWeight: 'bold' }}>Top pick:</span><br />
+                        <strong style={{ fontSize: '13px', color: '#2b1c12' }}>Pt. Shivakumar Sharma</strong> · <span style={{ color: '#d97706', fontWeight: 'bold' }}>⭐ 4.9</span> · ₹4,500 · speaks Kannada, Sanskrit.
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button onClick={() => setHomeSubScreen('purohit-profile')} style={{ padding: '8px 14px', borderRadius: '18px', backgroundColor: '#36211a', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                          View profile
+                        </button>
+                        <button onClick={() => setActiveTab('purohits')} style={{ padding: '8px 14px', borderRadius: '18px', backgroundColor: 'white', color: '#36211a', border: '1px solid #ebdcd0', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                          See all 4
+                        </button>
+                      </div>
+                    </div>
                   </div>
+
+                  {/* Suggestion Chips */}
+                  <div style={{ display: 'flex', gap: '8px', padding: '8px 16px', overflowX: 'auto', backgroundColor: '#faf6f0' }} className="custom-scroll">
+                    {['Samagri list', 'What is Satyanarayana Vratham?', 'Nearest temples'].map((chip, idx) => (
+                      <button key={idx} style={{ padding: '6px 12px', borderRadius: '16px', backgroundColor: 'white', border: '1px solid #ebdcd0', fontSize: '10.5px', color: '#5d4037', fontWeight: '500', whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Bottom Input Bar */}
+                  <div style={{ backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ fontSize: '18px', cursor: 'pointer' }}>🎙️</span>
+                    <input
+                      type="text"
+                      placeholder="Ask anything — rituals, dates, samagri..."
+                      style={{ flex: 1, border: 'none', background: '#f5efe6', padding: '10px 16px', borderRadius: '20px', outline: 'none', fontSize: '12px', color: '#2b1c12' }}
+                    />
+                    <button style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#36211a', color: 'white', border: 'none', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      ➤
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* SCREEN 25: PANCHANGAM & FESTIVALS */}
+              {homeSubScreen === 'panchangam' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '4px' }}>
+                  {/* Header */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <button onClick={() => setHomeSubScreen('main')} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#2b1c12' }}>←</button>
+                    <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
+                      Panchangam & Festivals
+                    </h2>
+                  </div>
+
+                  {/* Dark Brown Panchangam Card */}
+                  <div style={{ backgroundColor: '#3e2119', borderRadius: '24px', padding: '20px 18px', color: 'white', boxShadow: '0 8px 24px rgba(62,33,25,0.25)', position: 'relative', overflow: 'hidden' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '9.5px', color: '#ffd54f', fontWeight: 'bold', letterSpacing: '1px' }}>
+                        TODAY'S PANCHANGAM
+                      </span>
+                      <span style={{ fontSize: '22px' }}>🌙</span>
+                    </div>
+
+                    <h1 style={{ fontSize: '22px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: '0 0 16px 0', color: '#f3e6d8' }}>
+                      Kārtika · Śukla Pakṣa · Daśamī
+                    </h1>
+
+                    {/* 2x3 Grid of rounded cards inside dark container */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                      {[
+                        { label: 'TITHI', val: 'Daśamī → 18:42' },
+                        { label: 'NAKṢATRA', val: 'Uttarāṣāḍha' },
+                        { label: 'YOGA', val: 'Śubha' },
+                        { label: 'KARANA', val: 'Taitila' },
+                        { label: 'RĀHUKĀLAM', val: '09:00–10:30' },
+                        { label: 'ABHIJIT', val: '11:48–12:36 ✓' }
+                      ].map((item, idx) => (
+                        <div key={idx} style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '16px', padding: '10px 12px' }}>
+                          <span style={{ fontSize: '8.5px', color: '#d4c4b5', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block', marginBottom: '2px' }}>
+                            {item.label}
+                          </span>
+                          <strong style={{ fontSize: '12px', color: 'white' }}>
+                            {item.val}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* FESTIVALS NEAR YOU */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontSize: '11px', color: '#8c7e73', fontWeight: 'bold', letterSpacing: '0.8px' }}>FESTIVALS NEAR YOU</span>
+                        <span style={{ fontSize: '11px', color: '#2b1c12', fontWeight: 'bold' }}>· 📍 HYDERABAD</span>
+                      </div>
+                      <span style={{ fontSize: '11px', color: '#b8894a', fontWeight: 'bold', cursor: 'pointer' }}>See all</span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {[
+                        { name: 'Bathukamma', badge: 'STATE', desc: 'Telangana · Statewide · In 3 days', icon: '🪔' },
+                        { name: 'Yadadri Brahmotsavam', badge: 'REGIONAL', desc: 'Yadadri · 42 km · In 6 days', icon: '🪔' },
+                        { name: 'Medaram Jatara', badge: 'STATE', desc: 'Warangal · 148 km · In 2 months', icon: '🪔' },
+                        { name: 'Karthika Pournami', badge: 'NATIONAL', desc: 'Pan-India · In 12 days', icon: '🪔' }
+                      ].map((fest, idx) => (
+                        <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '20px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 8px rgba(54, 33, 26, 0.03)' }}>
+                          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                            <div style={{ width: '42px', height: '42px', borderRadius: '50%', backgroundColor: '#faf5ee', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0 }}>
+                              {fest.icon}
+                            </div>
+                            <div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <strong style={{ fontSize: '13.5px', color: '#2b1c12' }}>{fest.name}</strong>
+                                <span style={{ fontSize: '8.5px', backgroundColor: '#f5efe6', color: '#5d4037', padding: '2px 6px', borderRadius: '6px', fontWeight: 'bold' }}>{fest.badge}</span>
+                              </div>
+                              <span style={{ fontSize: '10.5px', color: '#70665c', display: 'block', marginTop: '2px' }}>{fest.desc}</span>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => { setHomeSubScreen('purohit-profile'); }}
+                            style={{ padding: '8px 16px', borderRadius: '18px', backgroundColor: '#36211a', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '11.5px', cursor: 'pointer' }}
+                          >
+                            Book
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SCREEN 17: MY PROFILE (DEVOTEE ACCOUNT SCREEN) */}
+              {homeSubScreen === 'profile' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '4px' }}>
+                  {/* Devotee Header Card */}
+                  <div style={{ backgroundColor: '#36211a', borderRadius: '24px', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 6px 18px rgba(54, 33, 26, 0.2)' }}>
+                    <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+                      <div style={{ width: '54px', height: '54px', borderRadius: '50%', backgroundColor: '#b8860b', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 'bold', fontFamily: 'Playfair Display, serif', flexShrink: 0, border: '2px solid rgba(255,255,255,0.2)' }}>
+                        RK
+                      </div>
+                      <div>
+                        <strong style={{ fontSize: '18px', color: 'white', fontFamily: 'Playfair Display, serif', display: 'block' }}>Ramesh Kumar</strong>
+                        <span style={{ fontSize: '11.5px', color: '#d4c4b5', display: 'block', marginTop: '2px' }}>+91 98450 12345 · Devotee</span>
+                      </div>
+                    </div>
+
+                    <button 
+                      onClick={() => alert('Editing profile details...')}
+                      style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)', color: 'white', border: 'none', borderRadius: '16px', padding: '6px 14px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      Edit
+                    </button>
+                  </div>
+
+                  {/* Account Menu List (White Pill Cards) */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {[
+                      { icon: '🌐', title: 'Language', val: 'English' },
+                      { icon: '📍', title: 'Saved addresses', val: '3' },
+                      { icon: '📜', title: 'My bookings', val: '12' },
+                      { icon: '🛍️', title: 'My orders', val: '8' },
+                      { icon: '💳', title: 'Payments & refunds', val: '' },
+                      { icon: '🔔', title: 'Notifications', val: 'On' },
+                      { icon: '🛡️', title: 'Privacy & security', val: '' },
+                      { icon: '❓', title: 'Help & support', val: '' },
+                      { icon: '🤝', title: 'Invite friends', val: 'Earn ₹100' }
+                    ].map((item, idx) => (
+                      <div 
+                        key={idx}
+                        onClick={() => alert(`Opening ${item.title}...`)}
+                        style={{
+                          backgroundColor: 'white',
+                          border: '1px solid #ebdcd0',
+                          borderRadius: '20px',
+                          padding: '14px 18px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          cursor: 'pointer',
+                          boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                        }}
+                      >
+                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                          <span style={{ fontSize: '16px' }}>{item.icon}</span>
+                          <strong style={{ fontSize: '13px', color: '#2b1c12' }}>{item.title}</strong>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          {item.val && <span style={{ fontSize: '11.5px', color: '#70665c' }}>{item.val}</span>}
+                          <span style={{ fontSize: '14px', color: '#a09488' }}>›</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Log out Button */}
+                  <button 
+                    onClick={() => alert('Logged out successfully.')}
+                    style={{
+                      width: '100%',
+                      padding: '14px',
+                      borderRadius: '24px',
+                      backgroundColor: 'white',
+                      border: '1.5px solid #ebdcd0',
+                      color: '#36211a',
+                      fontWeight: 'bold',
+                      fontSize: '13.5px',
+                      cursor: 'pointer',
+                      marginTop: '4px',
+                      marginBottom: '16px'
+                    }}
+                  >
+                    Log out
+                  </button>
                 </div>
               )}
             </div>
@@ -1892,179 +2523,104 @@ export default function DevoteeApp() {
               </div>
             </div>
 
-            {/* Slide 2: Stores (SCREEN 14: STORES · 3 TABS) */}
-            <div className="custom-scroll" style={{ width: '25%', height: '100%', overflowY: 'auto', padding: '12px 12px 90px 12px', boxSizing: 'border-box' }}>
+            {/* Slide 2: Stores (SCREEN 21: MARKETPLACE HUB) */}
+            <div className="custom-scroll" style={{ width: '25%', height: '100%', overflowY: 'auto', padding: '12px 16px 90px 16px', boxSizing: 'border-box' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {/* Header */}
-                <div>
-                  <h2 style={{ fontSize: '20px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0 }}>
-                    Pooja Stores
-                  </h2>
-                  <span style={{ fontSize: '11px', color: '#70665c' }}>Delivering to Jayanagar · 20-30 min</span>
+                {/* Top Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <span style={{ fontSize: '10px', color: '#a09488', fontWeight: 'bold', letterSpacing: '0.8px', display: 'block', marginBottom: '2px' }}>
+                      MARKETPLACE
+                    </span>
+                    <h2 style={{ fontSize: '22px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2b1c12', margin: 0, lineHeight: 1.2 }}>
+                      Verified vendors near you
+                    </h2>
+                  </div>
+                  {/* Location Badge */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: 'white', border: '1px solid #ebdcd0', padding: '6px 12px', borderRadius: '20px', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+                    <span style={{ fontSize: '12px' }}>📍</span>
+                    <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#2b1c12' }}>Jayanagar</span>
+                  </div>
                 </div>
 
-                {/* 3 Main Tabs: Pooja Store · Flowers · Nadaswaram */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', backgroundColor: '#f5efe6', borderRadius: '24px', padding: '4px' }}>
+                {/* Search Bar */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#fffdf8', border: '1px solid #ebdcd0', borderRadius: '24px', padding: '10px 16px', boxShadow: '0 2px 8px rgba(54, 33, 26, 0.03)' }}>
+                  <span style={{ fontSize: '14px', color: '#8c7e73' }}>🔍</span>
+                  <input
+                    type="text"
+                    placeholder='Search "banana leaves", "kumkum"...'
+                    style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: '12px', color: '#2b1c12', width: '100%', fontFamily: 'inherit' }}
+                  />
+                </div>
+
+                {/* SPONSORED · BOOSTED STORE Card */}
+                <div 
+                  onClick={() => {
+                    setCurrentStore({
+                      name: 'Sri Venkateswara Pooja Stores',
+                      rating: '4.8 (2.1k)',
+                      details: '₹99 min · 25 min'
+                    });
+                    setHomeSubScreen('store-detail');
+                  }}
+                  style={{ backgroundColor: '#fffdf8', border: '1px solid #e8dad0', borderRadius: '22px', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '4px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.04)' }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '9px', color: '#b8894a', fontWeight: 'bold', letterSpacing: '0.8px' }}>
+                      SPONSORED · BOOSTED STORE
+                    </span>
+                    <span style={{ fontSize: '10px', color: '#a09488' }}>Ad</span>
+                  </div>
+                  <strong style={{ fontSize: '16px', color: '#2b1c12', fontFamily: 'Playfair Display, serif' }}>
+                    Sri Venkateswara Pooja Stores
+                  </strong>
+                  <span style={{ fontSize: '11.5px', color: '#70665c' }}>
+                    ₹99 min · 25 min · <span style={{ color: '#d97706', fontWeight: 'bold' }}>★ 4.8 (2.1k)</span>
+                  </span>
+                </div>
+
+                {/* 12+ CATEGORY GRID (3 columns x 4 rows) */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
                   {[
-                    { id: 'pooja', label: 'Pooja Store', icon: '🕉' },
-                    { id: 'flowers', label: 'Flowers', icon: '🌸' },
-                    { id: 'nadaswaram', label: 'Nadaswaram', icon: '🎵' }
-                  ].map(tab => {
-                    const isActive = storeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        onClick={() => setStoreTab(tab.id)}
-                        style={{
-                          padding: '8px 4px',
-                          borderRadius: '20px',
-                          border: 'none',
-                          backgroundColor: isActive ? '#36211a' : 'transparent',
-                          color: isActive ? 'white' : '#70665c',
-                          fontWeight: 'bold',
-                          fontSize: '10.5px',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '4px',
-                          boxShadow: isActive ? '0 2px 6px rgba(54, 33, 26, 0.2)' : 'none'
-                        }}
-                      >
-                        <span>{tab.icon}</span>
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Category Filter Chips */}
-                <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }} className="custom-scroll">
-                  {[
-                    { id: 'all', label: 'All' },
-                    { id: 'kits', label: 'Samagri kits' },
-                    { id: 'idols', label: 'Idols' },
-                    { id: 'oils', label: 'Oils' },
-                    { id: 'copper', label: 'Copper' }
-                  ].map(c => {
-                    const isActive = storeCategory === c.id;
-                    return (
-                      <button
-                        key={c.id}
-                        onClick={() => setStoreCategory(c.id)}
-                        style={{
-                          padding: '6px 14px',
-                          borderRadius: '20px',
-                          backgroundColor: isActive ? '#36211a' : 'white',
-                          color: isActive ? 'white' : '#70665c',
-                          border: isActive ? 'none' : '1px solid #ebdcd0',
-                          fontWeight: 'bold',
-                          fontSize: '11px',
-                          whiteSpace: 'nowrap',
-                          cursor: 'pointer',
-                          boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
-                        }}
-                      >
-                        {c.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Store Cards List */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {/* Store Card 1 (SPONSORED - Shri Krishna Samagri) */}
-                  <div 
-                    onClick={() => {
-                      setCurrentStore({
-                        name: 'Shri Krishna Samagri',
-                        rating: '4.8 ★',
-                        details: '2.4 km · 20-30 min · Free delivery over ₹300'
-                      });
-                      setHomeSubScreen('store-detail');
-                    }}
-                    style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer', boxShadow: '0 6px 18px rgba(54, 33, 26, 0.06)' }}
-                  >
-                    <div style={{ height: '140px', backgroundColor: '#f3e9dc', position: 'relative', overflow: 'hidden' }}>
-                      <img src="https://images.unsplash.com/photo-1608985580556-96a6669c5e3d?auto=format&fit=crop&w=600&q=80" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      <span style={{ position: 'absolute', top: '10px', right: '10px', backgroundColor: '#36211a', color: 'white', fontSize: '9px', fontWeight: 'bold', padding: '3px 8px', borderRadius: '10px', letterSpacing: '0.5px' }}>
-                        SPONSORED
+                    { title: 'Pooja Samagri', icon: '🪔', category: 'samagri' },
+                    { title: 'Flowers & Garlands', icon: '🌸', category: 'flowers' },
+                    { title: 'Fruits', icon: '🍎', category: 'fruits' },
+                    { title: 'Homam materials', icon: '🔥', category: 'homam' },
+                    { title: 'Nadaswaram', icon: '🎺', category: 'nadaswaram' },
+                    { title: 'Decorations', icon: '🎋', category: 'decorations' },
+                    { title: 'Photography', icon: '📸', category: 'photography' },
+                    { title: 'Silver gifts', icon: '🥈', category: 'silver' },
+                    { title: 'Return gifts', icon: '🎁', category: 'return-gifts' },
+                    { title: 'Spiritual books', icon: '📚', category: 'books' },
+                    { title: 'Traditional wear', icon: '👘', category: 'wear' },
+                    { title: 'Astrology & Vastu', icon: '🔮', category: 'astrology' }
+                  ].map((cat, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => setHomeSubScreen('store-detail')}
+                      style={{
+                        backgroundColor: '#fffdf8',
+                        border: '1px solid #ebdcd0',
+                        borderRadius: '24px',
+                        padding: '16px 8px 12px 8px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '10px',
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 8px rgba(54, 33, 26, 0.03)',
+                        transition: 'transform 0.15s, boxShadow 0.15s'
+                      }}
+                    >
+                      <div style={{ width: '48px', height: '48px', borderRadius: '20px', backgroundColor: '#faf6f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+                        {cat.icon}
+                      </div>
+                      <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#2b1c12', textAlign: 'center', lineHeight: 1.25 }}>
+                        {cat.title}
                       </span>
                     </div>
-                    
-                    <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '15px', color: '#2b1c12' }}>Shri Krishna Samagri</strong>
-                        <span style={{ fontSize: '10.5px', backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
-                          4.8 ★
-                        </span>
-                      </div>
-                      <span style={{ fontSize: '11px', color: '#70665c' }}>Flowers · Oil · Incense · 2.4 km · 20-30 min</span>
-                      
-                      <div style={{ display: 'flex', gap: '6px', marginTop: '6px' }}>
-                        <span style={{ fontSize: '9.5px', backgroundColor: '#f5efe6', color: '#5d4037', padding: '3px 8px', borderRadius: '8px', fontWeight: 'bold' }}>FLAT ₹50 OFF</span>
-                        <span style={{ fontSize: '9.5px', backgroundColor: '#f5efe6', color: '#5d4037', padding: '3px 8px', borderRadius: '8px', fontWeight: 'bold' }}>FREE DELIVERY</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Store Card 2 (Om Shanti Stores) */}
-                  <div 
-                    onClick={() => {
-                      setCurrentStore({
-                        name: 'Om Shanti Stores',
-                        rating: '4.4 ★',
-                        details: '5.1 km · 20-30 min · Idols & Frames'
-                      });
-                      setHomeSubScreen('store-detail');
-                    }}
-                    style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.04)' }}
-                  >
-                    <div style={{ height: '140px', backgroundColor: '#f3e9dc', position: 'relative', overflow: 'hidden' }}>
-                      <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </div>
-                    
-                    <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '15px', color: '#2b1c12' }}>Om Shanti Stores</strong>
-                        <span style={{ fontSize: '10.5px', backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
-                          4.4 ★
-                        </span>
-                      </div>
-                      <span style={{ fontSize: '11px', color: '#70665c' }}>Idols · Frames · Copper · 5.1 km · 20-30 min</span>
-                    </div>
-                  </div>
-
-                  {/* Store Card 3 (Ganga Flowers) */}
-                  <div 
-                    onClick={() => {
-                      setCurrentStore({
-                        name: 'Ganga Flowers',
-                        rating: '4.7 ★',
-                        details: '1.2 km · 20-30 min · Fresh Flowers & Garlands'
-                      });
-                      setHomeSubScreen('store-detail');
-                    }}
-                    style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer', boxShadow: '0 4px 14px rgba(54, 33, 26, 0.04)' }}
-                  >
-                    <div style={{ height: '140px', backgroundColor: '#f3e9dc', position: 'relative', overflow: 'hidden' }}>
-                      <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </div>
-                    
-                    <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '15px', color: '#2b1c12' }}>Ganga Flowers</strong>
-                        <span style={{ fontSize: '10.5px', backgroundColor: '#e8f5e9', color: '#2e7d32', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
-                          4.7 ★
-                        </span>
-                      </div>
-                      <span style={{ fontSize: '11px', color: '#70665c' }}>Marigold · Jasmine · Rose · 1.2 km · 20-30 min</span>
-                      
-                      <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
-                        <span style={{ fontSize: '9.5px', backgroundColor: '#f5efe6', color: '#5d4037', padding: '3px 8px', borderRadius: '8px', fontWeight: 'bold' }}>20% OFF</span>
-                      </div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -2091,7 +2647,8 @@ export default function DevoteeApp() {
           </div>
         </div>
 
-        {/* Bottom Navigation matching mockup */}
+        {/* Bottom Navigation matching mockup (hidden during the immersive video call) */}
+        {homeSubScreen !== 'video' && (
         <div style={{ backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '8px 0 12px 0', display: 'flex', justifyContent: 'space-around', alignItems: 'center', position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 10 }}>
           {[
             { id: 'home', label: 'HOME', icon: '🔴' },
@@ -2100,14 +2657,23 @@ export default function DevoteeApp() {
             { id: 'darshan', label: 'LIVE', icon: '🔴' },
             { id: 'profile', label: 'YOU', icon: '⭕' }
           ].map(tab => {
-            const isActive = activeTab === tab.id || (tab.id === 'home' && activeTab === 'home');
+            const isActive = 
+              tab.id === 'profile' ? homeSubScreen === 'profile' :
+              tab.id === 'darshan' ? homeSubScreen === 'darshan' :
+              homeSubScreen === 'main' && activeTab === tab.id;
             return (
               <div 
                 key={tab.id} 
                 onClick={() => {
-                  if (tab.id === 'darshan') setHomeSubScreen('darshan');
-                  else if (tab.id === 'profile') setProfileModalOpen(true);
-                  else setActiveTab(tab.id);
+                  // Darshan/Profile are rendered inside the "Home" slide pane, so the
+                  // slide transform must also be pointed at 'home' or they're invisible
+                  // whenever you click LIVE/YOU from a different tab (Purohits/Stores/Bookings).
+                  if (tab.id === 'darshan') { setActiveTab('home'); setHomeSubScreen('darshan'); }
+                  else if (tab.id === 'profile') { setActiveTab('home'); setHomeSubScreen('profile'); }
+                  else {
+                    setHomeSubScreen('main');
+                    setActiveTab(tab.id);
+                  }
                 }}
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', cursor: 'pointer' }}
               >
@@ -2121,19 +2687,86 @@ export default function DevoteeApp() {
             );
           })}
         </div>
+        )}
       </div>
     );
   };
 
   return (
     <>
-      {renderMobile()}
+      {/* Tablet reuses the full desktop layout (built responsively) instead of the
+          thinner renderTablet() stub, which was missing sections and looked unfinished. */}
+      {(isDesktop || isTablet) ? renderDesktop() : renderMobile()}
+
+      {/* Online Pooja — full-viewport immersive live video room, shared by mobile & web */}
+      {homeSubScreen === 'video' && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 3000,
+          background: 'radial-gradient(circle at 50% 30%, #241209 0%, #0a0402 75%)',
+          color: 'white', display: 'flex', flexDirection: 'column', overflow: 'hidden'
+        }}>
+          {/* Top bar: LIVE badge + running timer, HD/Encrypted */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(211,47,47,0.92)', padding: '5px 12px', borderRadius: '20px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'white' }} />
+              <span style={{ fontSize: '11px', fontWeight: 'bold', letterSpacing: '0.4px' }}>LIVE · {formatCallTime(videoCallSeconds)}</span>
+            </div>
+            <span style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.65)', fontWeight: 600 }}>HD · Encrypted</span>
+          </div>
+
+          {/* Main video canvas */}
+          <div style={{ flex: 1, position: 'relative', minWidth: 0, minHeight: 0 }}>
+            {/* Self-view thumbnail */}
+            <div style={{ position: 'absolute', top: '10px', right: '24px', width: '76px', height: '100px', borderRadius: '14px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '6px' }}>
+              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.85)', fontWeight: 600, background: 'rgba(0,0,0,0.45)', padding: '2px 7px', borderRadius: '6px' }}>You</span>
+            </div>
+
+            {/* Sankalpam ticker */}
+            <div style={{ position: 'absolute', left: '24px', right: '24px', bottom: '20px', maxWidth: '520px' }}>
+              <span style={{ fontSize: '10px', color: '#ffb300', fontWeight: 'bold', letterSpacing: '0.6px', display: 'block', marginBottom: '5px' }}>
+                SANKALPAM · NOW RECITING
+              </span>
+              <p style={{ margin: 0, fontSize: '14px', color: '#f3e6d8', fontStyle: 'italic', lineHeight: 1.5 }}>
+                "Śrī govinda govinda... asmin vartamāne vyāvahārike..."
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '17px' }}>🪔</span>
+                <span style={{ fontSize: '17px' }}>🌸</span>
+                <span style={{ fontSize: '17px' }}>🪔</span>
+                <strong style={{ fontSize: '11.5px', color: 'white' }}>Pt. Anantha Sharma · Satyanarayana Vratam</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom control bar */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '14px', padding: '16px 16px 28px 16px' }}>
+            <button onClick={() => setVideoMicMuted(m => !m)} style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: videoMicMuted ? 'rgba(211,47,47,0.85)' : 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <Mic size={18} color="white" />
+            </button>
+            <button onClick={() => alert('Virtual offering sent to Pt. Anantha Sharma 🙏')} style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '18px' }}>
+              🍽
+            </button>
+            <button onClick={() => setVideoHandRaised(h => !h)} style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: videoHandRaised ? 'rgba(255,179,0,0.3)' : 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <Hand size={18} color={videoHandRaised ? '#ffb300' : 'white'} />
+            </button>
+            <button onClick={() => setChatOpen(true)} style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <MessageSquare size={18} color="white" />
+            </button>
+            <button onClick={() => alert('Flower toss sent 🌺')} style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '18px' }}>
+              🌺
+            </button>
+            <button onClick={() => setHomeSubScreen('main')} style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: '#d32f2f', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <X size={19} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Booking Form Modal */}
       {bookingModalOpen && selectedPurohit && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
           <form onSubmit={handleBookingSubmit} className="animate-slide-up" style={{ backgroundColor: 'white', borderRadius: '20px', padding: '24px', width: '100%', maxWidth: '440px', border: '1px solid #ebdcd0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', justify: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', paddingBottom: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', paddingBottom: '8px' }}>
               <strong style={{ fontSize: '14px' }}>Book: {selectedPurohit.name}</strong>
               <button type="button" onClick={() => setBookingModalOpen(false)} style={{ border: 'none', background: 'none', fontSize: '20px', fontWeight: 'bold', cursor: 'pointer' }}>×</button>
             </div>
@@ -2173,6 +2806,192 @@ export default function DevoteeApp() {
             <button type="submit" className="btn-primary" style={{ width: '100%', padding: '10px', fontSize: '12px', marginTop: '10px' }}>Submit Request</button>
           </form>
         </div>
+      )}
+
+      {/* Notifications Modal */}
+      {notificationsModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }} onClick={() => setNotificationsModalOpen(false)}>
+          <div className="animate-slide-up" onClick={e => e.stopPropagation()} style={{ backgroundColor: 'white', borderRadius: '20px', width: '100%', maxWidth: '400px', maxHeight: '70vh', border: '1px solid #ebdcd0', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #ebdcd0' }}>
+              <strong style={{ fontSize: '14px' }}>Notifications</strong>
+              <button type="button" onClick={() => setNotificationsModalOpen(false)} style={{ border: 'none', background: 'none', fontSize: '20px', fontWeight: 'bold', cursor: 'pointer', color: '#70665c' }}>×</button>
+            </div>
+            <div style={{ overflowY: 'auto', padding: '10px' }}>
+              {notifications.filter(n => n.targetRole === 'devotee').length === 0 ? (
+                <div style={{ textAlign: 'center', color: '#9a8a7a', fontSize: '12px', padding: '30px 16px' }}>No notifications yet.</div>
+              ) : (
+                notifications.filter(n => n.targetRole === 'devotee').map(n => (
+                  <div
+                    key={n.id}
+                    onClick={() => setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x))}
+                    style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '12px 10px', borderRadius: '10px', backgroundColor: n.read ? 'transparent' : '#fff8f0', cursor: 'pointer' }}
+                  >
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: n.read ? '#ebdcd0' : '#ff6f00', marginTop: '5px', flexShrink: 0 }} />
+                    <span style={{ fontSize: '12.5px', color: '#2b1c12', lineHeight: 1.5 }}>{n.message}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Modal */}
+      {profileModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }} onClick={() => setProfileModalOpen(false)}>
+          <div className="animate-slide-up" onClick={e => e.stopPropagation()} style={{ backgroundColor: 'white', borderRadius: '20px', width: '100%', maxWidth: '380px', border: '1px solid #ebdcd0', overflow: 'hidden' }}>
+            <div style={{ backgroundColor: '#faf3e4', borderBottom: '1px solid #ebdcd0', padding: '24px 20px', color: '#2a1a17', textAlign: 'center', position: 'relative' }}>
+              <button type="button" onClick={() => setProfileModalOpen(false)} style={{ position: 'absolute', top: '12px', right: '14px', border: 'none', background: 'none', fontSize: '20px', fontWeight: 'bold', cursor: 'pointer', color: '#70665c' }}>×</button>
+              <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#b8894a', color: '#fffdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '20px', margin: '0 auto 10px' }}>R</div>
+              <strong style={{ fontSize: '15px', display: 'block', color: '#2a1a17' }}>Ramesh Kumar</strong>
+              <span style={{ fontSize: '11px', color: '#70665c' }}>Yajamana Profile</span>
+            </div>
+            <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {[
+                { label: 'Phone', value: '+91 98450 12345' },
+                { label: 'Location', value: selectedLocation },
+                { label: 'Language', value: currentLanguage }
+              ].map(row => (
+                <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '8px 0', borderBottom: '1px solid #f5ede5' }}>
+                  <span style={{ color: '#70665c' }}>{row.label}</span>
+                  <strong style={{ color: '#2b1c12' }}>{row.value}</strong>
+                </div>
+              ))}
+              <button
+                onClick={() => { setProfileModalOpen(false); setOnboardingStep('role'); setViewState('launcher'); }}
+                style={{ marginTop: '6px', padding: '10px', background: '#f5ede5', border: '1px solid #ebdcd0', borderRadius: '10px', color: '#8b4513', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+              >
+                Switch Role / Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Right-Side Paduka AI Drawer Panel */}
+      {aiDrawerOpen && (
+        <>
+          {/* Dark Backdrop */}
+          <div
+            onClick={() => setAiDrawerOpen(false)}
+            style={{
+              position: 'fixed',
+              top: 0, left: 0, right: 0, bottom: 0,
+              backgroundColor: 'rgba(0, 0, 0, 0.45)',
+              backdropFilter: 'blur(2px)',
+              zIndex: 2999
+            }}
+          />
+
+          {/* Right Slide Drawer Block */}
+          <div
+            style={{
+              position: 'fixed',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: '100%',
+              maxWidth: '420px',
+              backgroundColor: '#faf6f0',
+              zIndex: 3000,
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '-8px 0 32px rgba(0, 0, 0, 0.25)',
+              animation: 'slideLeft 0.3s ease-out'
+            }}
+          >
+            {/* Drawer Header */}
+            <div style={{ backgroundColor: '#3e2119', padding: '16px 20px', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 10px rgba(0,0,0,0.15)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #d4af37', backgroundColor: '#5d4037', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', color: '#ffd54f' }}>
+                  ✦
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '16px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: 'white', margin: 0 }}>
+                    Paduka AI · Concierge
+                  </h3>
+                  <span style={{ fontSize: '10.5px', color: '#a3e0c4', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '1px' }}>
+                    <span>🟢</span> Online · replies in your language
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => setAiDrawerOpen(false)}
+                style={{ background: 'none', border: 'none', color: '#d4c4b5', fontSize: '24px', cursor: 'pointer', lineHeight: 1 }}
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Drawer Body - Chat Messages */}
+            <div className="custom-scroll" style={{ flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto' }}>
+              {/* User Bubble 1 */}
+              <div style={{ alignSelf: 'flex-end', backgroundColor: '#3e2119', color: 'white', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', maxWidth: '82%', fontSize: '12.5px', lineHeight: 1.45, boxShadow: '0 2px 8px rgba(62,33,25,0.15)' }}>
+                What's the best muhurtham for a housewarming next week?
+              </div>
+
+              {/* AI Message 1 */}
+              <div style={{ alignSelf: 'flex-start', backgroundColor: 'white', border: '1px solid #ebdcd0', color: '#2b1c12', padding: '14px 16px', borderRadius: '18px 18px 18px 4px', maxWidth: '90%', fontSize: '12px', lineHeight: 1.5, boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                <p style={{ margin: '0 0 8px 0' }}>
+                  Based on your location (Bengaluru) and next week's panchangam, the most auspicious slots are:
+                </p>
+                <div style={{ backgroundColor: '#faf6f0', padding: '8px 12px', borderRadius: '10px', marginBottom: '8px' }}>
+                  <strong>Thu 18 Dec · 07:12–08:48 AM</strong> <span style={{ color: '#70665c' }}>(Amrita)</span><br />
+                  <strong>Sat 20 Dec · 06:24–07:36 AM</strong> <span style={{ color: '#70665c' }}>(Shubha)</span>
+                </div>
+                <p style={{ margin: 0 }}>
+                  Shall I find a Kannada-speaking Purohit for one of these?
+                </p>
+              </div>
+
+              {/* User Bubble 2 */}
+              <div style={{ alignSelf: 'flex-end', backgroundColor: '#3e2119', color: 'white', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', maxWidth: '82%', fontSize: '12.5px', lineHeight: 1.45, boxShadow: '0 2px 8px rgba(62,33,25,0.15)' }}>
+                Yes, Saturday please.
+              </div>
+
+              {/* AI Message 2 */}
+              <div style={{ alignSelf: 'flex-start', backgroundColor: 'white', border: '1px solid #ebdcd0', color: '#2b1c12', padding: '14px 16px', borderRadius: '18px 18px 18px 4px', maxWidth: '90%', fontSize: '12px', lineHeight: 1.5, boxShadow: '0 3px 10px rgba(54, 33, 26, 0.04)' }}>
+                <p style={{ margin: '0 0 6px 0' }}>
+                  Found 4 verified Purohits available Sat 20 Dec 06:24 AM near Jayanagar.
+                </p>
+                <div style={{ backgroundColor: '#faf6f0', padding: '10px 12px', borderRadius: '12px', marginBottom: '10px' }}>
+                  <span style={{ fontSize: '11px', color: '#8c7e73', fontWeight: 'bold' }}>Top pick:</span><br />
+                  <strong style={{ fontSize: '13px', color: '#2b1c12' }}>Pt. Shivakumar Sharma</strong> · <span style={{ color: '#d97706', fontWeight: 'bold' }}>⭐ 4.9</span> · ₹4,500 · speaks Kannada, Sanskrit.
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button onClick={() => { setAiDrawerOpen(false); setHomeSubScreen('purohit-profile'); }} style={{ padding: '8px 14px', borderRadius: '18px', backgroundColor: '#36211a', color: 'white', border: 'none', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                    View profile
+                  </button>
+                  <button onClick={() => { setAiDrawerOpen(false); setActiveTab('purohits'); }} style={{ padding: '8px 14px', borderRadius: '18px', backgroundColor: 'white', color: '#36211a', border: '1px solid #ebdcd0', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                    See all 4
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Suggestion Chips */}
+            <div style={{ display: 'flex', gap: '8px', padding: '8px 16px', overflowX: 'auto', backgroundColor: '#faf6f0', borderTop: '1px solid #ebdcd0' }} className="custom-scroll">
+              {['Samagri list', 'What is Satyanarayana Vratham?', 'Nearest temples'].map((chip, idx) => (
+                <button key={idx} style={{ padding: '6px 12px', borderRadius: '16px', backgroundColor: 'white', border: '1px solid #ebdcd0', fontSize: '10.5px', color: '#5d4037', fontWeight: '500', whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                  {chip}
+                </button>
+              ))}
+            </div>
+
+            {/* Drawer Footer Input */}
+            <div style={{ backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span style={{ fontSize: '18px', cursor: 'pointer' }}>🎙️</span>
+              <input
+                type="text"
+                placeholder="Ask anything — rituals, dates, samagri..."
+                style={{ flex: 1, border: 'none', background: '#f5efe6', padding: '10px 16px', borderRadius: '20px', outline: 'none', fontSize: '12px', color: '#2b1c12' }}
+              />
+              <button style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#36211a', color: 'white', border: 'none', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                ➤
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </>
   );

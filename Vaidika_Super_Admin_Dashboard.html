@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gurupadukam — Super-admin Console (Trust &amp; Safety) UI/UX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martel:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a1a17; --maroon-950:#2a1a17; --maroon-900:#4a231d; --maroon-800:#5b2c22;
+    --gold-500:#b8894a; --gold-100:#f3e6d0;
+    --sand-50:#fffdf8; --sand-100:#faf3e4; --sand-200:#f3e7d0;
+    --line:rgba(42,26,23,0.12); --emerald:#0f9d6b; --red:#c0392b; --amber:#b8894a; --blue:#3b4ba0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--sand-100);color:var(--maroon-950);font-family:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  .wrap{max-width:1220px;margin:0 auto;padding:40px 24px 80px;}
+  .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(42,26,23,0.65);}
+  .eyebrow .bar{width:30px;height:1px;background:var(--gold-500);}
+  h1.title{font-family:'Martel',serif;font-size:34px;font-weight:800;letter-spacing:-.01em;margin:14px 0 10px;color:var(--maroon-950);}
+  p.lede{font-size:14px;line-height:1.7;color:rgba(42,26,23,0.65);max-width:800px;margin:0 0 8px;}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 40px;}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--maroon-900);}
+  .pill.gold{background:var(--gold-100);border-color:transparent;color:var(--maroon-900);}
+
+  .section-head{margin:56px 0 22px;}
+  .section-head h2{font-family:'Martel',serif;font-size:22px;font-weight:800;margin:8px 0 6px;}
+  .section-head p{font-size:13px;color:rgba(42,26,23,0.6);max-width:720px;line-height:1.6;margin:0;}
+
+  .console{width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 30px 60px -30px rgba(42,26,23,0.35);overflow:hidden;margin-bottom:12px;}
+  .ctopbar{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--sand-50);}
+  .cdot{width:9px;height:9px;border-radius:999px;background:var(--line);}
+  .curl{font-size:11px;color:rgba(42,26,23,0.4);margin-left:2px;}
+  .csearch{margin-left:auto;font-size:11.5px;color:rgba(42,26,23,0.4);background:var(--sand-100);border:1px solid var(--line);border-radius:8px;padding:6px 12px;width:220px;}
+  .cbell{font-size:14px;color:var(--maroon-900);position:relative;}
+  .cbell .dot{position:absolute;top:-2px;right:-4px;width:6px;height:6px;border-radius:999px;background:var(--red);}
+  .cavatar{width:26px;height:26px;border-radius:999px;background:var(--maroon-900);color:var(--sand-50);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
+
+  .cbody{display:grid;grid-template-columns:216px 1fr;min-height:200px;}
+  .cside{background:var(--maroon-950);color:var(--sand-50);padding:20px 14px;}
+  .cside .brand{display:flex;align-items:center;gap:8px;margin-bottom:22px;padding:0 6px;}
+  .cside .brand .lg{width:26px;height:26px;border-radius:8px;background:var(--gold-500);display:flex;align-items:center;justify-content:center;color:var(--maroon-950);font-weight:800;font-size:12px;}
+  .cside .brand .tt{font-size:12px;font-weight:700;}
+  .cside .brand .ss{font-size:9px;color:rgba(255,253,248,0.5);}
+  .navrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:12px;font-weight:600;color:rgba(255,253,248,0.62);margin-bottom:3px;}
+  .navrow.active{background:rgba(255,253,248,0.12);color:var(--sand-50);}
+  .navrow .cnt{margin-left:auto;background:var(--gold-500);color:var(--maroon-950);border-radius:999px;font-size:9px;font-weight:800;padding:1px 6px;}
+  .navrow .cnt.soft{background:rgba(255,253,248,0.14);color:var(--sand-50);}
+  .navrow .new{margin-left:auto;background:#0f9d6b;color:#fff;border-radius:999px;font-size:8px;font-weight:800;padding:1px 5px;letter-spacing:.03em;}
+  .navdiv{height:1px;background:rgba(255,253,248,0.1);margin:10px 4px;}
+
+  .cmain{padding:24px 26px 28px;}
+  .cmain h3{font-family:'Martel',serif;font-size:19px;margin:0 0 4px;}
+  .cmain .sub{font-size:12px;color:rgba(42,26,23,0.55);margin-bottom:18px;}
+
+  .dstat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px;}
+  .dstat-row.four{grid-template-columns:repeat(4,1fr);}
+  .dstat{background:var(--sand-100);border-radius:12px;padding:13px 14px;}
+  .dstat .v{font-family:'Martel',serif;font-size:20px;font-weight:800;}
+  .dstat .l{font-size:9.5px;font-weight:700;color:rgba(42,26,23,0.55);text-transform:uppercase;letter-spacing:.04em;margin-top:3px;}
+  .dstat.warn{background:var(--gold-100);}
+
+  .dtable{width:100%;border-collapse:collapse;font-size:12px;}
+  .dtable th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:rgba(42,26,23,0.5);padding:8px 10px;border-bottom:1px solid var(--line);}
+  .dtable td{padding:10px 10px;border-bottom:1px solid var(--line);color:var(--maroon-950);vertical-align:middle;}
+  .dtable tr:last-child td{border-bottom:none;}
+
+  .chip{font-size:8.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.03em;display:inline-block;}
+  .chip.ok{background:#e6f4ee;color:var(--emerald);}
+  .chip.warn{background:var(--gold-100);color:var(--maroon-900);}
+  .chip.bad{background:#fdecea;color:var(--red);}
+  .chip.info{background:#eef2ff;color:var(--blue);}
+  .chip.muted{background:rgba(42,26,23,0.08);color:rgba(42,26,23,0.5);}
+
+  .btn{font-size:10.5px;font-weight:800;padding:7px 13px;border-radius:8px;display:inline-block;}
+  .btn.primary{background:var(--maroon-950);color:var(--sand-50);}
+  .btn.gold{background:var(--gold-500);color:var(--maroon-950);}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--maroon-900);}
+  .btn.danger{background:#fdecea;color:var(--red);}
+  .btnrow{display:flex;gap:6px;}
+
+  .split{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;}
+  .card{background:var(--sand-100);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+  .card .ttl{font-size:12.5px;font-weight:700;}
+  .card .sub2{font-size:10.5px;color:rgba(42,26,23,0.55);margin-top:2px;}
+  .feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
+  .feed-item:last-child{border-bottom:none;}
+  .feed-dot{width:7px;height:7px;border-radius:999px;background:var(--gold-500);margin-top:5px;flex-shrink:0;}
+  .feed-t{font-size:11.5px;font-weight:600;}
+  .feed-s{font-size:10px;color:rgba(42,26,23,0.5);}
+
+  .drawer{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;}
+  .doclist{display:flex;flex-direction:column;gap:0;}
+  .docrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;}
+  .docrow:last-child{border-bottom:none;}
+  .field{margin-bottom:9px;}
+  .field label{font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(42,26,23,0.5);display:block;margin-bottom:4px;}
+  .field .val{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11.5px;font-weight:600;color:var(--maroon-950);}
+  .field .val.ph{color:rgba(42,26,23,0.4);font-weight:500;}
+
+  .barchart{display:flex;align-items:flex-end;gap:10px;height:120px;margin:6px 0 4px;}
+  .bar{flex:1;background:var(--gold-500);border-radius:6px 6px 2px 2px;position:relative;}
+  .bar .bv{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;}
+  .bar .bl{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:8.5px;color:rgba(42,26,23,0.5);font-weight:700;}
+  .bar.muted{background:rgba(42,26,23,0.15);}
+
+  .footer-note{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:11px;color:rgba(42,26,23,0.45);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow"><span class="bar"></span>12 · SUPER-ADMIN CONSOLE (EXPANDED)</div>
+  <h1 class="title">Trust &amp; Safety console — full admin dashboard</h1>
+  <p class="lede">Desktop website only, same rule as the rest of the platform spec — this is a data-dense back-office tool, not something to compress onto a phone. Expands the single admin screen from the original mockup into its full set of sections, including the two new queues the Booking Lifecycle and GuruAI Support modules require.</p>
+  <div class="badge-row">
+    <span class="pill gold">8 console sections</span>
+    <span class="pill">Desktop website only</span>
+    <span class="pill">Adds Support Tickets + Bookings oversight</span>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A1 · HOME</div>
+    <h2>Console overview</h2>
+    <p>Every queue's headline number in one place, plus a cross-queue "needs attention" feed so nothing waits unseen.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console</span>
+      <input class="csearch" placeholder="Search purohit, store, booking, ticket…" disabled>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow active">◎ &nbsp;Overview</div>
+        <div class="navrow">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="new">NEW</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Good afternoon, Admin</h3>
+        <div class="sub">Tuesday 17 Dec 2026 · here's what needs a decision today.</div>
+        <div class="dstat-row">
+          <div class="dstat warn"><div class="v">24</div><div class="l">Purohit KYC pending</div></div>
+          <div class="dstat warn"><div class="v">11</div><div class="l">Stores in review</div></div>
+          <div class="dstat"><div class="v">₹42k</div><div class="l">Boost revenue MTD</div></div>
+          <div class="dstat warn"><div class="v">3</div><div class="l">Disputes open</div></div>
+          <div class="dstat warn"><div class="v">8</div><div class="l">Support tickets open</div></div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="card" style="background:#fff;border:1px solid var(--line);">
+              <div class="ttl" style="margin-bottom:2px;">Needs attention</div>
+              <div class="feed-item"><div class="feed-dot" style="background:var(--red);"></div><div><div class="feed-t">Booking GPK-2026-04799 stuck in "Under review" 52h</div><div class="feed-s">Purohit hasn't responded — flagged by system</div></div></div>
+              <div class="feed-item"><div class="feed-dot" style="background:var(--red);"></div><div><div class="feed-t">Ticket GTK-2026-00113 — 2h left on SLA, unassigned</div><div class="feed-s">Delivery issue · High priority</div></div></div>
+              <div class="feed-item"><div class="feed-dot"></div><div><div class="feed-t">Pt. Naidu KYC — Aadhaar rejected, awaiting resubmission</div><div class="feed-s">Vijayawada · applied 4h ago</div></div></div>
+              <div class="feed-item"><div class="feed-dot"></div><div><div class="feed-t">Ganga Flowers boost payment failed</div><div class="feed-s">Retry scheduled tonight</div></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="ttl">Platform health</div>
+              <div class="sub2" style="margin-top:6px;">1,842 active purohits · 96 active stores</div>
+              <div class="sub2">612 bookings today · 91% confirm rate</div>
+              <div class="sub2">GuruAI auto-resolves 68% of chats without a ticket</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A2–A3 · TRUST &amp; SAFETY</div>
+    <h2>Purohit KYC review</h2>
+    <p>The queue from the original mockup, now a full sortable table, plus the applicant detail view it needs to actually approve or reject someone.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/kyc</span>
+      <input class="csearch" placeholder="Search purohit, store, booking, ticket…" disabled>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow active">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="new">NEW</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Purohit KYC</h3>
+        <div class="sub">24 pending · filter: All · Pending · Approved today · Rejected</div>
+        <table class="dtable">
+          <thead><tr><th>Purohit</th><th>City</th><th>Aadhaar</th><th>Guru lineage</th><th>Media</th><th>Applied</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Pt. Shivakumar Sharma</td><td>Bengaluru</td><td><span class="chip ok">✓</span></td><td><span class="chip ok">✓</span></td><td><span class="chip bad">✗</span></td><td>2d ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td>Pt. R. Iyer</td><td>Chennai</td><td><span class="chip ok">✓</span></td><td><span class="chip ok">✓</span></td><td><span class="chip ok">✓</span></td><td>1d ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td>Pt. Naidu</td><td>Vijayawada</td><td><span class="chip bad">✗</span></td><td><span class="chip muted">—</span></td><td><span class="chip muted">—</span></td><td>4h ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td>Pt. Ramesh Bhat</td><td>Mysuru</td><td><span class="chip ok">✓</span></td><td><span class="chip bad">✗</span></td><td><span class="chip ok">✓</span></td><td>6h ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td colspan="7" style="text-align:center;color:rgba(42,26,23,0.4);font-size:11px;">+ 20 more pending</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/kyc/pt-shivakumar-sharma</span>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow active">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="new">NEW</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Pt. Shivakumar Sharma</h3>
+        <div class="sub">Bengaluru · applied 2 days ago · Rig Veda, Ganapathi Homa, Satyanarayana · Kannada, Sanskrit</div>
+        <div class="drawer">
+          <div>
+            <div class="card" style="background:#fff;border:1px solid var(--line);">
+              <div class="ttl" style="margin-bottom:6px;">Documents</div>
+              <div class="doclist">
+                <div class="docrow">Aadhaar <span class="chip ok">Verified</span></div>
+                <div class="docrow">PAN <span class="chip ok">Verified</span></div>
+                <div class="docrow">Guru lineage certificate (Sringeri Peetham) <span class="chip ok">Verified</span></div>
+                <div class="docrow">Media — portrait &amp; pooja photos <span class="chip bad">0 uploaded</span></div>
+                <div class="docrow">Bank &amp; UPI <span class="chip ok">Verified</span></div>
+                <div class="docrow">Availability calendar <span class="chip ok">Submitted</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="field"><label>Admin note</label><div class="val ph">Add a note visible to other admins…</div></div>
+            <div class="card" style="background:var(--gold-100);"><div class="ttl" style="font-size:11px;">Blocking issue</div><div class="sub2">Cannot approve until Media step is complete — profile publishes with photos, per the Purohit Onboarding flow.</div></div>
+            <div class="btnrow" style="margin-top:8px;">
+              <span class="btn ghost">Request more info</span>
+              <span class="btn danger">Reject</span>
+              <span class="btn gold">Approve anyway</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A4 · MARKETPLACE TRUST</div>
+    <h2>Store approvals</h2>
+    <p>Same approval pattern as Purohit KYC, scoped to stores — this is what stands behind the "Stores onboard via super-admin approval" rule.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/stores</span>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow active">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="new">NEW</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Store approvals</h3>
+        <div class="sub">11 in review</div>
+        <table class="dtable">
+          <thead><tr><th>Store</th><th>City</th><th>Category</th><th>GST</th><th>Bank</th><th>Applied</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Annapurna Pooja Mart</td><td>Mysuru</td><td>Pooja Store</td><td><span class="chip ok">✓</span></td><td><span class="chip ok">✓</span></td><td>1d ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td>Sri Balaji Flowers</td><td>Chennai</td><td>Flowers</td><td><span class="chip ok">✓</span></td><td><span class="chip warn">Pending</span></td><td>3d ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td>Melody Nadaswaram Co.</td><td>Vijayawada</td><td>Nadaswaram</td><td><span class="chip ok">✓</span></td><td><span class="chip ok">✓</span></td><td>5h ago</td><td><div class="btnrow"><span class="btn gold">Approve</span><span class="btn ghost">Reject</span></div></td></tr>
+            <tr><td colspan="7" style="text-align:center;color:rgba(42,26,23,0.4);font-size:11px;">+ 8 more in review</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A5 · REVENUE</div>
+    <h2>Boosts &amp; billing</h2>
+    <p>Where the SPONSORED-slot revenue from the Stores section is tracked, billed and reconciled.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/boosts</span>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow active">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="new">NEW</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Boosts &amp; billing</h3>
+        <div class="sub">₹42,000 revenue this month · 18 active campaigns</div>
+        <div class="dstat-row four">
+          <div class="dstat"><div class="v">₹42k</div><div class="l">Revenue MTD</div></div>
+          <div class="dstat"><div class="v">18</div><div class="l">Active campaigns</div></div>
+          <div class="dstat"><div class="v">6.4%</div><div class="l">Avg. CTR</div></div>
+          <div class="dstat warn"><div class="v">1</div><div class="l">Failed payment</div></div>
+        </div>
+        <table class="dtable">
+          <thead><tr><th>Store</th><th>Plan</th><th>Spend MTD</th><th>Impressions</th><th>CTR</th><th>Renews</th></tr></thead>
+          <tbody>
+            <tr><td>Shri Krishna Samagri</td><td>Sponsored slot</td><td>₹4,200</td><td>12.4k</td><td>7.2%</td><td>20 Dec</td></tr>
+            <tr><td>Om Shanti Stores</td><td>Sponsored slot</td><td>₹3,100</td><td>9.8k</td><td>6.1%</td><td>18 Dec</td></tr>
+            <tr><td>Ganga Flowers</td><td>Sponsored slot</td><td>₹2,800</td><td>8.5k</td><td>5.4%</td><td><span class="chip bad">Payment failed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A6 · TRUST &amp; SAFETY</div>
+    <h2>Disputes</h2>
+    <p>Anything contested — a dakshina disagreement, an undelivered order, a swap complaint — lands here for manual resolution.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/disputes</span>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow active">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="new">NEW</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Disputes</h3>
+        <div class="sub">3 open</div>
+        <table class="dtable">
+          <thead><tr><th>Dispute</th><th>Type</th><th>Related to</th><th>Raised</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>DSP-2291</td><td>Dakshina disagreement</td><td>Booking GPK-2026-04711</td><td>2d ago</td><td><span class="chip warn">Investigating</span></td></tr>
+            <tr><td>DSP-2287</td><td>Item not delivered</td><td>Order ST-4402</td><td>1d ago</td><td><span class="chip bad">Awaiting store response</span></td></tr>
+            <tr><td>DSP-2276</td><td>Swap conduct complaint</td><td>Pt. Ravi Bhat</td><td>4d ago</td><td><span class="chip ok">Resolved · pending closure</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A7 · NEW — GURUAI SUPPORT</div>
+    <h2>Support tickets</h2>
+    <p>The queue the GuruAI Support module files into automatically — category and priority are set by the bot before an admin ever sees it.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/tickets</span>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow active">🎧 &nbsp;Support tickets <span class="cnt soft">8</span></div>
+        <div class="navrow">📿 &nbsp;Bookings <span class="new">NEW</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Support tickets</h3>
+        <div class="sub">8 open · auto-filed by GuruAI, routed by category</div>
+        <table class="dtable">
+          <thead><tr><th>Ticket</th><th>Raised by</th><th>Category</th><th>Priority</th><th>SLA</th><th>Assigned</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>GTK-2026-00113</td><td>Ramesh Kumar · Devotee</td><td>Delivery</td><td><span class="chip bad">High</span></td><td><span class="chip bad">2h left</span></td><td><span class="chip muted">Unassigned</span></td><td><span class="chip warn">Open</span></td></tr>
+            <tr><td>GTK-2026-00109</td><td>Shri Krishna Samagri · Store</td><td>Payment &amp; refund</td><td><span class="chip info">Normal</span></td><td>6h left</td><td>Priya</td><td><span class="chip info">In progress</span></td></tr>
+            <tr><td>GTK-2026-00098</td><td>Pt. Vaidyanatha Iyer · Purohit</td><td>KYC &amp; verification</td><td><span class="chip info">Normal</span></td><td>1d left</td><td>Rahul</td><td><span class="chip info">In progress</span></td></tr>
+            <tr><td>GTK-2026-00091</td><td>Meera R. · Devotee</td><td>Booking issue</td><td><span class="chip info">Normal</span></td><td>—</td><td>Priya</td><td><span class="chip ok">Resolved</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>A8 · NEW — BOOKING LIFECYCLE</div>
+    <h2>Bookings oversight</h2>
+    <p>Platform-wide view into every booking's status and audit trail — how admins catch a request that's gone quiet before it becomes a dispute.</p>
+  </div>
+  <div class="console">
+    <div class="ctopbar"><div class="cdot"></div><div class="cdot"></div><div class="cdot"></div><span class="curl">admin.gurupadukam.com/console/bookings</span>
+      <span class="cbell">🔔<span class="dot"></span></span>
+      <div class="cavatar">A</div>
+    </div>
+    <div class="cbody">
+      <div class="cside">
+        <div class="brand"><div class="lg">G</div><div><div class="tt">Gurupadukam</div><div class="ss">admin@gurupadukam.com</div></div></div>
+        <div class="navrow">◎ &nbsp;Overview</div>
+        <div class="navrow">🛡 &nbsp;Purohit KYC <span class="cnt">24</span></div>
+        <div class="navrow">🏬 &nbsp;Stores <span class="cnt">11</span></div>
+        <div class="navrow">🚀 &nbsp;Boosts &amp; billing</div>
+        <div class="navrow">⚠ &nbsp;Disputes <span class="cnt">3</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">🎧 &nbsp;Support tickets <span class="cnt soft">8</span></div>
+        <div class="navrow active">📿 &nbsp;Bookings <span class="cnt soft">1,652</span></div>
+        <div class="navdiv"></div>
+        <div class="navrow">⚙ &nbsp;Settings &amp; team</div>
+      </div>
+      <div class="cmain">
+        <h3>Bookings oversight</h3>
+        <div class="sub">1,652 total this month · status distribution below</div>
+        <div class="barchart">
+          <div class="bar muted" style="height:20%;"><span class="bv">42</span><span class="bl">Requested</span></div>
+          <div class="bar muted" style="height:14%;"><span class="bv">18</span><span class="bl">Under review</span></div>
+          <div class="bar" style="height:70%;"><span class="bv">210</span><span class="bl">Confirmed</span></div>
+          <div class="bar" style="height:10%;"><span class="bv">6</span><span class="bl">In progress</span></div>
+          <div class="bar" style="height:100%;background:var(--emerald);"><span class="bv">1,340</span><span class="bl">Completed</span></div>
+          <div class="bar" style="height:8%;background:#8b6fc9;"><span class="bv">12</span><span class="bl">Swapped</span></div>
+          <div class="bar muted" style="height:16%;"><span class="bv">24</span><span class="bl">Cancelled</span></div>
+        </div>
+        <div class="card" style="background:var(--gold-100);margin-top:26px;">
+          <div class="ttl" style="font-size:11.5px;">Flagged — stuck longer than expected</div>
+          <div class="sub2" style="margin-top:6px;">GPK-2026-04799 · Under review 52h · Pt. Krishnamurthy hasn't opened the request</div>
+          <div class="sub2">GPK-2026-04803 · Requested 30h · no purohit match yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">© Gurupadukam Super-admin Console · Trust &amp; Safety · desktop-only back office · matches the ivory / ink / saffron tokens and Martel + Public Sans type from the original blueprint</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gurupadukam Partner — Store Owner Dashboard UI/UX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martel:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a1a17; --maroon-950:#2a1a17; --maroon-900:#4a231d; --maroon-800:#5b2c22;
+    --gold-500:#b8894a; --gold-100:#f3e6d0;
+    --sand-50:#fffdf8; --sand-100:#faf3e4; --sand-200:#f3e7d0;
+    --line:rgba(42,26,23,0.12); --emerald:#0f9d6b; --red:#c0392b; --amber:#b8894a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--sand-100);color:var(--maroon-950);font-family:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px;}
+  .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(42,26,23,0.65);}
+  .eyebrow .bar{width:30px;height:1px;background:var(--gold-500);}
+  h1.title{font-family:'Martel',serif;font-size:34px;font-weight:800;letter-spacing:-.01em;margin:14px 0 10px;color:var(--maroon-950);}
+  p.lede{font-size:14px;line-height:1.7;color:rgba(42,26,23,0.65);max-width:760px;margin:0 0 8px;}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 40px;}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--maroon-900);}
+  .pill.gold{background:var(--gold-100);border-color:transparent;color:var(--maroon-900);}
+
+  .section-head{margin:56px 0 26px;}
+  .section-head h2{font-family:'Martel',serif;font-size:22px;font-weight:800;margin:8px 0 6px;}
+  .section-head p{font-size:13px;color:rgba(42,26,23,0.6);max-width:680px;line-height:1.6;margin:0;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:44px 32px;}
+  figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  figcaption{text-align:center;}
+  figcaption .num{font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--gold-500);}
+  figcaption .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,26,23,0.7);margin-top:2px;}
+
+  .phone{width:296px;height:610px;border-radius:38px;border:9px solid #1c1210;background:#000;box-shadow:0 24px 50px -18px rgba(42,26,23,0.4);overflow:hidden;position:relative;flex-shrink:0;}
+  .screen{position:relative;width:100%;height:100%;background:var(--sand-50);overflow:hidden;display:flex;flex-direction:column;}
+  .status{display:flex;justify-content:space-between;padding:10px 18px 4px;font-size:10px;font-weight:700;color:rgba(42,26,23,0.8);flex-shrink:0;}
+  .content{padding:0 16px 18px;overflow:hidden;flex:1;}
+  .content.scroll{overflow-y:auto;}
+
+  .topbar{display:flex;align-items:center;gap:8px;padding-bottom:10px;}
+  .avatar{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--maroon-900),var(--maroon-800));display:flex;align-items:center;justify-content:center;color:var(--sand-50);font-weight:800;font-family:'Martel',serif;font-size:13px;flex-shrink:0;}
+  .h-title{font-family:'Martel',serif;font-weight:800;font-size:15px;color:var(--maroon-950);}
+  .h-sub{font-size:10px;color:rgba(42,26,23,0.55);}
+  .toggle{margin-left:auto;width:38px;height:20px;border-radius:999px;background:var(--emerald);position:relative;flex-shrink:0;}
+  .toggle .dot{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:999px;background:#fff;}
+  .toggle.off{background:rgba(42,26,23,0.15);}
+  .toggle.off .dot{right:auto;left:2px;}
+
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;}
+  .stat .v{font-family:'Martel',serif;font-weight:800;font-size:13px;color:var(--maroon-950);}
+  .stat .l{font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(42,26,23,0.5);margin-top:2px;}
+
+  .banner{background:linear-gradient(135deg,var(--maroon-900),var(--maroon-800));color:var(--sand-50);border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+  .banner .t{font-size:11.5px;font-weight:700;}
+  .banner .s{font-size:9.5px;color:rgba(255,253,248,0.7);margin-top:1px;}
+  .banner .arrow{font-size:11px;color:var(--gold-500);font-weight:700;}
+
+  .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;}
+  .qitem{background:var(--maroon-900);color:var(--sand-50);border-radius:11px;padding:9px 4px;text-align:center;font-size:9px;font-weight:700;line-height:1.25;}
+  .qitem .ic{font-size:14px;display:block;margin-bottom:3px;}
+  .qitem.alt{background:#fff;color:var(--maroon-900);border:1px solid var(--line);}
+
+  .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;}
+  .tab{font-size:9.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:rgba(42,26,23,0.6);white-space:nowrap;}
+  .tab.active{background:var(--maroon-900);color:var(--sand-50);border-color:var(--maroon-900);}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:9px;}
+  .row-between{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .card .ttl{font-size:12px;font-weight:700;color:var(--maroon-950);}
+  .card .sub{font-size:9.5px;color:rgba(42,26,23,0.55);margin-top:2px;}
+  .card .meta{font-size:9px;color:rgba(42,26,23,0.45);margin-top:4px;}
+  .chip{font-size:8.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.03em;}
+  .chip.new{background:var(--gold-100);color:var(--maroon-900);}
+  .chip.packing{background:#eef2ff;color:#3b4ba0;}
+  .chip.out{background:#e6f4ee;color:var(--emerald);}
+  .chip.low{background:#fdecea;color:var(--red);}
+  .chip.ok{background:#e6f4ee;color:var(--emerald);}
+  .chip.off{background:rgba(42,26,23,0.08);color:rgba(42,26,23,0.5);}
+
+  .btnrow{display:flex;gap:6px;margin-top:8px;}
+  .btn{flex:1;text-align:center;font-size:10px;font-weight:800;padding:8px 0;border-radius:9px;}
+  .btn.primary{background:var(--gold-500);color:var(--maroon-950);}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--maroon-900);}
+  .btn.dark{background:var(--maroon-950);color:var(--sand-50);}
+  .btn.danger{background:#fdecea;color:var(--red);}
+  .btn.full{width:100%;}
+
+  .steps{display:flex;flex-direction:column;gap:0;}
+  .step{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step .dot2{width:20px;height:20px;border-radius:999px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
+  .step .dot2.done{background:var(--emerald);color:#fff;}
+  .step .dot2.pending{background:#fff;border:1.5px solid var(--line);color:transparent;}
+  .step .st{font-size:11.5px;font-weight:700;}
+  .step .ss{font-size:9px;color:rgba(42,26,23,0.5);}
+  .step .chev{margin-left:auto;color:rgba(42,26,23,0.3);font-size:11px;}
+
+  .progress-bar{height:5px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px;}
+  .progress-fill{height:100%;background:var(--gold-500);}
+
+  .field{margin-bottom:9px;}
+  .field label{font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(42,26,23,0.5);display:block;margin-bottom:4px;}
+  .field .val{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:600;color:var(--maroon-950);}
+  .field .val.ph{color:rgba(42,26,23,0.35);font-weight:500;}
+
+  .bottomnav{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:9px 4px 12px;background:#fff;border-top:1px solid var(--line);}
+  .navitem{font-size:8.5px;font-weight:700;color:rgba(42,26,23,0.4);text-align:center;}
+  .navitem .ic{display:block;font-size:14px;margin-bottom:2px;}
+  .navitem.active{color:var(--maroon-950);}
+
+  .timeline{display:flex;flex-direction:column;}
+  .tl-item{display:flex;gap:9px;padding-bottom:12px;position:relative;}
+  .tl-item:not(:last-child)::before{content:'';position:absolute;left:5px;top:14px;bottom:-2px;width:1.5px;background:var(--line);}
+  .tl-dot{width:11px;height:11px;border-radius:999px;background:var(--emerald);margin-top:3px;flex-shrink:0;}
+  .tl-dot.pending{background:var(--line);}
+  .tl-t{font-size:11px;font-weight:700;}
+  .tl-s{font-size:9px;color:rgba(42,26,23,0.5);}
+
+  .linkline{font-size:9.5px;color:var(--maroon-900);background:var(--gold-100);border-radius:9px;padding:7px 9px;margin:4px 0 10px;}
+
+  .desktop-frame{width:100%;border-radius:18px;border:1px solid var(--line);background:#fff;box-shadow:0 30px 60px -30px rgba(42,26,23,0.35);overflow:hidden;}
+  .desktop-topbar{display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--sand-50);}
+  .desktop-dot{width:9px;height:9px;border-radius:999px;background:var(--line);}
+  .desktop-body{display:grid;grid-template-columns:210px 1fr;min-height:420px;}
+  .desktop-side{background:var(--maroon-950);color:var(--sand-50);padding:22px 16px;}
+  .desktop-side .brand{display:flex;align-items:center;gap:8px;margin-bottom:26px;}
+  .desktop-side .navrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:12px;font-weight:600;color:rgba(255,253,248,0.65);margin-bottom:4px;}
+  .desktop-side .navrow.active{background:rgba(255,253,248,0.1);color:var(--sand-50);}
+  .desktop-main{padding:26px 28px;}
+  .desktop-main h3{font-family:'Martel',serif;font-size:19px;margin:0 0 4px;}
+  .desktop-main .sub{font-size:12px;color:rgba(42,26,23,0.55);margin-bottom:18px;}
+  .dstat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+  .dstat{background:var(--sand-100);border-radius:12px;padding:14px 16px;}
+  .dstat .v{font-family:'Martel',serif;font-size:22px;font-weight:800;}
+  .dstat .l{font-size:10.5px;font-weight:700;color:rgba(42,26,23,0.55);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+  .dtable{width:100%;border-collapse:collapse;font-size:12px;}
+  .dtable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:rgba(42,26,23,0.5);padding:8px 10px;border-bottom:1px solid var(--line);}
+  .dtable td{padding:11px 10px;border-bottom:1px solid var(--line);color:var(--maroon-950);}
+
+  .footer-note{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:11px;color:rgba(42,26,23,0.45);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow"><span class="bar"></span>11 · STORE PARTNER (NEW)</div>
+  <h1 class="title">Gurupadukam Partner — store owner back-office</h1>
+  <p class="lede">A separate app for store owners, referenced twice in the original 26-screen mockup but never designed. Below is the full flow — KYC, dashboard, orders, inventory, boosts and settings — drawn in the same visual language as the devotee and purohit apps, plus one desktop layout to show how it widens into a website.</p>
+  <div class="badge-row">
+    <span class="pill gold">8 mobile PWA screens</span>
+    <span class="pill">1 desktop website layout</span>
+    <span class="pill">Reuses Shri Krishna Samagri · ST-4488 · GPK-2026-04821</span>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>P1–P2 · GETTING LISTED</div>
+    <h2>Apply → get approved → go live</h2>
+    <p>Mirrors the purohit KYC pattern: a stepper form, hidden from devotees until the super-admin approves it (same "Stores onboard via super-admin approval" rule from the Stores section).</p>
+  </div>
+  <div class="grid">
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content">
+          <div class="h-title" style="margin-top:6px;">Become a Gurupadukam Partner</div>
+          <div class="h-sub">List your pooja store · 4-step verification</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+          <div class="h-sub" style="margin-bottom:10px;">2 of 4 complete · store hidden until admin approval</div>
+          <div class="steps">
+            <div class="step"><div class="dot2 done">✓</div><div><div class="st">Business details</div><div class="ss">Store name · category tab · address</div></div><div class="chev">›</div></div>
+            <div class="step"><div class="dot2 done">✓</div><div><div class="st">Documents</div><div class="ss">GST / shop license · owner ID</div></div><div class="chev">›</div></div>
+            <div class="step"><div class="dot2 pending"></div><div><div class="st">Bank & payouts</div><div class="ss">Account for order settlements</div></div><div class="chev">›</div></div>
+            <div class="step"><div class="dot2 pending"></div><div><div class="st">Delivery & hours</div><div class="ss">Radius · open hours · categories</div></div><div class="chev">›</div></div>
+          </div>
+          <div class="card" style="margin-top:12px;background:var(--gold-100);border:none;">
+            <div class="ttl" style="font-size:11px;">Reviewed by Trust & Safety</div>
+            <div class="sub">Usually approved within 24–48 hours, same team that reviews Purohit KYC.</div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P1</div><div class="lbl">Partner application · 4 steps</div></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content">
+          <div class="topbar" style="margin-top:6px;">
+            <div class="avatar">S</div>
+            <div><div class="h-title">Shri Krishna Samagri</div><div class="h-sub">4.8★ · Jayanagar · Pooja Store</div></div>
+          </div>
+          <div class="card"><div class="ttl">Application under review</div><div class="sub">Submitted 16 Jul · Reference #APP-2291</div>
+            <div class="btnrow"><div class="btn ghost full">Track status</div></div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Documents</div><span class="chip ok">3/3 verified</span></div>
+            <div class="sub">Aadhaar · GST certificate · Bank proof</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Estimated approval</div><span class="chip new">~ 18h left</span></div>
+            <div class="sub">You'll get a push notification the moment you're approved and live.</div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P2</div><div class="lbl">Awaiting super-admin approval</div></figcaption>
+    </figure>
+
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>P3 · HOME</div>
+    <h2>Store dashboard — the daily driver</h2>
+    <p>Open/closed toggle, today's numbers, and one-tap access to orders, inventory, boosts — the store-owner equivalent of the Purohit dashboard (screen 11).</p>
+  </div>
+  <div class="grid">
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll" style="padding-bottom:70px;">
+          <div class="topbar" style="margin-top:6px;">
+            <div class="avatar">S</div>
+            <div><div class="h-title">Shri Krishna Samagri</div><div class="h-sub">4.8★ (612) · Jayanagar</div></div>
+            <div class="toggle"><div class="dot"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="v">₹6.2k</div><div class="l">Today</div></div>
+            <div class="stat"><div class="v">14</div><div class="l">Orders</div></div>
+            <div class="stat"><div class="v">4.8★</div><div class="l">Rating</div></div>
+            <div class="stat"><div class="v">Active</div><div class="l">Boost</div></div>
+          </div>
+          <div class="banner">
+            <div><div class="t">3 new orders waiting</div><div class="s">Oldest placed 6 min ago</div></div>
+            <div class="arrow">Review →</div>
+          </div>
+          <div class="qgrid">
+            <div class="qitem"><span class="ic">📦</span>Orders</div>
+            <div class="qitem alt"><span class="ic">🗂</span>Inventory</div>
+            <div class="qitem alt"><span class="ic">🚀</span>Boost</div>
+            <div class="qitem alt"><span class="ic">💳</span>Payouts</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">This week</div><span class="chip ok">↑ 12%</span></div>
+            <div class="sub">₹38,400 revenue · 92 orders · 2 refunds</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Low stock alert</div><span class="chip low">2 items</span></div>
+            <div class="sub">Ganesh Puja Kit (5 left) · Camphor Pack (0 left)</div>
+          </div>
+        </div>
+        <div class="bottomnav">
+          <div class="navitem active"><span class="ic">⌂</span>Home</div>
+          <div class="navitem"><span class="ic">📦</span>Orders</div>
+          <div class="navitem"><span class="ic">🗂</span>Inventory</div>
+          <div class="navitem"><span class="ic">🚀</span>Boost</div>
+          <div class="navitem"><span class="ic">☺</span>You</div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P3</div><div class="lbl">Store dashboard home</div></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll" style="padding-bottom:70px;">
+          <div class="h-title" style="margin-top:6px;">Orders</div>
+          <div class="tabs">
+            <div class="tab active">New · 3</div>
+            <div class="tab">Preparing · 2</div>
+            <div class="tab">Out for delivery · 1</div>
+            <div class="tab">Delivered</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">#ST-4491</div><span class="chip new">New</span></div>
+            <div class="sub">Ramesh Kumar · 2 items · ₹530</div>
+            <div class="meta">Placed 6 min ago · Jayanagar 4th Block</div>
+            <div class="btnrow"><div class="btn dark">Accept</div><div class="btn ghost">Reject</div></div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">#ST-4488</div><span class="chip packing">Packed</span></div>
+            <div class="sub">Meera R. · 4 items · ₹910</div>
+            <div class="meta">Linked to booking GPK-2026-04821</div>
+            <div class="btnrow"><div class="btn primary">Assign delivery partner</div></div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">#ST-4482</div><span class="chip out">Out for delivery</span></div>
+            <div class="sub">Suresh K. · 1 item · ₹220 · Ravi · 12 min away</div>
+          </div>
+        </div>
+        <div class="bottomnav">
+          <div class="navitem"><span class="ic">⌂</span>Home</div>
+          <div class="navitem active"><span class="ic">📦</span>Orders</div>
+          <div class="navitem"><span class="ic">🗂</span>Inventory</div>
+          <div class="navitem"><span class="ic">🚀</span>Boost</div>
+          <div class="navitem"><span class="ic">☺</span>You</div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P4</div><div class="lbl">Orders queue</div></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll">
+          <div class="topbar" style="margin-top:6px;"><span style="font-size:14px;">←</span><div class="h-title">Order #ST-4491</div></div>
+          <div class="h-sub" style="margin-bottom:10px;">Placed 11:42 AM · Ramesh Kumar</div>
+          <div class="linkline">Linked to booking GPK-2026-04821 · Satyanarayana Pooja, Sat 12 Jul</div>
+          <div class="card">
+            <div class="ttl">Items</div>
+            <div class="sub" style="margin-top:6px;">Marigold Garland × 1 — ₹80</div>
+            <div class="sub">Ganesh Puja Kit × 1 — ₹450</div>
+            <div class="sub">Total — ₹530</div>
+          </div>
+          <div class="card"><div class="ttl">Deliver to</div><div class="sub">42, 5th Block, Jayanagar</div></div>
+          <div class="ttl" style="margin:10px 0 6px;">Status</div>
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-t">Order placed</div><div class="tl-s">11:42 AM</div></div></div>
+            <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-t">Confirmed by store</div><div class="tl-s">11:45 AM</div></div></div>
+            <div class="tl-item"><div class="tl-dot pending"></div><div><div class="tl-t">Packed</div><div class="tl-s">Pending</div></div></div>
+            <div class="tl-item"><div class="tl-dot pending"></div><div><div class="tl-t">Out for delivery</div><div class="tl-s">Pending</div></div></div>
+          </div>
+          <div class="btnrow" style="margin-top:6px;"><div class="btn primary full">Mark as packed</div></div>
+          <div class="btnrow"><div class="btn ghost full">Call customer</div></div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P5</div><div class="lbl">Order detail · status stepper</div></figcaption>
+    </figure>
+
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>P6–P7 · CATALOG</div>
+    <h2>Inventory, pricing and stock</h2>
+    <p>Same category tabs devotees see on the Store detail screen (Flowers · Kits · Idols · Oils · Copper) — the owner's edit view of that exact catalog.</p>
+  </div>
+  <div class="grid">
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll" style="padding-bottom:70px;">
+          <div class="topbar" style="margin-top:6px;"><div class="h-title">Inventory</div><div class="btn primary" style="margin-left:auto;padding:6px 12px;">+ Add</div></div>
+          <div class="tabs">
+            <div class="tab active">All</div><div class="tab">Flowers</div><div class="tab">Kits</div><div class="tab">Idols</div><div class="tab">Oils</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Marigold Garland</div><span class="chip ok">In stock</span></div>
+            <div class="sub">₹80 · Flowers</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Ganesh Puja Kit</div><span class="chip low">5 left</span></div>
+            <div class="sub">₹450 · Kits</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Til Oil 500ml</div><span class="chip ok">In stock</span></div>
+            <div class="sub">₹220 · Oils</div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Camphor Pack</div><span class="chip off">Out of stock</span></div>
+            <div class="sub">₹60 · Kits</div>
+          </div>
+        </div>
+        <div class="bottomnav">
+          <div class="navitem"><span class="ic">⌂</span>Home</div>
+          <div class="navitem"><span class="ic">📦</span>Orders</div>
+          <div class="navitem active"><span class="ic">🗂</span>Inventory</div>
+          <div class="navitem"><span class="ic">🚀</span>Boost</div>
+          <div class="navitem"><span class="ic">☺</span>You</div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P6</div><div class="lbl">Inventory & catalog</div></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll">
+          <div class="topbar" style="margin-top:6px;"><span style="font-size:14px;">←</span><div class="h-title">Edit product</div></div>
+          <div class="field"><label>Product name</label><div class="val">Ganesh Puja Kit</div></div>
+          <div class="field"><label>Category</label><div class="val">Kits ▾</div></div>
+          <div class="field"><label>Price</label><div class="val">₹450</div></div>
+          <div class="field"><label>Stock quantity</label><div class="val">5</div></div>
+          <div class="field"><label>Photo</label><div class="val ph">Upload product photo</div></div>
+          <div class="field"><label>Description</label><div class="val ph">Idol, kalash, thread, camphor…</div></div>
+          <div class="card" style="background:var(--gold-100);border:none;">
+            <div class="row-between"><div class="ttl" style="font-size:11px;">Include in ritual bundle</div><div class="toggle"><div class="dot"></div></div></div>
+            <div class="sub">Satyanarayana Vratam kit · 32 items (Marketplace hub)</div>
+          </div>
+          <div class="btnrow" style="margin-top:10px;"><div class="btn primary full">Save changes</div></div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P7</div><div class="lbl">Add / edit product</div></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll">
+          <div class="h-title" style="margin-top:6px;">Boost & billing</div>
+          <div class="h-sub" style="margin-bottom:10px;">Get into the SPONSORED slot on the Stores tab</div>
+          <div class="banner"><div><div class="t">Boost active</div><div class="s">Until 20 Dec 2026</div></div><div class="arrow">Manage</div></div>
+          <div class="card">
+            <div class="ttl">How you'll appear</div>
+            <div class="sub" style="margin-top:6px;">SPONSORED · Shri Krishna Samagri · 4.8★ · 2.4 km</div>
+          </div>
+          <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
+            <div class="stat"><div class="v">12.4k</div><div class="l">Impressions</div></div>
+            <div class="stat"><div class="v">890</div><div class="l">Clicks</div></div>
+            <div class="stat"><div class="v">7.2%</div><div class="l">CTR</div></div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Dec 2026</div><span class="chip ok">Paid · ₹4,200</span></div>
+          </div>
+          <div class="card">
+            <div class="row-between"><div class="ttl">Nov 2026</div><span class="chip ok">Paid · ₹3,800</span></div>
+          </div>
+          <div class="btnrow"><div class="btn primary full">Upgrade boost</div></div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P8</div><div class="lbl">Boost & billing</div></figcaption>
+    </figure>
+
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>P9 · SETTINGS</div>
+    <h2>Store profile, payouts and support</h2>
+    <p>Same settings-list pattern as the devotee's My Profile screen (17) — language, addresses etc swapped for store-specific rows, plus the same GuruAI "Help & support" hook.</p>
+  </div>
+  <div class="grid">
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>••• 100%</span></div>
+        <div class="content scroll" style="padding-bottom:70px;">
+          <div class="topbar" style="margin-top:6px;">
+            <div class="avatar">S</div>
+            <div><div class="h-title">Shri Krishna Samagri</div><div class="h-sub">Owner · Suresh Rao</div></div>
+            <div class="btn ghost" style="margin-left:auto;padding:5px 10px;">Edit</div>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div class="row-between" style="padding:11px 12px;border-bottom:1px solid var(--line);"><span class="ttl">🏷 Category tabs</span><span class="sub">Pooja Store · Flowers ›</span></div>
+            <div class="row-between" style="padding:11px 12px;border-bottom:1px solid var(--line);"><span class="ttl">🚚 Delivery radius</span><span class="sub">20–30 min ›</span></div>
+            <div class="row-between" style="padding:11px 12px;border-bottom:1px solid var(--line);"><span class="ttl">🕒 Store hours</span><span class="sub">Mon–Sat, 8am–8pm ›</span></div>
+            <div class="row-between" style="padding:11px 12px;border-bottom:1px solid var(--line);"><span class="ttl">💳 Payout account</span><span class="sub">HDFC •• 4821 ›</span></div>
+            <div class="row-between" style="padding:11px 12px;border-bottom:1px solid var(--line);"><span class="ttl">🧾 Orders & invoices</span><span class="sub">›</span></div>
+            <div class="row-between" style="padding:11px 12px;border-bottom:1px solid var(--line);"><span class="ttl">❓ Help & support</span><span class="sub">GuruAI ›</span></div>
+            <div class="row-between" style="padding:11px 12px;"><span class="ttl">🛡 KYC & documents</span><span class="chip ok">Verified</span></div>
+          </div>
+          <div class="btnrow" style="margin-top:10px;"><div class="btn danger full">Log out</div></div>
+        </div>
+        <div class="bottomnav">
+          <div class="navitem"><span class="ic">⌂</span>Home</div>
+          <div class="navitem"><span class="ic">📦</span>Orders</div>
+          <div class="navitem"><span class="ic">🗂</span>Inventory</div>
+          <div class="navitem"><span class="ic">🚀</span>Boost</div>
+          <div class="navitem active"><span class="ic">☺</span>You</div>
+        </div>
+      </div></div>
+      <figcaption><div class="num">P9</div><div class="lbl">Store profile & settings</div></figcaption>
+    </figure>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="bar"></span>DESKTOP WEBSITE</div>
+    <h2>Same dashboard, widened for PC</h2>
+    <p>Per the platform rule in the functional spec: ≥1024px gets a sidebar + multi-column back-office layout instead of the bottom tab bar. This is Store Dashboard Home (P3) at desktop width.</p>
+  </div>
+  <div class="desktop-frame">
+    <div class="desktop-topbar"><div class="desktop-dot"></div><div class="desktop-dot"></div><div class="desktop-dot"></div><span style="font-size:11px;color:rgba(42,26,23,0.4);margin-left:8px;">partner.gurupadukam.com/dashboard</span></div>
+    <div class="desktop-body">
+      <div class="desktop-side">
+        <div class="brand"><div class="avatar">S</div><div><div style="font-weight:700;font-size:13px;">Shri Krishna Samagri</div><div style="font-size:10px;color:rgba(255,253,248,0.55);">Jayanagar · Open</div></div></div>
+        <div class="navrow active">⌂ &nbsp;Dashboard</div>
+        <div class="navrow">📦 &nbsp;Orders <span style="margin-left:auto;background:var(--gold-500);color:var(--maroon-950);border-radius:999px;font-size:9px;padding:1px 6px;">3</span></div>
+        <div class="navrow">🗂 &nbsp;Inventory</div>
+        <div class="navrow">🚀 &nbsp;Boost & billing</div>
+        <div class="navrow">💳 &nbsp;Payouts</div>
+        <div class="navrow">❓ &nbsp;Support</div>
+        <div class="navrow">⚙ &nbsp;Settings</div>
+      </div>
+      <div class="desktop-main">
+        <h3>Good afternoon, Suresh</h3>
+        <div class="sub">Here's how Shri Krishna Samagri is doing today.</div>
+        <div class="dstat-row">
+          <div class="dstat"><div class="v">₹6,200</div><div class="l">Revenue today</div></div>
+          <div class="dstat"><div class="v">14</div><div class="l">Orders today</div></div>
+          <div class="dstat"><div class="v">4.8★</div><div class="l">Rating (612)</div></div>
+          <div class="dstat"><div class="v">Active</div><div class="l">Boost status</div></div>
+        </div>
+        <table class="dtable">
+          <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>#ST-4491</td><td>Ramesh Kumar</td><td>2</td><td>₹530</td><td><span class="chip new">New</span></td></tr>
+            <tr><td>#ST-4488</td><td>Meera R. <span style="color:rgba(42,26,23,0.4);font-size:10px;">· GPK-2026-04821</span></td><td>4</td><td>₹910</td><td><span class="chip packing">Packed</span></td></tr>
+            <tr><td>#ST-4482</td><td>Suresh K.</td><td>1</td><td>₹220</td><td><span class="chip out">Out for delivery</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">© Gurupadukam Partner · Store owner back-office · matches the ivory / ink / saffron tokens and Martel + Public Sans type from the original blueprint</div>
+
+</div>
+</body>
+</html>
