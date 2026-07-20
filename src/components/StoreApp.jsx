@@ -692,10 +692,10 @@ export default function StoreApp() {
   // MOBILE LAYOUT
   const renderMobile = () => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative', backgroundColor: '#fffdf8', fontFamily: "'Public Sans', sans-serif" }}>
-        
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative', backgroundColor: '#faf6f0' }}>
+
         {/* Content Container based on Active Tab */}
-        <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto', padding: '12px 16px 75px 16px', boxSizing: 'border-box' }}>
+        <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto', padding: '12px 16px 80px 16px', boxSizing: 'border-box' }}>
           
           {/* TAB 1: STORE DASHBOARD HOME (P3) */}
           {activeTab === 'home' && (
@@ -707,12 +707,12 @@ export default function StoreApp() {
                 </div>
                 <div style={{ flex: 1 }}>
                   <strong style={{ fontSize: '15px', color: '#2a1a17', fontFamily: 'Playfair Display, serif', display: 'block' }}>Shri Krishna Samagri</strong>
-                  <span style={{ fontSize: '10.5px', color: 'rgba(42,26,23,0.6)' }}>4.8★ (612) · Jayanagar</span>
+                  <span style={{ fontSize: '10.5px', color: '#70665c' }}>4.8★ (612) · Jayanagar</span>
                 </div>
                 {/* Store ON/OFF Toggle Switch */}
                 <div 
                   onClick={() => setStoreActive(!storeActive)}
-                  style={{ width: '42px', height: '22px', borderRadius: '999px', backgroundColor: storeActive ? '#0f9d6b' : 'rgba(42,26,23,0.15)', position: 'relative', cursor: 'pointer', flexShrink: 0, transition: 'all 0.2s' }}
+                  style={{ width: '42px', height: '22px', borderRadius: '999px', backgroundColor: storeActive ? '#0f9d6b' : '#ebdcd0', position: 'relative', cursor: 'pointer', flexShrink: 0, transition: 'all 0.2s' }}
                 >
                   <div style={{ position: 'absolute', top: '2px', left: storeActive ? '22px' : '2px', width: '18px', height: '18px', borderRadius: '50%', backgroundColor: 'white', transition: 'all 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}></div>
                 </div>
@@ -726,9 +726,9 @@ export default function StoreApp() {
                   { val: '4.8★', lbl: 'RATING' },
                   { val: 'Active', lbl: 'BOOST' }
                 ].map((st, i) => (
-                  <div key={i} style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '12px', padding: '8px 4px', textAlign: 'center' }}>
+                  <div key={i} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '12px', padding: '8px 4px', textAlign: 'center' }}>
                     <strong style={{ fontSize: '13px', color: '#2a1a17', fontFamily: 'Playfair Display, serif', display: 'block' }}>{st.val}</strong>
-                    <span style={{ fontSize: '8px', fontWeight: 'bold', letterSpacing: '0.5px', color: 'rgba(42,26,23,0.5)', marginTop: '2px', display: 'block' }}>{st.lbl}</span>
+                    <span style={{ fontSize: '8px', fontWeight: 'bold', letterSpacing: '0.5px', color: '#8c7e73', marginTop: '2px', display: 'block' }}>{st.lbl}</span>
                   </div>
                 ))}
               </div>
@@ -756,7 +756,7 @@ export default function StoreApp() {
                   <div 
                     key={idx}
                     onClick={() => setActiveTab(q.tab)}
-                    style={{ backgroundColor: q.bg, color: q.color, border: '1px solid rgba(42,26,23,0.12)', borderRadius: '11px', padding: '10px 4px', textAlign: 'center', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}
+                    style={{ backgroundColor: q.bg, color: q.color, border: '1px solid #ebdcd0', borderRadius: '11px', padding: '10px 4px', textAlign: 'center', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}
                   >
                     <span style={{ fontSize: '16px', display: 'block', marginBottom: '3px' }}>{q.icon}</span>
                     {q.label}
@@ -765,21 +765,21 @@ export default function StoreApp() {
               </div>
 
               {/* This Week Performance Card */}
-              <div style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '13px', padding: '12px' }}>
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '13px', padding: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <strong style={{ fontSize: '12px', color: '#2a1a17' }}>This week</strong>
                   <span style={{ fontSize: '9px', fontWeight: 'bold', backgroundColor: '#e6f4ee', color: '#0f9d6b', padding: '3px 8px', borderRadius: '12px' }}>↑ 12%</span>
                 </div>
-                <span style={{ fontSize: '10px', color: 'rgba(42,26,23,0.6)', marginTop: '4px', display: 'block' }}>₹38,400 revenue · 92 orders · 2 refunds</span>
+                <span style={{ fontSize: '10px', color: '#70665c', marginTop: '4px', display: 'block' }}>₹38,400 revenue · 92 orders · 2 refunds</span>
               </div>
 
               {/* Low Stock Alert Card */}
-              <div style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '13px', padding: '12px' }}>
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '13px', padding: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <strong style={{ fontSize: '12px', color: '#2a1a17' }}>Low stock alert</strong>
                   <span style={{ fontSize: '9px', fontWeight: 'bold', backgroundColor: '#fdecea', color: '#c0392b', padding: '3px 8px', borderRadius: '12px' }}>2 items</span>
                 </div>
-                <span style={{ fontSize: '10px', color: 'rgba(42,26,23,0.6)', marginTop: '4px', display: 'block' }}>Ganesh Puja Kit (5 left) · Camphor Pack (0 left)</span>
+                <span style={{ fontSize: '10px', color: '#70665c', marginTop: '4px', display: 'block' }}>Ganesh Puja Kit (5 left) · Camphor Pack (0 left)</span>
               </div>
             </div>
           )}
@@ -808,8 +808,8 @@ export default function StoreApp() {
                         padding: '6px 12px',
                         borderRadius: '20px',
                         backgroundColor: isActive ? '#4a231d' : 'white',
-                        color: isActive ? '#fffdf8' : 'rgba(42,26,23,0.6)',
-                        border: isActive ? 'none' : '1px solid rgba(42,26,23,0.12)',
+                        color: isActive ? '#fffdf8' : '#70665c',
+                        border: isActive ? 'none' : '1px solid #ebdcd0',
                         fontWeight: 'bold',
                         fontSize: '10px',
                         whiteSpace: 'nowrap',
@@ -825,7 +825,7 @@ export default function StoreApp() {
               {/* Orders List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {ordersList.map(ord => (
-                  <div key={ord.id} style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '14px', padding: '12px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                  <div key={ord.id} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '14px', padding: '12px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <strong style={{ fontSize: '13px', color: '#2a1a17' }}>#{ord.id}</strong>
                       <span style={{ fontSize: '9px', fontWeight: 'bold', backgroundColor: ord.status === 'new' ? '#f3e6d0' : ord.status === 'preparing' ? '#eef2ff' : '#e6f4ee', color: ord.status === 'new' ? '#4a231d' : ord.status === 'preparing' ? '#3b4ba0' : '#0f9d6b', padding: '3px 8px', borderRadius: '12px', textTransform: 'capitalize' }}>
@@ -833,10 +833,10 @@ export default function StoreApp() {
                       </span>
                     </div>
 
-                    <span style={{ fontSize: '11px', color: 'rgba(42,26,23,0.7)', marginTop: '3px', display: 'block' }}>
+                    <span style={{ fontSize: '11px', color: '#70665c', marginTop: '3px', display: 'block' }}>
                       {ord.customer} · {ord.items} · ₹{ord.total}
                     </span>
-                    <span style={{ fontSize: '9.5px', color: 'rgba(42,26,23,0.45)', marginTop: '2px', display: 'block' }}>
+                    <span style={{ fontSize: '9.5px', color: '#8c7e73', marginTop: '2px', display: 'block' }}>
                       {ord.time} · {ord.location}
                     </span>
 
@@ -851,14 +851,14 @@ export default function StoreApp() {
                       {ord.status === 'new' && (
                         <>
                           <button onClick={() => alert(`Accepted order #${ord.id}`)} style={{ flex: 1, padding: '8px', borderRadius: '9px', backgroundColor: '#4a231d', color: '#fffdf8', border: 'none', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}>Accept</button>
-                          <button onClick={() => alert(`Rejected order #${ord.id}`)} style={{ flex: 1, padding: '8px', borderRadius: '9px', backgroundColor: 'white', color: '#4a231d', border: '1px solid rgba(42,26,23,0.12)', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}>Reject</button>
+                          <button onClick={() => alert(`Rejected order #${ord.id}`)} style={{ flex: 1, padding: '8px', borderRadius: '9px', backgroundColor: 'white', color: '#4a231d', border: '1px solid #ebdcd0', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}>Reject</button>
                         </>
                       )}
                       {ord.status === 'preparing' && (
                         <button onClick={() => alert(`Delivery partner assigned for #${ord.id}`)} style={{ width: '100%', padding: '8px', borderRadius: '9px', backgroundColor: '#b8894a', color: '#2a1a17', border: 'none', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}>Assign delivery partner</button>
                       )}
                       {ord.status === 'out' && (
-                        <button onClick={() => alert(`Tracking delivery partner for #${ord.id}`)} style={{ width: '100%', padding: '8px', borderRadius: '9px', backgroundColor: 'white', color: '#4a231d', border: '1px solid rgba(42,26,23,0.12)', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}>Track Delivery Partner</button>
+                        <button onClick={() => alert(`Tracking delivery partner for #${ord.id}`)} style={{ width: '100%', padding: '8px', borderRadius: '9px', backgroundColor: 'white', color: '#4a231d', border: '1px solid #ebdcd0', fontWeight: 'bold', fontSize: '10.5px', cursor: 'pointer' }}>Track Delivery Partner</button>
                       )}
                     </div>
                   </div>
@@ -876,7 +876,7 @@ export default function StoreApp() {
                   <h2 style={{ fontSize: '18px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2a1a17', margin: 0 }}>
                     Inventory & Catalog
                   </h2>
-                  <span style={{ fontSize: '10.5px', color: 'rgba(42,26,23,0.55)' }}>Manage item pricing, stock & ritual bundles</span>
+                  <span style={{ fontSize: '10.5px', color: '#70665c' }}>Manage item pricing, stock & ritual bundles</span>
                 </div>
                 <button 
                   onClick={() => {
@@ -911,7 +911,7 @@ export default function StoreApp() {
                     width: '100%',
                     padding: '10px 14px 10px 36px',
                     borderRadius: '16px',
-                    border: '1px solid rgba(42,26,23,0.12)',
+                    border: '1px solid #ebdcd0',
                     backgroundColor: 'white',
                     fontSize: '11.5px',
                     boxSizing: 'border-box',
@@ -919,7 +919,7 @@ export default function StoreApp() {
                     boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
                   }}
                 />
-                <span style={{ position: 'absolute', left: '12px', top: '10px', fontSize: '13px', color: 'rgba(42,26,23,0.4)' }}>🔍</span>
+                <span style={{ position: 'absolute', left: '12px', top: '10px', fontSize: '13px', color: '#a09488' }}>🔍</span>
               </div>
 
               {/* Quick Inventory Summary Ribbon */}
@@ -930,9 +930,9 @@ export default function StoreApp() {
                   { label: 'LOW STOCK', val: catalogItems.filter(i => i.stockStatus === 'low').length, color: '#d97706' },
                   { label: 'OUT', val: catalogItems.filter(i => i.stockStatus === 'off').length, color: '#dc2626' }
                 ].map((m, idx) => (
-                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '12px', padding: '8px 4px', textAlign: 'center' }}>
+                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '12px', padding: '8px 4px', textAlign: 'center' }}>
                     <strong style={{ fontSize: '14px', color: m.color, fontFamily: 'Playfair Display, serif', display: 'block' }}>{m.val}</strong>
-                    <span style={{ fontSize: '7.5px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', marginTop: '2px', display: 'block' }}>{m.label}</span>
+                    <span style={{ fontSize: '7.5px', fontWeight: 'bold', color: '#8c7e73', marginTop: '2px', display: 'block' }}>{m.label}</span>
                   </div>
                 ))}
               </div>
@@ -955,8 +955,8 @@ export default function StoreApp() {
                         padding: '6px 14px',
                         borderRadius: '20px',
                         backgroundColor: isActive ? '#4a231d' : 'white',
-                        color: isActive ? '#fffdf8' : 'rgba(42,26,23,0.65)',
-                        border: isActive ? 'none' : '1px solid rgba(42,26,23,0.12)',
+                        color: isActive ? '#fffdf8' : '#70665c',
+                        border: isActive ? 'none' : '1px solid #ebdcd0',
                         fontWeight: 'bold',
                         fontSize: '10.5px',
                         cursor: 'pointer',
@@ -979,7 +979,7 @@ export default function StoreApp() {
                       key={item.id} 
                       style={{
                         backgroundColor: 'white',
-                        border: '1px solid rgba(42,26,23,0.12)',
+                        border: '1px solid #ebdcd0',
                         borderRadius: '16px',
                         padding: '14px',
                         display: 'flex',
@@ -998,7 +998,7 @@ export default function StoreApp() {
                           />
                           <div>
                             <strong style={{ fontSize: '13.5px', color: '#2a1a17', display: 'block' }}>{item.name}</strong>
-                            <span style={{ fontSize: '10.5px', color: 'rgba(42,26,23,0.55)', marginTop: '2px', display: 'block' }}>Category: {item.category}</span>
+                            <span style={{ fontSize: '10.5px', color: '#70665c', marginTop: '2px', display: 'block' }}>Category: {item.category}</span>
                           </div>
                         </div>
 
@@ -1008,15 +1008,15 @@ export default function StoreApp() {
                         </strong>
                       </div>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(42,26,23,0.08)', paddingTop: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f5efe6', paddingTop: '10px' }}>
                         {/* Stock Status Pill */}
                         <span style={{
                           padding: '4px 10px',
                           borderRadius: '12px',
                           fontSize: '9.5px',
                           fontWeight: 'bold',
-                          backgroundColor: item.stockStatus === 'ok' ? '#e6f4ee' : item.stockStatus === 'low' ? '#fdecea' : 'rgba(42,26,23,0.08)',
-                          color: item.stockStatus === 'ok' ? '#0f9d6b' : item.stockStatus === 'low' ? '#c0392b' : 'rgba(42,26,23,0.5)',
+                          backgroundColor: item.stockStatus === 'ok' ? '#e6f4ee' : item.stockStatus === 'low' ? '#fdecea' : '#f5efe6',
+                          color: item.stockStatus === 'ok' ? '#0f9d6b' : item.stockStatus === 'low' ? '#c0392b' : '#8c7e73',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '4px'
@@ -1074,7 +1074,7 @@ export default function StoreApp() {
                 <h2 style={{ fontSize: '18px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', color: '#2a1a17', margin: 0 }}>
                   Boost & billing
                 </h2>
-                <span style={{ fontSize: '10.5px', color: 'rgba(42,26,23,0.55)' }}>Get into the SPONSORED slot on the Stores tab</span>
+                <span style={{ fontSize: '10.5px', color: '#70665c' }}>Get into the SPONSORED slot on the Stores tab</span>
               </div>
 
               {/* Active Banner */}
@@ -1087,9 +1087,9 @@ export default function StoreApp() {
               </div>
 
               {/* How You'll Appear Preview */}
-              <div style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '13px', padding: '12px' }}>
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '13px', padding: '12px' }}>
                 <strong style={{ fontSize: '11.5px', color: '#2a1a17', display: 'block' }}>How you'll appear</strong>
-                <span style={{ fontSize: '10px', color: 'rgba(42,26,23,0.55)', marginTop: '4px', display: 'block' }}>
+                <span style={{ fontSize: '10px', color: '#70665c', marginTop: '4px', display: 'block' }}>
                   SPONSORED · Shri Krishna Samagri · 4.8★ · 2.4 km
                 </span>
               </div>
@@ -1101,9 +1101,9 @@ export default function StoreApp() {
                   { val: '890', lbl: 'CLICKS' },
                   { val: '7.2%', lbl: 'CTR' }
                 ].map((st, idx) => (
-                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '12px', padding: '10px 4px', textAlign: 'center' }}>
+                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '12px', padding: '10px 4px', textAlign: 'center' }}>
                     <strong style={{ fontSize: '14px', color: '#2a1a17', fontFamily: 'Playfair Display, serif', display: 'block' }}>{st.val}</strong>
-                    <span style={{ fontSize: '8px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', marginTop: '2px', display: 'block' }}>{st.lbl}</span>
+                    <span style={{ fontSize: '8px', fontWeight: 'bold', color: '#8c7e73', marginTop: '2px', display: 'block' }}>{st.lbl}</span>
                   </div>
                 ))}
               </div>
@@ -1111,7 +1111,7 @@ export default function StoreApp() {
               {/* Invoices List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {invoices.map((inv, idx) => (
-                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '13px', padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div key={idx} style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '13px', padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong style={{ fontSize: '12px', color: '#2a1a17' }}>{inv.month}</strong>
                     <span style={{ fontSize: '9px', fontWeight: 'bold', backgroundColor: '#e6f4ee', color: '#0f9d6b', padding: '3px 8px', borderRadius: '12px' }}>
                       Paid · {inv.amount}
@@ -1134,27 +1134,27 @@ export default function StoreApp() {
           {activeTab === 'you' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {/* Profile Card */}
-              <div style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '16px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                   <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'linear-gradient(135deg, #4a231d, #5b2c22)', color: '#fffdf8', fontWeight: 'bold', fontSize: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Playfair Display, serif' }}>
                     S
                   </div>
                   <div>
                     <strong style={{ fontSize: '14px', color: '#2a1a17', display: 'block' }}>Shri Krishna Samagri</strong>
-                    <span style={{ fontSize: '10.5px', color: 'rgba(42,26,23,0.55)', display: 'block', marginTop: '1px' }}>Owner · Suresh Rao</span>
+                    <span style={{ fontSize: '10.5px', color: '#70665c', display: 'block', marginTop: '1px' }}>Owner · Suresh Rao</span>
                   </div>
                 </div>
 
                 <button 
                   onClick={() => setEditProductModalOpen(true)}
-                  style={{ padding: '6px 12px', borderRadius: '12px', border: '1px solid rgba(42,26,23,0.12)', backgroundColor: 'white', color: '#4a231d', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}
+                  style={{ padding: '6px 12px', borderRadius: '12px', border: '1px solid #ebdcd0', backgroundColor: 'white', color: '#4a231d', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}
                 >
                   Edit
                 </button>
               </div>
 
               {/* Settings Rows List */}
-              <div style={{ backgroundColor: 'white', border: '1px solid rgba(42,26,23,0.12)', borderRadius: '16px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              <div style={{ backgroundColor: 'white', border: '1px solid #ebdcd0', borderRadius: '16px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                 {[
                   { title: '🏷 Category tabs', val: 'Pooja Store · Flowers ›' },
                   { title: '🚚 Delivery radius', val: '20–30 min ›' },
@@ -1164,12 +1164,12 @@ export default function StoreApp() {
                   { title: '❓ Help & support', val: 'GuruAI ›' },
                   { title: '🛡 KYC & documents', val: 'Verified', chip: true }
                 ].map((row, idx) => (
-                  <div key={idx} style={{ padding: '12px 14px', borderBottom: idx < 6 ? '1px solid rgba(42,26,23,0.12)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div key={idx} style={{ padding: '12px 14px', borderBottom: idx < 6 ? '1px solid #ebdcd0' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '12px', fontWeight: '700', color: '#2a1a17' }}>{row.title}</span>
                     {row.chip ? (
                       <span style={{ fontSize: '9px', fontWeight: 'bold', backgroundColor: '#e6f4ee', color: '#0f9d6b', padding: '3px 8px', borderRadius: '12px' }}>{row.val}</span>
                     ) : (
-                      <span style={{ fontSize: '10.5px', color: 'rgba(42,26,23,0.55)' }}>{row.val}</span>
+                      <span style={{ fontSize: '10.5px', color: '#70665c' }}>{row.val}</span>
                     )}
                   </div>
                 ))}
@@ -1186,142 +1186,33 @@ export default function StoreApp() {
           )}
         </div>
 
-        {/* Bottom Navigation matching spec (Home, Orders, Inventory, Boost, You) */}
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, display: 'flex', justifyContent: 'space-around', padding: '9px 4px 12px', backgroundColor: '#ffffff', borderTop: '1px solid rgba(42,26,23,0.12)', zIndex: 10 }}>
+        {/* Bottom Navigation — matches the dot-icon + uppercase pattern used across Devotee & Purohit */}
+        <div style={{ backgroundColor: 'white', borderTop: '1px solid #ebdcd0', padding: '8px 0 12px 0', display: 'flex', justifyContent: 'space-around', alignItems: 'center', position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 10 }}>
           {[
-            { id: 'home', label: 'Home', icon: '⌂' },
-            { id: 'orders', label: 'Orders', icon: '📦' },
-            { id: 'inventory', label: 'Inventory', icon: '🗂' },
-            { id: 'boost', label: 'Boost', icon: '🚀' },
-            { id: 'you', label: 'You', icon: '☺' }
+            { id: 'home', label: 'HOME', icon: '🔴' },
+            { id: 'orders', label: 'ORDERS', icon: '⭕' },
+            { id: 'inventory', label: 'INVENTORY', icon: '⭕' },
+            { id: 'boost', label: 'BOOST', icon: '🚀' },
+            { id: 'you', label: 'YOU', icon: '⭕' }
           ].map(tab => {
             const isActive = activeTab === tab.id;
             return (
-              <div 
-                key={tab.id} 
+              <div
+                key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', cursor: 'pointer', color: isActive ? '#2a1a17' : 'rgba(42,26,23,0.4)' }}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', cursor: 'pointer' }}
               >
-                <span style={{ fontSize: '14px' }}>{tab.icon}</span>
-                <span style={{ fontSize: '8.5px', fontWeight: 'bold' }}>{tab.label}</span>
+                <span style={{ fontSize: '10px', color: isActive ? '#36211a' : '#a09488' }}>
+                  {tab.icon}
+                </span>
+                <span style={{ fontSize: '8.5px', fontWeight: 'bold', color: isActive ? '#36211a' : '#a09488', letterSpacing: '0.5px' }}>
+                  {tab.label}
+                </span>
               </div>
             );
           })}
         </div>
 
-        {/* Add/Edit Product Modal */}
-        {editProductModalOpen && (
-          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-            <div style={{ backgroundColor: '#fffdf8', borderRadius: '24px', padding: '24px', width: '100%', maxWidth: '440px', border: '1px solid rgba(42,26,23,0.12)', display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '90vh', overflowY: 'auto' }} className="custom-scroll">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(42,26,23,0.12)', paddingBottom: '10px' }}>
-                <h3 style={{ fontSize: '18px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: 0, color: '#2a1a17' }}>
-                  {catalogItems.find(i => i.id === editingItem.id) ? 'Edit product' : 'Add new product'}
-                </h3>
-                <button onClick={() => setEditProductModalOpen(false)} style={{ border: 'none', background: 'none', fontSize: '22px', fontWeight: 'bold', cursor: 'pointer', color: 'rgba(42,26,23,0.5)' }}>×</button>
-              </div>
-
-              {/* Product Photo Upload / Preview */}
-              <div>
-                <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', letterSpacing: '0.5px' }}>PRODUCT PHOTO</label>
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '6px' }}>
-                  <img 
-                    src={editingItem.img || 'https://images.unsplash.com/photo-1609357605129-26f69add5d6e?w=300&auto=format&fit=crop'} 
-                    alt="Preview" 
-                    style={{ width: '64px', height: '64px', borderRadius: '14px', objectFit: 'cover', border: '1px solid #f3e7d0' }}
-                  />
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <input 
-                      type="text" 
-                      placeholder="Paste Image URL..." 
-                      value={editingItem.img || ''} 
-                      onChange={e => setEditingItem({ ...editingItem, img: e.target.value })} 
-                      style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid rgba(42,26,23,0.12)', fontSize: '11px' }}
-                    />
-                    <button 
-                      type="button" 
-                      onClick={() => alert('Camera upload feature ready! URL auto-populated.')} 
-                      style={{ padding: '6px', borderRadius: '8px', backgroundColor: '#faf3e4', border: '1px solid #f3e7d0', color: '#4a231d', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
-                    >
-                      📸 Upload / Take Photo
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', letterSpacing: '0.5px' }}>PRODUCT NAME</label>
-                <input 
-                  type="text" 
-                  value={editingItem.name}
-                  onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(42,26,23,0.12)', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <div>
-                  <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', letterSpacing: '0.5px' }}>CATEGORY</label>
-                  <select 
-                    value={editingItem.category}
-                    onChange={e => setEditingItem({ ...editingItem, category: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(42,26,23,0.12)', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
-                  >
-                    <option value="Kits">Kits</option>
-                    <option value="Flowers">Flowers</option>
-                    <option value="Idols">Idols</option>
-                    <option value="Oils">Oils</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', letterSpacing: '0.5px' }}>PRICE (₹)</label>
-                  <input 
-                    type="number" 
-                    value={editingItem.price}
-                    onChange={e => setEditingItem({ ...editingItem, price: parseInt(e.target.value) || 0 })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(42,26,23,0.12)', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'rgba(42,26,23,0.5)', letterSpacing: '0.5px' }}>STOCK QUANTITY</label>
-                <input 
-                  type="number" 
-                  value={editingItem.stockQty}
-                  onChange={e => setEditingItem({ ...editingItem, stockQty: parseInt(e.target.value) || 0 })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(42,26,23,0.12)', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
-                />
-              </div>
-
-              {/* Include in ritual bundle toggle card */}
-              <div style={{ backgroundColor: '#f3e6d0', borderRadius: '12px', padding: '12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <strong style={{ fontSize: '11.5px', color: '#2a1a17' }}>Include in ritual bundle</strong>
-                  <input type="checkbox" checked={editingItem.inBundle} onChange={e => setEditingItem({ ...editingItem, inBundle: e.target.checked })} style={{ width: '18px', height: '18px', cursor: 'pointer' }} />
-                </div>
-                <span style={{ fontSize: '9.5px', color: 'rgba(42,26,23,0.6)', marginTop: '3px', display: 'block' }}>Satyanarayana Vratam kit · 32 items (Marketplace hub)</span>
-              </div>
-
-              {/* Action Buttons Row: Save & Delete */}
-              <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-                <button 
-                  onClick={handleSaveProduct}
-                  style={{ flex: 2, padding: '12px', borderRadius: '14px', backgroundColor: '#b8894a', color: '#2a1a17', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
-                >
-                  Save changes
-                </button>
-                {catalogItems.find(i => i.id === editingItem.id) && (
-                  <button 
-                    onClick={() => handleDeleteProduct(editingItem.id)}
-                    style={{ flex: 1, padding: '12px', borderRadius: '14px', backgroundColor: '#fdecea', color: '#c0392b', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
-                  >
-                    🗑 Delete
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     );
   };
@@ -1332,6 +1223,121 @@ export default function StoreApp() {
   return (
     <>
       {(isDesktop || isTablet) ? renderDesktop() : renderMobile()}
+
+      {/* Add/Edit Product Modal — shared across mobile & desktop so the desktop
+          Inventory and Store Profile "Edit" buttons work too, not just mobile's. */}
+      {editProductModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div style={{ backgroundColor: '#fffdf8', borderRadius: '24px', padding: '24px', width: '100%', maxWidth: '440px', border: '1px solid #ebdcd0', display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '90vh', overflowY: 'auto' }} className="custom-scroll">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ebdcd0', paddingBottom: '10px' }}>
+              <h3 style={{ fontSize: '18px', fontFamily: 'Playfair Display, serif', fontWeight: 'bold', margin: 0, color: '#2a1a17' }}>
+                {catalogItems.find(i => i.id === editingItem.id) ? 'Edit product' : 'Add new product'}
+              </h3>
+              <button onClick={() => setEditProductModalOpen(false)} style={{ border: 'none', background: 'none', fontSize: '22px', fontWeight: 'bold', cursor: 'pointer', color: '#8c7e73' }}>×</button>
+            </div>
+
+            {/* Product Photo Upload / Preview */}
+            <div>
+              <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.5px' }}>PRODUCT PHOTO</label>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '6px' }}>
+                <img
+                  src={editingItem.img || 'https://images.unsplash.com/photo-1609357605129-26f69add5d6e?w=300&auto=format&fit=crop'}
+                  alt="Preview"
+                  style={{ width: '64px', height: '64px', borderRadius: '14px', objectFit: 'cover', border: '1px solid #f3e7d0' }}
+                />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <input
+                    type="text"
+                    placeholder="Paste Image URL..."
+                    value={editingItem.img || ''}
+                    onChange={e => setEditingItem({ ...editingItem, img: e.target.value })}
+                    style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #ebdcd0', fontSize: '11px' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => alert('Camera upload feature ready! URL auto-populated.')}
+                    style={{ padding: '6px', borderRadius: '8px', backgroundColor: '#faf3e4', border: '1px solid #f3e7d0', color: '#4a231d', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+                  >
+                    📸 Upload / Take Photo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.5px' }}>PRODUCT NAME</label>
+              <input
+                type="text"
+                value={editingItem.name}
+                onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ebdcd0', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div>
+                <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.5px' }}>CATEGORY</label>
+                <select
+                  value={editingItem.category}
+                  onChange={e => setEditingItem({ ...editingItem, category: e.target.value })}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ebdcd0', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
+                >
+                  <option value="Kits">Kits</option>
+                  <option value="Flowers">Flowers</option>
+                  <option value="Idols">Idols</option>
+                  <option value="Oils">Oils</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.5px' }}>PRICE (₹)</label>
+                <input
+                  type="number"
+                  value={editingItem.price}
+                  onChange={e => setEditingItem({ ...editingItem, price: parseInt(e.target.value) || 0 })}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ebdcd0', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ fontSize: '8.5px', fontWeight: 'bold', color: '#8c7e73', letterSpacing: '0.5px' }}>STOCK QUANTITY</label>
+              <input
+                type="number"
+                value={editingItem.stockQty}
+                onChange={e => setEditingItem({ ...editingItem, stockQty: parseInt(e.target.value) || 0 })}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ebdcd0', fontSize: '12px', marginTop: '4px', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            {/* Include in ritual bundle toggle card */}
+            <div style={{ backgroundColor: '#f3e6d0', borderRadius: '12px', padding: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: '11.5px', color: '#2a1a17' }}>Include in ritual bundle</strong>
+                <input type="checkbox" checked={editingItem.inBundle} onChange={e => setEditingItem({ ...editingItem, inBundle: e.target.checked })} style={{ width: '18px', height: '18px', cursor: 'pointer' }} />
+              </div>
+              <span style={{ fontSize: '9.5px', color: '#70665c', marginTop: '3px', display: 'block' }}>Satyanarayana Vratam kit · 32 items (Marketplace hub)</span>
+            </div>
+
+            {/* Action Buttons Row: Save & Delete */}
+            <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
+              <button
+                onClick={handleSaveProduct}
+                style={{ flex: 2, padding: '12px', borderRadius: '14px', backgroundColor: '#b8894a', color: '#2a1a17', border: 'none', fontWeight: 'bold', fontSize: '12.5px', cursor: 'pointer' }}
+              >
+                Save changes
+              </button>
+              {catalogItems.find(i => i.id === editingItem.id) && (
+                <button
+                  onClick={() => handleDeleteProduct(editingItem.id)}
+                  style={{ flex: 1, padding: '12px', borderRadius: '14px', backgroundColor: '#fdecea', color: '#c0392b', border: 'none', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}
+                >
+                  🗑 Delete
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Notifications Modal */}
       {notificationsModalOpen && (
