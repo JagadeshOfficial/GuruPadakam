@@ -15,7 +15,7 @@ export default function DevoteeApp() {
     purohits, setPurohits, stores, categories, highlights, bookings, setBookings,
     bookConsultation, selectStoreAndPay, updateBookingStatus,
     setActiveRole, notifications, setNotifications, isDesktop, isTablet, isMobile, deviceType,
-    tickets, createSupportTicket, respondToTicket, closeTicket, toggleChecklistItem
+    tickets, createSupportTicket, respondToTicket, closeTicket, toggleChecklistItem, logoutUser
   } = useApp();
 
   const [activeTab, setActiveTab] = useState('home'); // home, purohits, stores, bookings
@@ -23,6 +23,7 @@ export default function DevoteeApp() {
   const [videoCallSeconds, setVideoCallSeconds] = useState(1458); // 24:18, matches the live-call mockup
   const [videoHandRaised, setVideoHandRaised] = useState(false);
   const [videoMicMuted, setVideoMicMuted] = useState(false);
+  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (homeSubScreen !== 'video') return;
@@ -71,7 +72,6 @@ export default function DevoteeApp() {
   const [hasLoggedIn, setHasLoggedIn] = useState(false);
   const [notificationsModalOpen, setNotificationsModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
   const [otpCooldown, setOtpCooldown] = useState(23);
 
   // Store Cart & Category States
@@ -810,7 +810,7 @@ export default function DevoteeApp() {
                 </div>
 
                 <button
-                  onClick={() => setViewState('launcher')}
+                  onClick={logoutUser}
                   style={{ width: '100%', padding: '13px', borderRadius: '14px', backgroundColor: 'white', border: '1.5px solid #ebdcd0', color: '#36211a', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}
                 >
                   Log out
@@ -2388,18 +2388,7 @@ export default function DevoteeApp() {
 
                   {/* Log out Button */}
                   <button 
-                    onClick={() => {
-                      try {
-                        sessionStorage.removeItem('gurupadakam_active_role');
-                        sessionStorage.removeItem('gurupadakam_view_state');
-                        sessionStorage.removeItem('gurupadakam_onboarding_step');
-                        localStorage.removeItem('gurupadakam_active_role');
-                        localStorage.removeItem('gurupadakam_view_state');
-                        localStorage.removeItem('gurupadakam_onboarding_step');
-                      } catch (e) {}
-                      setOnboardingStep('role');
-                      setViewState('launcher');
-                    }}
+                    onClick={logoutUser}
                     style={{
                       width: '100%',
                       padding: '14px',

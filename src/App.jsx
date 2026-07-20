@@ -16,22 +16,19 @@ function MainAppContent() {
     window.location.search.includes('admin')
   );
 
-  if (isAdminPath || activeRole === 'admin') {
-    return (
-      <div className="admin-view" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', backgroundColor: '#faf3e4', color: '#2a1a17', overflowY: 'auto', zIndex: 999999, boxSizing: 'border-box' }}>
-        <AdminPortal />
-      </div>
-    );
-  }
-
   if (viewState === 'launcher') {
-    // On real mobile widths, LauncherPage renders its familiar phone-bezel card, so we
-    // keep it floating centered on a dark backdrop. On desktop/tablet, LauncherPage
-    // renders a full-bleed split-screen web layout that fills the whole viewport itself.
     const isWeb = isDesktop || isTablet;
     return (
       <div style={{ height: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#faf6f0', padding: isWeb ? 0 : '12px', boxSizing: 'border-box', overflow: 'hidden' }}>
         <LauncherPage />
+      </div>
+    );
+  }
+
+  if (isAdminPath || activeRole === 'admin') {
+    return (
+      <div className="admin-view" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', backgroundColor: '#faf3e4', color: '#2a1a17', overflowY: 'auto', zIndex: 999999, boxSizing: 'border-box' }}>
+        <AdminPortal />
       </div>
     );
   }

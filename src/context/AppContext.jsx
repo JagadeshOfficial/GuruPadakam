@@ -188,6 +188,23 @@ export const AppProvider = ({ children }) => {
     }
   }, [activeRole, viewState, onboardingStep, currentLanguage, userAgeGroup, selectedLocation]);
   
+  const logoutUser = () => {
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('gurupadakam_view_state', 'launcher');
+        sessionStorage.setItem('gurupadakam_onboarding_step', 'role');
+        sessionStorage.removeItem('gurupadakam_active_role');
+
+        localStorage.setItem('gurupadakam_view_state', 'launcher');
+        localStorage.setItem('gurupadakam_onboarding_step', 'role');
+        localStorage.removeItem('gurupadakam_active_role');
+      }
+    } catch (e) {}
+    setActiveRole('devotee');
+    setOnboardingStep('role');
+    setViewState('launcher');
+  };
+
   // App state
   const [purohits, setPurohits] = useState(initialPurohits);
   const [stores, setStores] = useState(initialStores);
@@ -822,7 +839,8 @@ export const AppProvider = ({ children }) => {
       markBookingUnderReview,
       confirmBookingPrice,
       updateStoreOrderStatus,
-      toggleChecklistItem
+      toggleChecklistItem,
+      logoutUser
     }}>
       {children}
     </AppContext.Provider>
